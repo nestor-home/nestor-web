@@ -46,9 +46,14 @@ ou de nulle part.
 | Quoi                          | D’où ça vient                                                                          | Clé                 |
 | ----------------------------- | -------------------------------------------------------------------------------------- | ------------------- |
 | Qui est là                    | l’entité `person.*` de chaque personne                                                 | `people`            |
+| Où est quelqu’un dehors | la zone où est son entité `person.*`, dite comme la personne le choisit | `household[].location` |
 | Dans quelle pièce est chacun  | un capteur de pièce par personne (Bermuda, ESPresense)                                 | `rooms`             |
 | Quelles pièces sont occupées  | des capteurs rattachés à une pièce ; par défaut tout capteur d’occupation, de présence ou de mouvement | `occupancy_sensors` |
 | Les appareils qu’il pilote    | les entités exposées aux assistants, par le serveur MCP de Home Assistant (`/api/mcp`) | `mcp`               |
+
+`household[].location` décide ce que Nestor dit de l’endroit où est quelqu’un. Les personnes et leurs propres traceurs
+ne sont jamais des appareils de la carte. Les outils de Home Assistant peuvent encore les lire s’ils sont exposés à
+Assist : Nestor lit la présence de son côté, laissez donc `person.*` et `device_tracker.*` non exposés.
 
 ## Le serveur d’actions
 
