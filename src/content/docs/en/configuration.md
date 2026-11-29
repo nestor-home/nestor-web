@@ -54,11 +54,12 @@ household:
     may_message: [alex]
 ```
 
-| Key           | What it does                                                                                                                  |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `accounts`    | who they are on each channel, such as `telegram:<user id>`; messages from unknown accounts are ignored and their id is logged |
-| `reach`       | where Nestor writes to them when it does not say it aloud, such as `telegram:123456789`                                       |
-| `may_message` | the people they may have Nestor write to; `"*"`, everyone, by default. They can always write to themselves                    |
+| Key           | What it does                                                                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`    | who they are on each channel, such as `telegram:<user id>`; messages from unknown accounts are ignored and their id is logged                                                           |
+| `reach`       | where Nestor writes to them when it does not say it aloud, such as `telegram:123456789`                                                                                                 |
+| `may_message` | the people they may have Nestor write to; `"*"`, everyone, by default. They can always write to themselves                                                                              |
+| `location`    | what others are told of where they are when out: `home`, only whether they are home (default); `place`, also the place the home names, such as a Home Assistant zone. Never coordinates |
 
 Satellites have no account ([Speakers](/docs/agent/speakers/)).
 

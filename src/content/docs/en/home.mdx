@@ -45,6 +45,7 @@ one token cover both. Its devices can also come from another MCP server, or not 
 | What                        | Where it comes from                                                                | Key                 |
 | --------------------------- | ---------------------------------------------------------------------------------- | ------------------- |
 | Who is home                 | each person's `person.*` entity                                                    | `people`            |
+| Where someone out is | the zone their `person.*` entity is in, told as they choose | `household[].location` |
 | Which room a person is in   | a room tracker per person (Bermuda, ESPresense)                                    | `rooms`             |
 | Which rooms are occupied    | sensors with an area; by default every occupancy, presence or motion sensor        | `occupancy_sensors` |
 | Devices it controls         | the entities exposed to assistants, through Home Assistant's MCP server (`/api/mcp`) | `mcp`               |

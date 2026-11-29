@@ -54,11 +54,12 @@ household:
     may_message: [alex]
 ```
 
-| Clé           | Rôle                                                                                                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `accounts`    | qui elle est sur chaque canal, par exemple `telegram:<identifiant>` ; un compte inconnu est ignoré et son identifiant journalisé |
-| `reach`       | où Nestor lui écrit quand il ne le dit pas à voix haute, par exemple `telegram:123456789`                                        |
-| `may_message` | les personnes à qui elle peut faire écrire Nestor ; `"*"`, tout le monde, par défaut. Elle peut toujours s’écrire à elle-même    |
+| Clé           | Rôle                                                                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accounts`    | qui elle est sur chaque canal, par exemple `telegram:<identifiant>` ; un compte inconnu est ignoré et son identifiant journalisé                                                                                                        |
+| `reach`       | où Nestor lui écrit quand il ne le dit pas à voix haute, par exemple `telegram:123456789`                                                                                                                                               |
+| `may_message` | les personnes à qui elle peut faire écrire Nestor ; `"*"`, tout le monde, par défaut. Elle peut toujours s’écrire à elle-même                                                                                                           |
+| `location`    | ce qui est dit aux autres de l’endroit où elle est quand elle est dehors : `home`, seulement si elle est à la maison (par défaut) ; `place`, aussi le lieu que nomme la maison, comme une zone de Home Assistant. Jamais de coordonnées |
 
 Les satellites n’ont pas de compte ([Locuteurs](/fr/docs/agent/speakers/)).
 
