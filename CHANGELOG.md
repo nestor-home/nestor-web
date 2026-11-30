@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.3](https://github.com/nestor-home/nestor-web/compare/v0.8.2...v0.8.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-react to v1.82.0 ([#171](https://github.com/nestor-home/nestor-web/issues/171)) ([379d46d](https://github.com/nestor-home/nestor-web/commit/379d46d45492e6d5b28c01468c78a8ccdd16bccb))
+* **deps:** update dependency lucide-react to v1.83.0 ([#173](https://github.com/nestor-home/nestor-web/issues/173)) ([3df5d03](https://github.com/nestor-home/nestor-web/commit/3df5d0322b134a26e2b3b039a9e3db86c2c9842f))
+* **deps:** update dependency lucide-react to v1.84.0 ([#176](https://github.com/nestor-home/nestor-web/issues/176)) ([be9967a](https://github.com/nestor-home/nestor-web/commit/be9967af5b1d4cc44a613c81055d458ed821dae4))
+* **deps:** update dependency nestor-home to v0.18.0 ([#170](https://github.com/nestor-home/nestor-web/issues/170)) ([50c0881](https://github.com/nestor-home/nestor-web/commit/50c08814d8c24a0047b48b133f465f0717b6e90a))
+* **deps:** update dependency simple-icons to v16.39.0 ([#175](https://github.com/nestor-home/nestor-web/issues/175)) ([47a37ed](https://github.com/nestor-home/nestor-web/commit/47a37ed01826a51de98ac4b05d1cea02a39a2512))
+
+
+### Documentation
+
+* each person chooses what is told of where they are ([#174](https://github.com/nestor-home/nestor-web/issues/174)) ([f4d9565](https://github.com/nestor-home/nestor-web/commit/f4d956530a30f5d800655cb47e102460f73745a9))
+
 ## [0.8.2](https://github.com/nestor-home/nestor-web/compare/v0.8.1...v0.8.2) (2026-11-27)
 
 
