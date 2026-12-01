@@ -50,7 +50,7 @@
     "@types/three": "^0.187.0",
     "axe-core": "4.14.1",
     "lefthook": "2.2.4",
-    "satori": "0.63.2",
+    "satori": "0.64.2",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
