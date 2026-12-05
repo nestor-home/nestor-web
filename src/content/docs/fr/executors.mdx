@@ -43,8 +43,8 @@ Sous `executors` dans `nestor.yaml` :
 
 Un exécutant qui a besoin de vous termine son tour par sa question. La tâche attend alors votre
 réponse : rien ne tourne entre-temps. Nestor vous la pose là où vous êtes, vous la rappelle après
-3 h, 24 h et 48 h, puis la question attend dans l’admin. Archiver la tâche la ferme. Ce qu’un tour rapporte revient
-dans la conversation où sa consigne a été donnée.
+3 h, 24 h et 48 h, puis la question attend dans l’admin. Archiver la tâche la ferme. Ce qu’un tour rapporte va à
+qui a donné sa consigne, dans la conversation où il l’a donnée ; donnée depuis l’admin, elle lui est écrite.
 
 | Exécutant | Même fil d’un tour à l’autre | Réorienté pendant qu’il travaille |
 | --- | --- | --- |
@@ -52,9 +52,11 @@ dans la conversation où sa consigne a été donnée.
 | Claude Code | sa session (`claude --resume`) | un message pendant le tour |
 | Hermes | sa session (`session_id`) | `runs/{id}/steer` |
 
-Une tâche appartient à qui l’a demandée. Cette personne et les admins la voient, la réorientent,
-l’arrêtent, la renomment et l’archivent, à la voix, par écrit ou depuis l’admin (**En cours**) ;
-les autres membres ne la voient pas.
+Une tâche appartient au foyer. Qui que ce soit qui l’ait demandée, chacun la voit et peut la
+réorienter, l’arrêter, la renommer et l’archiver, à la voix, par écrit ou depuis l’admin
+(**En cours**) : une demande sur ce qu’une tâche fait déjà va à cette tâche. Une tâche qui part de
+quelque chose de personnel (le mail de quelqu’un, ses comptes) est privée : seuls ceux qui lui ont
+donné une consigne la voient.
 
 ## Arrêt et redémarrage
 
