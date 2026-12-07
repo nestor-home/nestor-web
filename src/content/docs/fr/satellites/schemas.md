@@ -45,10 +45,10 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`intent.media.close`](/schemas/satellite/1/intent.media.close.json)                   | cœur       | terminer une session média                         |
 | [`intent.media.snapshot`](/schemas/satellite/1/intent.media.snapshot.json)             | cœur       | prendre une image fixe                             |
 | [`media.snapshot`](/schemas/satellite/1/media.snapshot.json)                           | appareil   | l’image, en JPEG et en base64                      |
-| [`observation.wake`](/schemas/satellite/1/observation.wake.json)                       | appareil   | il s’est réveillé, sur son mot ou à la main        |
-| [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | appareil   | la personne l’a coupé                              |
-| [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | cœur       | écouter la réponse à ce qui vient d’être dit       |
-| [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | cœur       | se rendormir                                       |
+| `observation.wake`                                                                     | appareil   | il s’est réveillé, sur son mot ou à la main        |
+| `observation.wake.cancelled`                                                           | appareil   | la personne l’a coupé                              |
+| `intent.listen`                                                                        | cœur       | écouter la réponse à ce qui vient d’être dit       |
+| `intent.sleep`                                                                         | cœur       | se rendormir                                       |
 
 ## Une copie dans un SDK
 
