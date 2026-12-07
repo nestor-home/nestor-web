@@ -204,8 +204,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/ibm-plex-mono':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 5.3.1
+        version: 5.3.1
       '@lobehub/icons-static-svg':
         specifier: 1.107.0
         version: 1.107.0
@@ -663,8 +663,8 @@ packages:
   '@fontsource/fraunces@5.3.0':
     resolution: {integrity: sha512-LEHTOBiZufQzAvnAe2rZ8ZknbDS28Q9kzwb0L+gZJEmjLGr8hhZ/5NuHXwDuHBWhVXYoiGGXmrb0H6Ko/RrHTg==}
 
-  '@fontsource/ibm-plex-mono@5.3.0':
-    resolution: {integrity: sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==}
+  '@fontsource/ibm-plex-mono@5.3.1':
+    resolution: {integrity: sha512-Y8C3OK9OHlrPB1qiUnDBifrvI8sey52qhoXKep3A5ab/MuUtYNPgTQFlq2D48Ld/lqdtAkQwO0wUQbCcOXkOZQ==}
 
   '@fontsource/instrument-sans@5.3.0':
     resolution: {integrity: sha512-QwXc4hb/px3XvSPS2CPAOgey8nyrQFxgxrmXQQ+pN+P51hKdAcchxpg8rSbjANFfPu6VKXhDqkVDucXMZ9CM5g==}
@@ -2920,7 +2920,7 @@ snapshots:
 
   '@fontsource/fraunces@5.3.0': {}
 
-  '@fontsource/ibm-plex-mono@5.3.0': {}
+  '@fontsource/ibm-plex-mono@5.3.1': {}
 
   '@fontsource/instrument-sans@5.3.0': {}
 
