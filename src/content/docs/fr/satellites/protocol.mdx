@@ -419,10 +419,13 @@ Le cœur tient ces règles, vérifiées par ses tests :
   sans tour ni appel à un modèle.
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
   parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
-  Passé un délai, le message part par écrit. Une fois jouée jusqu’au bout une annonce qui finit par
-  une question, il envoie `intent.listen` si le satellite le permet (le réglage « Nestor peut
-  attendre une réponse ici », activé par défaut). Réglage désactivé, ou sans réponse dans un délai,
-  la question part par écrit.
+  Passé un délai, le message part par écrit ; pendant les heures calmes, il ne dit rien et écrit.
+  Une fois jouée jusqu’au bout une annonce qui finit par une question, il n’envoie `intent.listen`
+  que si le satellite le permet (le réglage « Nestor peut attendre une réponse ici », activé par
+  défaut) et que la présence place la personne dans cette pièce ou qu’une conversation orale y est
+  en cours. S’il sait seulement que la personne est à la maison, il parle sans écouter : qui l’a
+  entendu peut réveiller l’appareil et répondre avant la relance écrite (3 minutes par défaut). Sans
+  réponse, la question part par écrit.
 
 ## 10. Mises à jour
 

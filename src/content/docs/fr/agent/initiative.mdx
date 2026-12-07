@@ -35,7 +35,6 @@ L’agent la crée avec `create_alert`, la liste avec `list_alerts` et l’annul
 | consigne    | ce que fait l’agent quand elle sonne, et pour qui                                                |
 | condition   | facultative, dans les mots de la personne : « l’action est sous 135 $ »                          |
 | fréquence   | `once`, `every_time` ou `until_rung` (jusqu’à ce qu’elle ait dit quelque chose) ; `until` arrête chacune à une date |
-| urgente     | dite tout de suite, même aux heures calmes ; fixé à la création                                  |
 
 | Demande                                                  | Déclencheur            | Fréquence    |
 | -------------------------------------------------------- | ---------------------- | ------------ |
@@ -67,14 +66,15 @@ pourquoi.
 | ------------------------------------ | ----------------------------------------------------------- |
 | a demandé l’écrit, ou est absente    | écrit là où elle lit (son `reach`)                          |
 | est dans une pièce avec un satellite | parle là                                                    |
-| est à la maison, sans pièce connue   | parle par `initiative.main_room`                            |
+| est à la maison, sans pièce connue   | parle par `initiative.main_room`, sans écouter              |
 | est dans une pièce sans satellite    | écrit                                                       |
 | n’a aucune présence connue           | écrit ; parle seulement dans une conversation orale en cours, ou à qui n’a nulle part où lire |
 
 | Cas              | Alors                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------- |
 | pas de réaction  | un message dit suit par écrit après `initiative.follow_up_after_s` (180 s)            |
-| heures calmes    | `initiative.quiet_hours` (`"22:30-07:30"`) : rien n’est dit sauf urgence, l’écrit part |
+| une question     | le satellite écoute la réponse quand la personne est dans cette pièce ou qu’une conversation orale y est en cours ; sinon, qui l’a entendue peut réveiller le satellite et répondre avant la relance écrite |
+| heures calmes    | `initiative.quiet_hours` (`"22:30-07:30"`) : rien n’est dit, tout part par écrit       |
 | contenu privé    | la pièce entend que quelque chose est arrivé ; le contenu part par écrit              |
 | fichiers         | ils partent par écrit ; la pièce entend ce qu’ils apportent                           |
 

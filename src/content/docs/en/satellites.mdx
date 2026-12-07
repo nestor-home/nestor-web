@@ -21,9 +21,10 @@ over WebRTC. The server sends intents, not motions, and only those the device de
 
 A satellite that hears sends its microphone only once woken: by its wake word, otherwise by a
 button or a touch. Asleep, it sends silence and nothing of the room leaves it. It goes back to sleep
-once Nestor has answered. When Nestor asks a question aloud, the satellite keeps listening for the
-answer; turn off "may wait for an answer here" on a satellite to have the question go in writing
-instead. The rules are in the [protocol](/docs/satellites/protocol/#92-waking).
+once Nestor has answered. When Nestor asks a question in a conversation, the satellite keeps
+listening for the answer. When it asks one on its own, it listens only if it knows the person is in
+that room; turn off "may wait for an answer here" on a satellite to have such questions go in
+writing. The rules are in the [protocol](/docs/satellites/protocol/#92-waking).
 
 ## Capabilities
 
