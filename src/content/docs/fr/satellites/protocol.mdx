@@ -402,9 +402,9 @@ connexion audio restent ouverts en permanence, pour que le cœur puisse parler �
   (il envoie alors `observation.wake.cancelled`), ou jusqu’à la perte du lien ou de l’audio ; il se
   rendort alors. Son mot redit pendant l’éveil ne change rien : le son part déjà, et c’est par lui
   qu’on interrompt la voix du cœur.
-- **W5.** `intent.listen` ne le réveille que s’il a joué la voix du cœur dans les 3 dernières
-  secondes ; sinon il accuse réception de l’intention et l’ignore. Le cœur ne peut jamais ouvrir un
-  micro en silence.
+- **W5.** `intent.listen` ne le réveille que si la voix du cœur a fini d’y être jouée il y a moins
+  de 3 secondes ; sinon il accuse réception de l’intention et l’ignore. Le cœur ne peut
+  jamais ouvrir un micro en silence.
 - **W6.** Un micro coupé sur l’appareil l’emporte sur tout : ni réveil, ni `intent.listen`.
 - **W7.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
   pièce (`observation.speech.activity`), d’après sa propre détection, sans envoyer de son.
@@ -419,9 +419,10 @@ Le cœur tient ces règles, vérifiées par ses tests :
   sans tour ni appel à un modèle.
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
   parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
-  Passé un délai, le message part par écrit. Une annonce qui finit par une question est suivie
-  d’`intent.listen` une fois jouée, si le satellite le permet : le réglage « Nestor peut attendre
-  une réponse ici », activé par défaut.
+  Passé un délai, le message part par écrit. Une fois jouée jusqu’au bout une annonce qui finit par
+  une question, il envoie `intent.listen` si le satellite le permet (le réglage « Nestor peut
+  attendre une réponse ici », activé par défaut). Réglage désactivé, ou sans réponse dans un délai,
+  la question part par écrit.
 
 ## 10. Mises à jour
 

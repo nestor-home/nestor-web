@@ -379,9 +379,9 @@ announcement); asleep, the device sends silence.
   sends `observation.wake.cancelled`), or until the link or the audio is lost; it is then asleep
   again. Its word said again while awake changes nothing: the sound already goes out, and
   interrupting the core's voice goes through it.
-- **W5.** `intent.listen` wakes it only if it played the core's voice within the last 3 seconds;
-  otherwise it acknowledges the intent and ignores it. The core can never open a microphone in
-  silence.
+- **W5.** `intent.listen` wakes it only if the core's voice finished playing on it less than
+  3 seconds ago; otherwise it acknowledges the intent and ignores it. The core can
+  never open a microphone in silence.
 - **W6.** A microphone muted on the device overrides everything: no waking, no `intent.listen`.
 - **W7.** Asleep, a device allowed `audio.speech_activity` reports when someone speaks in the room
   (`observation.speech.activity`), from its own detection, without sending any sound.
@@ -396,9 +396,10 @@ The core keeps to these rules, proven by its tests:
   without a turn or a call to a model.
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. Past a
-  delay, the message goes in writing. An announcement that ends with a question is followed by
-  `intent.listen` once played, if the satellite allows it: the setting "may wait for an answer
-  here", on by default.
+  delay, the message goes in writing. Once an announcement that ends with a question has been
+  played to the end, it sends `intent.listen` if the satellite allows it (the setting "may wait for
+  an answer here", on by default). With the setting off, or with no answer within a delay, the
+  question goes in writing.
 
 ## 10. Updates
 
