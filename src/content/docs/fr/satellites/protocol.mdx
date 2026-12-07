@@ -318,7 +318,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `intent.media.open`           | cœur     | `session`, `video`, `audio`, `max_s` (1 à 3 600)                                                  | M1                        |
 | `intent.media.close`          | cœur     | `session`                                                                                         |                           |
 | `intent.media.snapshot`       | cœur     | rien                                                                                              | `video.capture`           |
-| `observation.wake`            | appareil | `by` : `word` ou `manual` ; avec `word`, `word` (1 à 64 caractères) et `score` (0 à 1)             | `audio.capture`           |
+| `observation.wake`            | appareil | `by` : `word`, `manual` ou `listen` (W5) ; avec `word` seulement, `word` (1 à 64 caractères) et `score` (0 à 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `answered` ou `no_speech`                                                              | `audio.capture`           |
@@ -403,7 +403,8 @@ connexion audio restent ouverts en permanence, pour que le cœur puisse parler �
   rendort alors. Son mot redit pendant l’éveil ne change rien : le son part déjà, et c’est par lui
   qu’on interrompt la voix du cœur.
 - **W5.** `intent.listen` ne le réveille que si la voix du cœur a fini d’y être jouée il y a moins
-  de 3 secondes ; sinon il accuse réception de l’intention et l’ignore. Le cœur ne peut
+  de 3 secondes. Il DOIT alors envoyer `observation.wake {by: listen}` et ouvrir son micro aussitôt.
+  Sinon il accuse réception de l’intention, l’ignore et n’envoie rien d’autre. Le cœur ne peut
   jamais ouvrir un micro en silence.
 - **W6.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
   pièce (`observation.speech.activity`), d’après sa propre détection, sans envoyer de son.
@@ -411,7 +412,9 @@ connexion audio restent ouverts en permanence, pour que le cœur puisse parler �
 Le cœur tient ces règles, vérifiées par ses tests :
 
 - **C7.** Il ignore le son d’un appareil endormi, quoi qu’il reçoive (W1), et n’ouvre un tour
-  qu’entre un réveil et `intent.sleep`.
+  qu’entre un réveil et `intent.sleep`. Il ne tient un appareil pour éveillé, et ne le journalise,
+  que sur `observation.wake` : après `intent.listen`, seulement quand l’appareil confirme avec
+  `by: listen`.
 - **C8.** Quand une réponse est jouée jusqu’au bout et ne finit pas par une question, il envoie
   `intent.sleep {answered}`. Quand elle finit par une question, l’appareil continue d’écouter. Sans
   parole dans un délai après le réveil ou après la question, il envoie `intent.sleep {no_speech}`,
@@ -514,8 +517,8 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | accuse réception de `intent.text` (s’il déclare `text.display`)                                 | L3, T2 |
 | reçoit l’audio du cœur ; envoie l’audio de son micro (s’il déclare `audio.*`)                   | A1, A2 |
 | n’envoie que du silence avant tout réveil (s’il déclare `audio.capture`)                        | W1     |
-| envoie son micro après un `intent.listen` qui suit la voix du cœur ; du silence à nouveau après `intent.sleep` | W4, W5 |
-| ignore `intent.listen` quand il n’a rien joué                                                   | W5     |
+| confirme un `intent.listen` qui suit la voix du cœur par `observation.wake` (`by: listen`) et envoie son micro ; du silence à nouveau après `intent.sleep` | W4, W5 |
+| ignore `intent.listen` quand il n’a rien joué, sans confirmation                                | W5     |
 | ne propose pas d’audio quand l’audio n’est pas autorisé                                         | A1     |
 | n’ouvre aucune connexion média sans qu’on la demande (s’il filme ou peut être appelé)           | M1     |
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
