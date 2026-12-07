@@ -19,6 +19,12 @@ that people type or talk to. It connects to the `satellites` channel on port 847
 A satellite pairs once, declares its capabilities, then holds a WebSocket to the server; audio goes
 over WebRTC. The server sends intents, not motions, and only those the device declared.
 
+A satellite that hears sends its microphone only once woken: by its wake word, otherwise by a
+button or a touch. Asleep, it sends silence and nothing of the room leaves it. It goes back to sleep
+once Nestor has answered. When Nestor asks a question aloud, the satellite keeps listening for the
+answer; turn off "may wait for an answer here" on a satellite to have the question go in writing
+instead. The rules are in the [protocol](/docs/satellites/protocol/#92-waking).
+
 ## Capabilities
 
 The device declares them, a person allows them. All are optional.
@@ -27,7 +33,7 @@ The device declares them, a person allows them. All are optional.
 | ------------------------- | ------------------------------------------------------- |
 | `text.input`              | sends what a person typed                               |
 | `text.display`            | shows the assistant’s answers                           |
-| `audio.capture`           | sends its microphone to the server                      |
+| `audio.capture`           | sends its microphone to the server once woken           |
 | `audio.playback`          | plays the server’s voice                                |
 | `audio.speech_activity`   | reports when someone starts and stops speaking          |
 | `vision.person_detection` | reports a person it sees                                |
