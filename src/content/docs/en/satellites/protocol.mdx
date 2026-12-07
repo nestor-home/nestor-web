@@ -397,7 +397,8 @@ The core keeps to these rules, proven by its tests:
   without a turn or a call to a model.
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. Past a
-  delay, the message goes in writing; during quiet hours it speaks nothing and writes. Once an
+  delay, the message goes in writing; during quiet hours it speaks nothing and writes. A room under
+  do not disturb is treated as one without a satellite: nothing unprompted, no `intent.listen`. Once an
   announcement that ends with a question has been played to the end, it sends `intent.listen` only
   when the satellite allows it (the setting "may wait for an answer here", on by default) and when
   presence places the person in that room or a spoken conversation is still going on there. When it

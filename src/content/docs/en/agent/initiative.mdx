@@ -78,6 +78,22 @@ The **courier** decides, from [Home Assistant](/docs/home/) presence, and journa
 
 A spoken message is heard by everyone in the room ([Speakers](/docs/agent/speakers/)).
 
+## Do not disturb
+
+Ask aloud or in writing. "Silence for 3 hours" quiets the room where it is said; "don't disturb us
+until 9 pm" quiets the whole home when the words say so. From a written conversation, Nestor asks
+which rooms. The agent calls `do_not_disturb` (`until`, `rooms`, `home`) and, to speak again
+sooner, `end_do_not_disturb`.
+
+Until then, Nestor says nothing on its own on those satellites and never listens there for an
+answer. The courier treats the room as one without a satellite: another satellite where the person
+is, otherwise writing. The wake word still works, and Nestor answers whoever talks to it.
+
+The admin lists it under Coming up on the Today page, with a Lift button. The journal records
+`initiative.do_not_disturb.started` and `initiative.do_not_disturb.ended`, ended by someone or at
+its time. API: `GET /api/v1/agent/initiative` returns it in `do_not_disturb`, and
+`POST /api/v1/agent/do-not-disturb/{id}/end` lifts it.
+
 ## How it ends
 
 Only the agent's final answer goes out, never "let me check".

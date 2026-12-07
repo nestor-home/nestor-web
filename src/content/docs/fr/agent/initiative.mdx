@@ -80,6 +80,22 @@ pourquoi.
 
 Un message dit à voix haute est entendu par toute la pièce ([Locuteurs](/fr/docs/agent/speakers/)).
 
+## Ne pas déranger
+
+Demandez-le à voix haute ou par écrit. « Silence pendant 3 heures » fait taire la pièce où on le
+dit ; « ne nous dérange pas avant 21 h » toute la maison quand les mots le disent. Depuis une
+conversation écrite, Nestor demande quelles pièces. L’agent appelle `do_not_disturb` (`until`,
+`rooms`, `home`) et, pour reparler plus tôt, `end_do_not_disturb`.
+
+Jusque-là, Nestor ne dit rien de lui-même sur ces satellites et n’y écoute jamais de réponse. Le
+coursier traite la pièce comme une pièce sans satellite : un autre satellite là où est la personne,
+sinon l’écrit. Le mot de réveil marche toujours, et Nestor répond à qui lui parle.
+
+L’administration l’affiche dans À venir, sur la page Aujourd’hui, avec un bouton Lever. Le journal
+enregistre `initiative.do_not_disturb.started` et `initiative.do_not_disturb.ended`, levé par
+quelqu’un ou à son heure. API : `GET /api/v1/agent/initiative` le rend dans `do_not_disturb`, et
+`POST /api/v1/agent/do-not-disturb/{id}/end` le lève.
+
 ## Comment il se termine
 
 Seule la réponse finale de l’agent part, jamais « je regarde ».

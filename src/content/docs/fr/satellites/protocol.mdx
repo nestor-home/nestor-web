@@ -422,6 +422,8 @@ Le cœur tient ces règles, vérifiées par ses tests :
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
   parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
   Passé un délai, le message part par écrit ; pendant les heures calmes, il ne dit rien et écrit.
+  Une pièce en « ne pas déranger » est traitée comme une pièce sans satellite : rien de spontané, pas
+  d’`intent.listen`.
   Une fois jouée jusqu’au bout une annonce qui finit par une question, il n’envoie `intent.listen`
   que si le satellite le permet (le réglage « Nestor peut attendre une réponse ici », activé par
   défaut) et que la présence place la personne dans cette pièce ou qu’une conversation orale y est
