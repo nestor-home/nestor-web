@@ -382,8 +382,7 @@ announcement); asleep, the device sends silence.
 - **W5.** `intent.listen` wakes it only if the core's voice finished playing on it less than
   3 seconds ago; otherwise it acknowledges the intent and ignores it. The core can
   never open a microphone in silence.
-- **W6.** A microphone muted on the device overrides everything: no waking, no `intent.listen`.
-- **W7.** Asleep, a device allowed `audio.speech_activity` reports when someone speaks in the room
+- **W6.** Asleep, a device allowed `audio.speech_activity` reports when someone speaks in the room
   (`observation.speech.activity`), from its own detection, without sending any sound.
 
 The core keeps to these rules, proven by its tests:
@@ -459,8 +458,7 @@ device found itself. A compromised core can at most ask a device for a version i
   identify alone.
 - **Consent.** A device gets only the capabilities a person allowed, never more than it declared.
 - **Microphone.** A device sends nothing of the room before a trigger (W1, W2). The core opens a
-  microphone only right after its own voice, which the whole room heard (W5), and a microphone
-  muted on the device stays muted (W6).
+  microphone only right after its own voice, which the whole room heard (W5).
 - **Media.** Nothing leaves a device but in a session a person allowed opened, through its link
   (M1): there is no address of a stream to find, and a stolen token only lets its holder send that
   device’s media to the core. Each session is journaled and ends at its longest duration.

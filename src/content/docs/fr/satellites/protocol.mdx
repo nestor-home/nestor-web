@@ -405,8 +405,7 @@ connexion audio restent ouverts en permanence, pour que le cœur puisse parler �
 - **W5.** `intent.listen` ne le réveille que si la voix du cœur a fini d’y être jouée il y a moins
   de 3 secondes ; sinon il accuse réception de l’intention et l’ignore. Le cœur ne peut
   jamais ouvrir un micro en silence.
-- **W6.** Un micro coupé sur l’appareil l’emporte sur tout : ni réveil, ni `intent.listen`.
-- **W7.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
+- **W6.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
   pièce (`observation.speech.activity`), d’après sa propre détection, sans envoyer de son.
 
 Le cœur tient ces règles, vérifiées par ses tests :
@@ -487,8 +486,7 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
 - **Consentement.** Un appareil ne reçoit que les capacités qu’une personne a autorisées, jamais
   plus que ce qu’il a déclaré.
 - **Micro.** Un appareil n’envoie rien de la pièce avant un déclencheur (W1, W2). Le cœur n’ouvre
-  un micro que juste après sa propre voix, que toute la pièce a entendue (W5), et un micro coupé sur
-  l’appareil le reste (W6).
+  un micro que juste après sa propre voix, que toute la pièce a entendue (W5).
 - **Média.** Rien ne sort d’un appareil hors d’une session ouverte par une personne autorisée, par
   son lien (M1) : il n’existe pas d’adresse de flux à trouver, et un jeton volé ne permet que
   d’envoyer au cœur le média de cet appareil. Chaque session est journalisée et se termine à sa
