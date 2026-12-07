@@ -73,7 +73,7 @@ pourquoi.
 | Cas              | Alors                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------- |
 | pas de réaction  | un message dit suit par écrit après `initiative.follow_up_after_s` (180 s)            |
-| une question     | le satellite écoute la réponse quand la personne est dans cette pièce ou qu’une conversation orale y est en cours ; sinon, qui l’a entendue peut réveiller le satellite et répondre avant la relance écrite |
+| une question     | le satellite écoute la réponse quand la personne est dans cette pièce ou qu’une conversation orale y est en cours, sauf si « peut attendre une réponse ici » y est désactivé ; sinon, n’importe qui peut réveiller le satellite et répondre avant la relance écrite |
 | heures calmes    | `initiative.quiet_hours` (`"22:30-07:30"`) : rien n’est dit, tout part par écrit       |
 | contenu privé    | la pièce entend que quelque chose est arrivé ; le contenu part par écrit              |
 | fichiers         | ils partent par écrit ; la pièce entend ce qu’ils apportent                           |
@@ -83,18 +83,21 @@ Un message dit à voix haute est entendu par toute la pièce ([Locuteurs](/fr/do
 ## Ne pas déranger
 
 Demandez-le à voix haute ou par écrit. « Silence pendant 3 heures » fait taire la pièce où on le
-dit ; « ne nous dérange pas avant 21 h » toute la maison quand les mots le disent. Depuis une
-conversation écrite, Nestor demande quelles pièces. L’agent appelle `do_not_disturb` (`until`,
-`rooms`, `home`) et, pour reparler plus tôt, `end_do_not_disturb`.
+dit ; « ne nous dérange pas avant 21 h » fait taire toute la maison quand les mots le disent. Par
+écrit, Nestor demande quelles pièces. L’agent appelle `do_not_disturb` (`until`, `rooms`, `home`),
+et `end_do_not_disturb` (`do_not_disturb_id`) pour reparler plus tôt.
 
-Jusque-là, Nestor ne dit rien de lui-même sur ces satellites et n’y écoute jamais de réponse. Le
-coursier traite la pièce comme une pièce sans satellite : un autre satellite là où est la personne,
-sinon l’écrit. Le mot de réveil marche toujours, et Nestor répond à qui lui parle.
+Jusque-là, Nestor ne dit rien de lui-même sur ces satellites et n’y attend jamais de réponse : ce
+qu’il apporte va à un autre satellite là où est la personne, sinon par écrit. On peut toujours
+réveiller un satellite et parler à Nestor ; la réponse, et ce qui revient plus tard dans cette
+conversation, y sont dits.
 
-L’administration l’affiche dans À venir, sur la page Aujourd’hui, avec un bouton Lever. Le journal
-enregistre `initiative.do_not_disturb.started` et `initiative.do_not_disturb.ended`, levé par
-quelqu’un ou à son heure. API : `GET /api/v1/agent/initiative` le rend dans `do_not_disturb`, et
-`POST /api/v1/agent/do-not-disturb/{id}/end` le lève.
+N’importe qui peut le lever à voix haute. L’administration l’affiche dans À venir, sur la page
+Aujourd’hui, avec un bouton Lever pour la personne qui l’a demandé, les propriétaires et les
+administrateurs. Le journal enregistre `initiative.do_not_disturb.started` et
+`initiative.do_not_disturb.ended`, levé par quelqu’un ou à son heure. API :
+`GET /api/v1/agent/initiative` le rend dans `do_not_disturb` ;
+`POST /api/v1/agent/do-not-disturb/{id}/end` le lève, `403` pour les autres.
 
 ## Comment il se termine
 

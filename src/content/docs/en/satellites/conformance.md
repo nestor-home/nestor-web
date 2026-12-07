@@ -33,7 +33,7 @@ uvx --from 'nestor-home[voice]==<version>' nestor satellites conformance -- \
 
 # Rust
 uvx --from 'nestor-home[voice]==<version>' nestor satellites conformance -- \
-  nestor-satellite run --core {url} --room salon --null-audio --token-file {state}/token.json
+  nestor-satellite run --core {url} --room salon --test-audio --token-file {state}/token.json
 ```
 
 ## Output

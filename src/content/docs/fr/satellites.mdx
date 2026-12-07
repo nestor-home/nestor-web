@@ -20,13 +20,14 @@ Un satellite s’appaire une fois, déclare ses capacités, puis tient un WebSoc
 l’audio passe en WebRTC. Le serveur envoie des intentions, pas des mouvements, et seulement celles que
 l’appareil a déclarées.
 
-Un satellite qui entend n’envoie son micro qu’une fois réveillé : par son mot de réveil, sinon par
-un bouton ou un toucher. Endormi, il envoie du silence et rien de la pièce ne sort. Il se rendort
-une fois que Nestor a répondu. Quand Nestor pose une question dans une conversation, le satellite
-écoute la réponse. Quand il en pose une de lui-même, il n’écoute que s’il sait la personne dans
-cette pièce ; désactivez « Nestor peut attendre une réponse ici » sur un satellite pour que ces
-questions partent par écrit. Demandez « silence pendant 3 heures » et le satellite ne dit plus rien
-de lui-même jusque-là ([Ne pas déranger](/fr/docs/agent/initiative/#ne-pas-déranger)) ; il répond
+Un satellite qui entend n’envoie son micro qu’une fois réveillé : par son mot de réveil, ou par un
+bouton ou un toucher. Endormi, il envoie du silence et rien de la pièce ne sort. Il se rendort une
+fois que Nestor a répondu, sauf si la réponse finit par une question.
+
+Quand Nestor pose une question de lui-même, le satellite n’écoute la réponse que si la personne est
+dans cette pièce ; sinon, n’importe qui peut le réveiller et répondre. « Nestor peut attendre une
+réponse ici », sur la page du satellite dans l’administration, coupe cette écoute. En
+[ne pas déranger](/fr/docs/agent/initiative/#ne-pas-déranger), il ne dit rien de lui-même et répond
 toujours quand on le réveille. Les règles sont dans le [protocole](/fr/docs/satellites/protocol/#92-réveil).
 
 ## Capacités
@@ -110,8 +111,26 @@ Avec `device.update`, depuis sa page dans l’admin : voir
   <Card title="SDK Python" href="/fr/docs/sdks/python/" brand="python">`nestor-satellite run` avec le micro et le haut-parleur de cette machine.</Card>
   <Card title="SDK TypeScript" href="/fr/docs/sdks/typescript/" brand="typescript">La même commande, ou un onglet de navigateur.</Card>
   <Card title="SDK Rust" href="/fr/docs/sdks/rust/" brand="rust">La même commande, en un seul binaire.</Card>
-  <Card title="nestor-reachy" href="https://github.com/nestor-home/nestor-reachy" icon="bot">Reachy Mini, en simulation pour l’instant.</Card>
+  <Card title="nestor-reachy" href="https://github.com/nestor-home/nestor-reachy" icon="bot">Reachy Mini, sur son simulateur pour l’instant.</Card>
 </Cards>
+
+## Reachy Mini
+
+[`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) fait d’un Reachy Mini un satellite,
+sur le SDK Python. Il se réveille sur « hey jarvis » (`--wake-word` pour un autre mot,
+`--enter-to-talk` pour Entrée) : sa tête se relève et ses antennes se dressent. Endormi, il garde la
+tête baissée.
+
+```bash
+pip install "nestor-reachy[reachy,audio]"
+nestor-reachy run --room salon --motors --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
+nestor-reachy stop   # emergency stop: the motors off at once
+```
+
+Ses moteurs ne bougent qu’avec `--motors`, dans les limites du robot et lentement. Quand le lien avec
+Nestor tombe, la tête revient au repos ; quand le pilote s’arrête, ou après 5 minutes endormi
+(`--sleep-after`), la tête se pose et les moteurs se coupent. Il n’a tourné que sur le simulateur
+MuJoCo, jamais sur un vrai robot.
 
 ## Écrire le vôtre
 

@@ -364,8 +364,7 @@ core is the device’s only peer: it relays to the person, who never reaches the
 ### 9.2 Waking
 
 A device sends its microphone only after a trigger: its wake word, otherwise a manual action (a
-button, a touch, its own program). Without a trigger it never does. The link and the audio
-connection stay open the whole time, so the core can speak to a sleeping device (a reminder, an
+button, a touch, its own program). The link and the audio connection stay open the whole time, so the core can speak to a sleeping device (a reminder, an
 announcement); asleep, the device sends silence.
 
 - **W1.** Once welcomed, a device allowed `audio.capture` is asleep. Asleep, it MUST send only
@@ -378,7 +377,7 @@ announcement); asleep, the device sends silence.
 - **W4.** Awake, it sends its microphone until `intent.sleep`, until the person cuts it off (it then
   sends `observation.wake.cancelled`), or until the link or the audio is lost; it is then asleep
   again. Its word said again while awake changes nothing: the sound already goes out, and
-  interrupting the core's voice goes through it.
+  speech interrupts the core's voice.
 - **W5.** `intent.listen` wakes it only if the core's voice finished playing on it less than
   3 seconds ago. It then MUST send `observation.wake {by: listen}` and open its microphone at once.
   Otherwise it acknowledges the intent, ignores it and sends nothing else. The core can never open
@@ -390,21 +389,22 @@ The core keeps to these rules, proven by its tests:
 
 - **C7.** It ignores the sound of a sleeping device, whatever it receives (W1), and opens a turn only
   between a wake and `intent.sleep`. It counts a device awake, and journals it, only on
-  `observation.wake`: after `intent.listen`, only once the device confirms with `by: listen`.
+  `observation.wake`. After `intent.listen`, it takes `by: listen` only within 2 seconds; a later or
+  unasked one gets `intent.sleep {no_speech}`.
 - **C8.** When an answer is played to the end and does not end with a question, it sends
   `intent.sleep {answered}`. When it ends with a question, the device keeps listening. With no
-  speech within a delay after the wake or after the question, it sends `intent.sleep {no_speech}`,
-  without a turn or a call to a model.
+  speech within `voice.listen_s` (5 s) of the wake or of the question, it sends
+  `intent.sleep {no_speech}`, without a turn or a call to a model.
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
-  it hears while the device is awake and from `observation.speech.activity` while it sleeps. Past a
-  delay, the message goes in writing; during quiet hours it speaks nothing and writes. A room under
-  do not disturb is treated as one without a satellite: nothing unprompted, no `intent.listen`. Once an
-  announcement that ends with a question has been played to the end, it sends `intent.listen` only
-  when the satellite allows it (the setting "may wait for an answer here", on by default) and when
-  presence places the person in that room or a spoken conversation is still going on there. When it
-  only knows the person is home, it speaks without listening: whoever heard it can wake the device
-  and answer before the written follow-up (3 minutes by default). With no answer, the question goes
-  in writing.
+  it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
+  `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and
+  writes. A room under do not disturb is treated as one without a satellite: nothing unprompted, no
+  `intent.listen`. Once an announcement that ends with a question has been played to the end, it
+  sends `intent.listen` only when the satellite allows it (the setting "may wait for an answer
+  here", on by default) and when presence places the person in that room or a spoken conversation
+  is still going on there. When it only knows the person is home, it speaks without listening:
+  whoever heard it can wake the device and answer before the written follow-up (3 minutes by
+  default). With no answer, the question goes in writing.
 
 ## 10. Updates
 

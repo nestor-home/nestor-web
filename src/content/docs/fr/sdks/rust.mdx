@@ -41,7 +41,8 @@ cargo add tokio --features macros,rt-multi-thread
 | `voice`        | l’audio en WebRTC (Opus) avec vos propres `AudioSource` et `AudioSink`, le code d’appareil dit à voix haute, les appels ; demande `cmake` |
 | `audio`        | `voice` avec le micro et le haut-parleur de la machine (cpal) ; sous Linux, ALSA (`apt install libasound2-dev pkg-config`) |
 | `video`        | `voice` avec une `Camera` filmée en VP8 (en Rust pur), et des photos en JPEG           |
-| `cli`          | la commande `nestor-satellite` (`audio` et `video`)                                    |
+| `wake`         | `voice` avec un mot de réveil (détection de mots-clés de sherpa-onnx) et la détection de voix (Earshot) |
+| `cli`          | la commande `nestor-satellite` (`audio`, `video` et `wake`)                            |
 
 ## La commande
 
@@ -57,7 +58,9 @@ deux.
 | Texte             | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Texte seul        | `--text-only`                           | l’écrit seul : ni micro, ni haut-parleur, ni WebRTC                      |
 | Cartes son        | `--input-device`, `--output-device`     | une partie du nom d’un périphérique (`nestor-satellite devices` les liste) |
-| Sans carte son    | `--null-audio`                          | envoie du silence et ignore la voix du cœur                              |
+| Mot de réveil     | `--wake-word`, `--wake-model`, `--wake-threshold` | se réveille sur un mot (`"hey jarvis"`) repéré par un modèle de mots-clés sherpa-onnx dans ce dossier |
+| Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
+| Sans carte son    | `--test-audio`                          | un son continu en guise de micro ; ignore la voix du cœur                |
 | STUN ou TURN      | `--ice-server`                          | un serveur, répétable ; ne sert qu’au-delà du réseau local               |
 | Caméra            | `--camera`                              | filme quand une personne ouvre une session : `/dev/video0` (Linux) ou `test-pattern` |
 | Langue            | `--language`                            | la langue parlée : `en` ou `fr` (par défaut : d’après `LANG`)            |
@@ -99,9 +102,9 @@ un lien plus récent de l’appareil prend le relais. API : [docs.rs](https://
 
 ## Capacités
 
-Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`,
-`SPEECH_ACTIVITY`). Le reste découle du builder ; le déclarer dans le manifeste sans lui fait échouer
-`build` avec `Error::NotProvided`.
+Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`).
+Le reste découle du builder ; le déclarer dans le manifeste sans lui fait échouer `build` avec
+`Error::NotProvided`.
 
 | Builder                                                 | Déclare                              |
 | ------------------------------------------------------- | ------------------------------------ |
@@ -109,7 +112,8 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 | `.text_input()`                                         | `text.input`                         |
 | `.source(…)`, un `AudioSource` (`voice`)                | `audio.capture`                      |
 | `.sink(…)`, un `AudioSink` (`voice`)                    | `audio.playback`                     |
-| `.null_audio()` (`voice`)                               | les deux, sans carte son (tests)     |
+| `.vad(…)`, une `VoiceActivity` (`voice`)                | `audio.speech_activity`              |
+| `.test_audio()` (`voice`)                               | les deux, sans carte son (tests)     |
 | `.camera(…)`, une `Camera` (`video`)                    | `video.capture`                      |
 | `.media_indicator(…)`                                   | `media.indicator`                    |
 | `.updater(…)`, un `Updater`                             | `device.update`                      |
@@ -131,6 +135,33 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 - Un code d’enrôlement refusé n’est plus jamais envoyé.
 - Pas de QR code, donc pas d’`enrollment.qr`.
 - `.language(…)` : la langue dans laquelle il parle (par défaut : `LANG`).
+
+## Réveil
+
+Le micro ne part vers Nestor qu’une fois le satellite réveillé
+([Réveil](/fr/docs/satellites/protocol/#92-réveil)). Sans mot de réveil, un bouton ou les questions
+de Nestor l’ouvrent.
+
+```rust
+use nestor_satellite::detectors::{EarshotVad, KeywordWakeWord}; // feature wake
+
+let satellite = Satellite::builder("http://nestor.local:8471", manifest, tokens)
+    .source(Microphone::new())
+    .sink(Speaker::new())
+    .wake_word(KeywordWakeWord::new("kws-model/", "hey jarvis", None)?) // a sherpa-onnx model folder
+    .vad(EarshotVad::new()) // tells Nestor when people speak, sending no sound
+    .build()?;
+let button = satellite.observer(); // from any thread: button.wake()?, button.cancel()?
+```
+
+- `Observer::wake` le réveille à la main, `Observer::cancel` le coupe ; `Body::waking` montre
+  `Asleep` ou `Awake`.
+- `KeywordWakeWord` prend tout mot que son modèle sait épeler, par exemple avec le modèle anglais
+  [`sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`](https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2)
+  (Apache-2.0, à télécharger et décompresser). La compilation télécharge la bibliothèque statique de
+  sherpa-onnx pour macOS et Linux, x86_64 et arm64. Earshot est en Rust pur. `WakeWord` et
+  `VoiceActivity` sont des traits.
+- Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
 
 ## Voix et caméra
 
@@ -158,7 +189,7 @@ Sans carte son :
 
 ```bash
 uvx --from 'nestor-home[voice]==<version>' nestor satellites conformance -- \
-  nestor-satellite run --core {url} --room salon --null-audio --token-file {state}/token.json
+  nestor-satellite run --core {url} --room salon --test-audio --token-file {state}/token.json
 ```
 
 Voir [Conformité](/fr/docs/satellites/conformance/). Code, exemples et licence des voix :
