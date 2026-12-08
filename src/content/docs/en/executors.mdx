@@ -43,8 +43,8 @@ A request no executor covers starts nothing: the agent says what could be added
 
 An executor that needs you ends its turn with its question. The task then waits for your answer:
 nothing runs meanwhile. Nestor asks you where you are, reminds you after 3 h, 24 h and 48 h, then
-the question waits in the admin. Archiving the task closes it. What a turn brings back comes to the
-conversation its instruction was given in.
+the question waits in the admin. Archiving the task closes it. What a turn brings back goes to whoever
+gave its instruction, in the conversation they gave it in; given from the admin, it is written to them.
 
 | Executor    | Same thread across turns                | Redirected while it works       |
 | ----------- | --------------------------------------- | ------------------------------- |
@@ -52,8 +52,10 @@ conversation its instruction was given in.
 | Claude Code | its session (`claude --resume`)         | a message while the turn runs   |
 | Hermes      | its session (`session_id`)              | `runs/{id}/steer`               |
 
-A task belongs to whoever asked for it. They and the admins see it, direct it, stop it, rename it
-and archive it, by voice, in writing or from the admin (**Ongoing**); other members do not see it.
+A task belongs to the household. Whoever asked for it, everyone in it sees it and may direct it,
+stop it, rename it and archive it, by voice, in writing or from the admin (**Ongoing**): a request
+about something a task already works on goes to that task. A task that starts from something of
+someone's own (their mail, their accounts) is private: only those who gave it an instruction see it.
 
 ## Stop and restart
 
