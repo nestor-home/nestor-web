@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.5](https://github.com/nestor-home/nestor-web/compare/v0.8.4...v0.8.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** serve the satellite schemas of nestor-home 0.20.0 ([#202](https://github.com/nestor-home/nestor-web/issues/202)) ([b773bb4](https://github.com/nestor-home/nestor-web/commit/b773bb45f368befc83c29328ec37367f177aa0dd))
+* **deps:** update dependency nestor-home to v0.20.1 ([#204](https://github.com/nestor-home/nestor-web/issues/204)) ([d89a37f](https://github.com/nestor-home/nestor-web/commit/d89a37fd3f1727da0942331ec4d07f1384e3b623))
+
 ## [0.8.4](https://github.com/nestor-home/nestor-web/compare/v0.8.3...v0.8.4) (2026-12-08)
 
 
