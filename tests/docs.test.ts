@@ -2,25 +2,19 @@
  * The developer documentation: every page of the reading order exists in both languages, links stay
  * in the reader's language, and its examples show the server's own records and code.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LOCALES, type Locale } from "@/i18n";
 import { DOC_SLUGS, docHref, neighbours, parseDocId, taggedCommands } from "@/lib/docs";
 import { PROVIDERS, type ProviderKind } from "@/lib/providers";
 import { INSTALL, QUICK_INSTALL } from "@/lib/site";
+import { files } from "./files";
 
 const ROOT = "src/content/docs";
 
-function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path) : /\.mdx?$/.test(name) ? [path] : [];
-  });
-}
-
 /** `en/sdks/rust`, as the collection names it, for every Markdown (or MDX) file. */
-const sources = new Map(files(ROOT).map((path) => [relative(ROOT, path).replace(/\.mdx?$/, ""), path]));
+const sources = new Map(files(ROOT, /\.mdx?$/).map((path) => [relative(ROOT, path).replace(/\.mdx?$/, ""), path]));
 const ids = [...sources.keys()];
 const read = (locale: string, slug: string) => readFileSync(sources.get(`${locale}/${slug || "index"}`) ?? "", "utf8");
 const frontmatter = (text: string) => /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";

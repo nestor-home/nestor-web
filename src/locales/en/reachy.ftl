@@ -1,10 +1,10 @@
 reachy-title = A body for Nestor.
 reachy-lede = Reachy Mini, the little robot by Pollen Robotics, becomes a satellite: Nestor hears and speaks through it, and its head follows the conversation.
-reachy-scene-title = In the living room, with Tom.
+reachy-scene-title = In the living room, with your son.
 reachy-scene-text = The same Nestor as on your phone, with a head and two antennas.
 reachy-canvas = Reachy Mini, in 3D, following the conversation
 reachy-credit = Reachy Mini model © Pollen Robotics, CC BY-SA-NC
-reachy-asked-who = Tom, in the living room
+reachy-asked-who = Your son, in the living room
 reachy-asked = “Is it going to rain this afternoon?”
 reachy-thought-who = Nestor
 reachy-thought = checks the weather at home

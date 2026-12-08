@@ -5,6 +5,7 @@
  */
 import { drawDither } from "@nestor-home/character";
 import { nextIndex, tabAxes } from "@/lib/tabs";
+import { copies } from "@/scripts/copy";
 
 const root = document.documentElement;
 
@@ -126,21 +127,7 @@ for (const element of document.querySelectorAll("[data-reveal]")) reveals.observ
 
 /* copy buttons */
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-  const label = button.querySelector<HTMLElement>("[data-copy-label]");
-  const idle = label?.textContent ?? "";
-  button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy ?? "");
-      if (label) label.textContent = button.dataset.copied ?? idle;
-      button.setAttribute("data-done", "");
-      setTimeout(() => {
-        if (label) label.textContent = idle;
-        button.removeAttribute("data-done");
-      }, 1600);
-    } catch {
-      // clipboard refused: the command stays selectable on screen
-    }
-  });
+  copies(button, () => button.dataset.copy ?? "");
 }
 
 /* tabs (WAI-ARIA tabs pattern, automatic activation): the arrows of the list's orientation move

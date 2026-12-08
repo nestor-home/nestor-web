@@ -13,12 +13,17 @@ export function watch(page: Page): string[] {
   return problems;
 }
 
+/** Waits until the browser has rendered twice: the observers have seen what the last change showed. */
+export async function settled(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 /** Scrolls down the whole page, so every observer sees every element. */
 export async function scrollThrough(page: Page): Promise<void> {
   const height = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < height; y += 600) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
-    await page.waitForTimeout(40);
+    await settled(page);
   }
 }
 

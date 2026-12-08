@@ -9,6 +9,7 @@ import instrumentLatin from "@fontsource-variable/instrument-sans/files/instrume
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import { LOCALES, type Locale, type Page, translator } from "@/i18n";
+import { SITE } from "@/lib/site";
 
 interface Props {
   locale: Locale;
@@ -29,9 +30,8 @@ interface Props {
 }
 const { locale, alternates, title, description, card, indexable = true, area, graph, markdown } = Astro.props;
 const t = translator(locale);
-const site = Astro.site ?? new URL("https://nestorhome.dev");
-const canonical = new URL(alternates[locale], site).href;
-const og = new URL(`/og/${card}-${locale}.png`, site).href;
+const canonical = new URL(alternates[locale], SITE).href;
+const og = new URL(`/og/${card}-${locale}.png`, SITE).href;
 ---
 
 <!doctype html>
@@ -42,8 +42,8 @@ const og = new URL(`/og/${card}-${locale}.png`, site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {indexable && <link rel="canonical" href={canonical} />}
-    {indexable && LOCALES.map((l) => <link rel="alternate" hreflang={l} href={new URL(alternates[l], site).href} />)}
-    {indexable && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, site).href} />}
+    {indexable && LOCALES.map((l) => <link rel="alternate" hreflang={l} href={new URL(alternates[l], SITE).href} />)}
+    {indexable && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, SITE).href} />}
     {!indexable && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f0e6" />
