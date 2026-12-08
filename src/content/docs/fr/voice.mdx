@@ -144,6 +144,7 @@ channels:
 | `style`          |        | comment l’assistant écrit pour cette voix, par exemple ses balises d’expression   |
 | `fallback_clips` |        | un dossier avec `stt.wav` et `tts.wav`, dans la même voix, joués quand le modèle de synthèse est en panne |
 | `quiet_s`        | `0.5`  | le silence, en secondes, avant qu’un message apporté par Nestor soit dit          |
+| `listen_s`       | `5`    | les secondes d’écoute après un réveil ou une question, avant que le satellite se rendorme |
 
 ## Messages vocaux
 
@@ -154,6 +155,8 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
 
 ## Un tour à l’oral
 
+- Un tour commence quand le satellite se réveille, sur son mot ou un bouton ; avant, Nestor
+  n’entend rien ([Satellites](/fr/docs/satellites/#fonctionnement)).
 - Nestor parle pendant que le modèle écrit : donnez à `agent.spoken` un modèle rapide.
 - Un satellite avec écran montre les mots à mesure qu’ils sont dits.
 - Interruptions, pannes et le reste : [Un tour](/fr/docs/agent/#un-tour).

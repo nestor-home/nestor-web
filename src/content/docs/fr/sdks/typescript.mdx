@@ -50,6 +50,7 @@ fait de cette machine un satellite : micro et haut-parleur, terminal, ou les d
 | Pièce             | `--room`                                | la pièce où se trouve l’appareil (obligatoire)                           |
 | Texte             | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Sans voix         | `--no-voice`                            | retire le micro et le haut-parleur                                       |
+| Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
 | Enregistreur      | `--input`                               | une commande qui produit du PCM brut 48 kHz 16 bits mono, ou `none` (par défaut : `arecord` sous Linux, `rec` de SoX sous macOS) |
 | Lecteur           | `--output`                              | une commande qui le joue, ou `none` (par défaut : `aplay`, ou `play` de SoX) |
 | STUN ou TURN      | `--ice`                                 | un serveur, répétable ; ne sert qu’au-delà du réseau local               |
@@ -94,9 +95,8 @@ refusé ; il est rejeté avec `LinkReplaced` quand un lien plus récent de l�
 
 ## Capacités
 
-Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`,
-`SPEECH_ACTIVITY`). Le reste découle des options ; le déclarer dans le manifeste lève une
-`ProtocolError`.
+Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`).
+Le reste découle des options ; le déclarer dans le manifeste lève une `ProtocolError`.
 
 | Option                                          | Déclare           |
 | ----------------------------------------------- | ----------------- |
@@ -104,6 +104,7 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 | `text: { input: true }`                         | `text.input`      |
 | une `voice` avec un micro (`source` sous Node)  | `audio.capture`   |
 | une `voice` avec un haut-parleur (`sink` sous Node) | `audio.playback` |
+| `vad`, une `VoiceActivity`                      | `audio.speech_activity` |
 | `camera`                                        | `video.capture`   |
 | `onMedia: (active) => …`                        | `media.indicator` |
 | `updater`                                       | `device.update`   |
@@ -128,6 +129,29 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 - `enrollment` : une URI d’appairage ou un code d’enrôlement.
 - `await satellite.enroll(input.value)` envoie un code tapé. Un code refusé n’est plus jamais envoyé.
 - `locale` : la langue dans laquelle il parle.
+
+## Réveil
+
+Le micro ne part vers Nestor qu’une fois le satellite réveillé
+([Réveil](/fr/docs/satellites/protocol/#92-réveil)). Le SDK ne fournit ni moteur de mot de réveil
+ni détecteur de voix : donnez votre `WakeWord` (`hear(pcm, sampleRate)`) en `wakeWord`, et votre
+`VoiceActivity` (`speech(pcm, sampleRate)`) en `vad`. Sans mot de réveil, un bouton ou les questions
+de Nestor l’ouvrent.
+
+```ts
+const satellite = new Satellite({
+  ...options,
+  voice: browserVoice(),
+  body: { waking: (state) => (talk.dataset.waking = state) }, // asleep or awake
+});
+talk.onpointerdown = () => satellite.cancel() || satellite.wake(); // press to talk, press again to cut off
+```
+
+- `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe, `satellite.waking` dit où
+  il en est.
+- Dans la commande, `--enter-to-talk` le réveille avec Entrée.
+- Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit avec la voix
+  fournie.
 
 ## Voix et caméra
 

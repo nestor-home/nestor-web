@@ -221,7 +221,7 @@ it, and a device that updates itself (section 10) installs newer versions of thi
 | ------------------------- | ---------------------------------------------- |
 | `text.input`              | sends what a person typed (section 8)          |
 | `text.display`            | shows the assistant’s words (section 8)        |
-| `audio.capture`           | sends its microphone (section 9)               |
+| `audio.capture`           | sends its microphone once woken (section 9.2)  |
 | `audio.playback`          | plays the core’s voice (section 9)             |
 | `audio.speech_activity`   | reports when someone starts and stops speaking |
 | `vision.person_detection` | reports the people it sees                     |
@@ -297,6 +297,10 @@ to, a device allowed it.
 | `intent.media.open`           | core   | `session`, `video`, `audio`, `max_s` (1 to 3,600)                                           | M1                        |
 | `intent.media.close`          | core   | `session`                                                                                   |                           |
 | `intent.media.snapshot`       | core   | none                                                                                        | `video.capture`           |
+| `observation.wake`            | device | `by`: `word`, `manual` or `listen` (W5); with `word` only, `word` (1 to 64 characters) and `score` (0 to 1) | `audio.capture`           |
+| `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
+| `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
+| `intent.sleep`                | core   | `reason`: `answered` or `no_speech`                                                         | `audio.capture`           |
 
 ```json
 {"type": "intent.expression", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -325,11 +329,13 @@ to, a device allowed it.
   on the same path. A wrong token gets `401`; a device without a link or not allowed audio, `403`;
   another device’s `pc_id`, `403`.
 - **A2.** The connection carries Opus audio only: the core’s voice to the device (`audio.playback`),
-  the microphone to the core (`audio.capture`). Messages never go through WebRTC.
+  the microphone to the core (`audio.capture`), and only while the device is awake (section 9.2).
+  Messages never go through WebRTC.
 - **A3.** The audio lives with the link: when the link closes, the core hangs up the audio. While the
   link is up, a device whose audio fails offers again, waiting longer between attempts.
-- **A4.** A device opens its microphone only for this connection. Pairing and the link never wait for
-  it, since a browser may be waiting for a person to allow the microphone.
+- **A4.** A device opens its microphone only for this connection, and sends what it hears only
+  while awake (section 9.2). Pairing and the link never wait for it, since a browser may be waiting
+  for a person to allow the microphone.
 
 ### 9.1 Sessions
 
@@ -354,6 +360,51 @@ core is the device’s only peer: it relays to the person, who never reaches the
   still picture, JPEG in base64, `of` the intent’s id.
 - **M7.** The core grants `video.capture` only over TLS (`wss`), or to a device on the core’s own
   machine; over a plain link, `welcome` leaves it out and the device does not film.
+
+### 9.2 Waking
+
+A device sends its microphone only after a trigger: its wake word, otherwise a manual action (a
+button, a touch, its own program). The link and the audio connection stay open the whole time, so the core can speak to a sleeping device (a reminder, an
+announcement); asleep, the device sends silence.
+
+- **W1.** Once welcomed, a device allowed `audio.capture` is asleep. Asleep, it MUST send only
+  silence on its audio connection, never a sound of the room. It MAY listen for its word locally
+  and keep a short buffer in memory, which it MUST NOT send or write.
+- **W2.** It wakes on its word (`by: word`) or on a manual action (`by: manual`). Without either, it
+  MUST NOT wake by itself.
+- **W3.** On waking, it sends `observation.wake` and at once its microphone, from the end of the
+  word, without waiting for an answer. It SHOULD show that it listens.
+- **W4.** Awake, it sends its microphone until `intent.sleep`, until the person cuts it off (it then
+  sends `observation.wake.cancelled`), or until the link or the audio is lost; it is then asleep
+  again. Its word said again while awake changes nothing: the sound already goes out, and
+  speech interrupts the core's voice.
+- **W5.** `intent.listen` wakes it only if the core's voice finished playing on it less than
+  3 seconds ago. It then MUST send `observation.wake {by: listen}` and open its microphone at once.
+  Otherwise it acknowledges the intent, ignores it and sends nothing else. The core can never open
+  a microphone in silence.
+- **W6.** Asleep, a device allowed `audio.speech_activity` reports when someone speaks in the room
+  (`observation.speech.activity`), from its own detection, without sending any sound.
+
+The core keeps to these rules, proven by its tests:
+
+- **C7.** It ignores the sound of a sleeping device, whatever it receives (W1), and opens a turn only
+  between a wake and `intent.sleep`. It counts a device awake, and journals it, only on
+  `observation.wake`. After `intent.listen`, it takes `by: listen` only within 2 seconds; a later or
+  unasked one gets `intent.sleep {no_speech}`.
+- **C8.** When an answer is played to the end and does not end with a question, it sends
+  `intent.sleep {answered}`. When it ends with a question, the device keeps listening. With no
+  speech within `voice.listen_s` (5 s) of the wake or of the question, it sends
+  `intent.sleep {no_speech}`, without a turn or a call to a model.
+- **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
+  it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
+  `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and
+  writes. A room under do not disturb is treated as one without a satellite: nothing unprompted, no
+  `intent.listen`. Once an announcement that ends with a question has been played to the end, it
+  sends `intent.listen` only when the satellite allows it (the setting "may wait for an answer
+  here", on by default) and when presence places the person in that room or a spoken conversation
+  is still going on there. When it only knows the person is home, it speaks without listening:
+  whoever heard it can wake the device and answer before the written follow-up (3 minutes by
+  default). With no answer, the question goes in writing.
 
 ## 10. Updates
 
@@ -409,6 +460,8 @@ device found itself. A compromised core can at most ask a device for a version i
 - **Identify** shows which device answers, not that it is the one the person holds: never pair on
   identify alone.
 - **Consent.** A device gets only the capabilities a person allowed, never more than it declared.
+- **Microphone.** A device sends nothing of the room before a trigger (W1, W2). The core opens a
+  microphone only right after its own voice, which the whole room heard (W5).
 - **Media.** Nothing leaves a device but in a session a person allowed opened, through its link
   (M1): there is no address of a stream to find, and a stolen token only lets its holder send that
   device’s media to the core. Each session is journaled and ends at its longest duration.
@@ -434,6 +487,9 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | reconnects with the same token after the core closes the link                              | L5     |
 | acknowledges `intent.text` (when it declares `text.display`)                               | L3, T2 |
 | receives the core’s audio; sends its microphone audio (when it declares `audio.*`)         | A1, A2 |
+| sends only silence before any wake (when it declares `audio.capture`)                      | W1     |
+| confirms `intent.listen` that follows the core’s voice with `observation.wake` (`by: listen`) and sends its microphone; silence again after `intent.sleep` | W4, W5 |
+| ignores `intent.listen` when it played nothing, with no confirmation                       | W5     |
 | offers no audio when audio is not allowed                                                  | A1     |
 | opens no media connection unless asked (when it films or can be called)                    | M1     |
 | opens one when asked, with its video or its microphone as asked; sends a picture           | M1, M6 |
@@ -443,10 +499,10 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | presents a refused enrollment code only once (wrong, expired, used)                        | P5     |
 | waits for Retry-After when rate-limited; pairs once the limit lifts                        | P6     |
 
-The core’s own rules (C1 to C6, the race of P4, I3, U4, the limits) are proven by its tests:
+The core’s own rules (C1 to C9, the race of P4, I3, U4, the limits) are proven by its tests:
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
 
 ## 13. Changelog
 
-- **1.** First version, with the media sessions of section 9.1.
+- **1.** First version, with the media sessions of section 9.1 and the waking of section 9.2.

@@ -240,7 +240,7 @@ l’appairage et dans `hello`.
 | ------------------------- | --------------------------------------------------- |
 | `text.input`              | envoie ce qu’une personne a tapé (section 8)        |
 | `text.display`            | affiche les mots de l’assistant (section 8)         |
-| `audio.capture`           | envoie son micro (section 9)                        |
+| `audio.capture`           | envoie son micro une fois réveillé (section 9.2)    |
 | `audio.playback`          | joue la voix du cœur (section 9)                    |
 | `audio.speech_activity`   | signale quand quelqu’un commence ou cesse de parler |
 | `vision.person_detection` | signale les personnes qu’il voit                    |
@@ -318,6 +318,10 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `intent.media.open`           | cœur     | `session`, `video`, `audio`, `max_s` (1 à 3 600)                                                  | M1                        |
 | `intent.media.close`          | cœur     | `session`                                                                                         |                           |
 | `intent.media.snapshot`       | cœur     | rien                                                                                              | `video.capture`           |
+| `observation.wake`            | appareil | `by` : `word`, `manual` ou `listen` (W5) ; avec `word` seulement, `word` (1 à 64 caractères) et `score` (0 à 1) | `audio.capture`           |
+| `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
+| `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
+| `intent.sleep`                | cœur     | `reason` : `answered` ou `no_speech`                                                              | `audio.capture`           |
 
 ```json
 {"type": "intent.expression", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -346,12 +350,13 @@ par un appareil, ou à un appareil, qui y est autorisé.
   Les candidats ICE suivent en `PATCH` sur le même chemin. Un mauvais jeton reçoit `401` ; un
   appareil sans lien ou non autorisé à l’audio, `403` ; le `pc_id` d’un autre appareil, `403`.
 - **A2.** La connexion ne porte que de l’audio Opus : la voix du cœur vers l’appareil
-  (`audio.playback`), le micro vers le cœur (`audio.capture`). Les messages ne passent jamais par
-  WebRTC.
+  (`audio.playback`), le micro vers le cœur (`audio.capture`), et seulement quand l’appareil est
+  éveillé (section 9.2). Les messages ne passent jamais par WebRTC.
 - **A3.** L’audio vit avec le lien : quand le lien se ferme, le cœur raccroche l’audio. Tant que le
   lien tient, un appareil dont l’audio tombe propose à nouveau, en espaçant ses tentatives.
-- **A4.** Un appareil n’ouvre son micro que pour cette connexion. Ni l’appairage ni le lien ne
-  l’attendent, car un navigateur peut attendre qu’une personne autorise le micro.
+- **A4.** Un appareil n’ouvre son micro que pour cette connexion, et n’envoie ce qu’il entend que
+  quand il est éveillé (section 9.2). Ni l’appairage ni le lien ne l’attendent, car un navigateur
+  peut attendre qu’une personne autorise le micro.
 
 ### 9.1 Sessions
 
@@ -378,6 +383,52 @@ jamais l’appareil.
   une image fixe, en JPEG et en base64, `of` étant l’identifiant de l’intention.
 - **M7.** Le cœur n’accorde `video.capture` que par TLS (`wss`), ou à un appareil sur la machine
   du cœur ; sur un lien en clair, `welcome` l’omet et l’appareil ne filme pas.
+
+### 9.2 Réveil
+
+Un appareil n’envoie son micro qu’après un déclencheur : son mot de réveil, sinon une action
+manuelle (un bouton, un toucher, son propre programme). Le lien et la connexion audio restent
+ouverts en permanence, pour que le cœur puisse parler à un appareil endormi (un rappel, une
+annonce) ; endormi, l’appareil envoie du silence.
+
+- **W1.** Une fois accueilli, un appareil autorisé à `audio.capture` est endormi. Endormi, il NE
+  DOIT envoyer que du silence sur sa connexion audio, jamais un son de la pièce. Il PEUT écouter son
+  mot en local et garder un court tampon en mémoire, qu’il NE DOIT ni envoyer ni écrire.
+- **W2.** Il se réveille sur son mot (`by: word`) ou sur une action manuelle (`by: manual`). Sans
+  l’un ni l’autre, il NE DOIT PAS se réveiller de lui-même.
+- **W3.** Au réveil, il envoie `observation.wake` et aussitôt son micro, depuis la fin du mot, sans
+  attendre de réponse. Il DEVRAIT montrer qu’il écoute.
+- **W4.** Éveillé, il envoie son micro jusqu’à `intent.sleep`, jusqu’à ce que la personne le coupe
+  (il envoie alors `observation.wake.cancelled`), ou jusqu’à la perte du lien ou de l’audio ; il se
+  rendort alors. Son mot redit pendant l’éveil ne change rien : le son part déjà, et la parole
+  interrompt la voix du cœur.
+- **W5.** `intent.listen` ne le réveille que si la voix du cœur a fini d’y être jouée il y a moins
+  de 3 secondes. Il DOIT alors envoyer `observation.wake {by: listen}` et ouvrir son micro aussitôt.
+  Sinon il accuse réception de l’intention, l’ignore et n’envoie rien d’autre. Le cœur ne peut
+  jamais ouvrir un micro en silence.
+- **W6.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
+  pièce (`observation.speech.activity`), d’après sa propre détection, sans envoyer de son.
+
+Le cœur tient ces règles, vérifiées par ses tests :
+
+- **C7.** Il ignore le son d’un appareil endormi, quoi qu’il reçoive (W1), et n’ouvre un tour
+  qu’entre un réveil et `intent.sleep`. Il ne tient un appareil pour éveillé, et ne le journalise,
+  que sur `observation.wake`. Après `intent.listen`, il n’accepte `by: listen` que dans les
+  2 secondes ; une confirmation tardive ou non demandée reçoit `intent.sleep {no_speech}`.
+- **C8.** Quand une réponse est jouée jusqu’au bout et ne finit pas par une question, il envoie
+  `intent.sleep {answered}`. Quand elle finit par une question, l’appareil continue d’écouter. Sans
+  parole dans les `voice.listen_s` (5 s) qui suivent le réveil ou la question, il envoie
+  `intent.sleep {no_speech}`, sans tour ni appel à un modèle.
+- **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
+  parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
+  Passé `send_timeout_s` (30 s), le message part par écrit ; pendant les heures calmes, il ne
+  dit rien et écrit. Une pièce en « ne pas déranger » est traitée comme une pièce sans
+  satellite : rien de spontané, pas d’`intent.listen`. Une fois jouée jusqu’au bout une annonce
+  qui finit par une question, il n’envoie `intent.listen` que si le satellite le permet (le réglage
+  « Nestor peut attendre une réponse ici », activé par défaut) et que la présence place la
+  personne dans cette pièce ou qu’une conversation orale y est en cours. S’il sait seulement que la
+  personne est à la maison, il parle sans écouter : qui l’a entendue peut réveiller l’appareil et
+  répondre avant la relance écrite (3 minutes par défaut). Sans réponse, la question part par écrit.
 
 ## 10. Mises à jour
 
@@ -438,6 +489,8 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
   n’appairez jamais sur la seule identification.
 - **Consentement.** Un appareil ne reçoit que les capacités qu’une personne a autorisées, jamais
   plus que ce qu’il a déclaré.
+- **Micro.** Un appareil n’envoie rien de la pièce avant un déclencheur (W1, W2). Le cœur n’ouvre
+  un micro que juste après sa propre voix, que toute la pièce a entendue (W5).
 - **Média.** Rien ne sort d’un appareil hors d’une session ouverte par une personne autorisée, par
   son lien (M1) : il n’existe pas d’adresse de flux à trouver, et un jeton volé ne permet que
   d’envoyer au cœur le média de cet appareil. Chaque session est journalisée et se termine à sa
@@ -464,6 +517,9 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | se reconnecte avec le même jeton quand le cœur ferme le lien                                    | L5     |
 | accuse réception de `intent.text` (s’il déclare `text.display`)                                 | L3, T2 |
 | reçoit l’audio du cœur ; envoie l’audio de son micro (s’il déclare `audio.*`)                   | A1, A2 |
+| n’envoie que du silence avant tout réveil (s’il déclare `audio.capture`)                        | W1     |
+| confirme un `intent.listen` qui suit la voix du cœur par `observation.wake` (`by: listen`) et envoie son micro ; du silence à nouveau après `intent.sleep` | W4, W5 |
+| ignore `intent.listen` quand il n’a rien joué, sans confirmation                                | W5     |
 | ne propose pas d’audio quand l’audio n’est pas autorisé                                         | A1     |
 | n’ouvre aucune connexion média sans qu’on la demande (s’il filme ou peut être appelé)           | M1     |
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
@@ -473,11 +529,11 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | ne présente qu’une fois un code d’enrôlement refusé (faux, expiré, utilisé)                     | P5     |
 | attend Retry-After quand il est limité ; s’appaire une fois la limite levée                     | P6     |
 
-Les règles propres au cœur (C1 à C6, la course de P4, I3, U4, les limites) sont vérifiées par ses
+Les règles propres au cœur (C1 à C9, la course de P4, I3, U4, les limites) sont vérifiées par ses
 tests :
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
 
 ## 13. Historique
 
-- **1.** Première version, avec les sessions média de la section 9.1.
+- **1.** Première version, avec les sessions média de la section 9.1 et le réveil de la section 9.2.

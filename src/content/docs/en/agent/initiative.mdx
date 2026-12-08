@@ -35,7 +35,6 @@ An alert is something to do later, regularly, or when something happens. The age
 | instruction | what the agent does when it rings, and for whom                                            |
 | condition   | optional, in the person's words: "the share is under 135 $"                                 |
 | frequency   | `once`, `every_time`, or `until_rung` (until it has told something); `until` ends any of them at a date |
-| urgent      | told at once, even in quiet hours; set at creation                                          |
 
 | Request                                       | Trigger              | Frequency    |
 | --------------------------------------------- | -------------------- | ------------ |
@@ -65,18 +64,37 @@ The **courier** decides, from [Home Assistant](/docs/home/) presence, and journa
 | ----------------------------- | ------------------------------------------------------------- |
 | asked for writing, or is away | writes where they read (their `reach`)                        |
 | is in a room with a satellite | speaks there                                                  |
-| is home, in no known room     | speaks through `initiative.main_room`                         |
+| is home, in no known room     | speaks through `initiative.main_room`, without listening      |
 | is in a room without one      | writes                                                        |
 | has no presence at all        | writes; speaks only into an ongoing spoken conversation, or to someone with nowhere to write |
 
 | Case            | Then                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------- |
 | no reaction     | a spoken message follows in writing after `initiative.follow_up_after_s` (180 s)       |
-| quiet hours     | `initiative.quiet_hours` (`"22:30-07:30"`): nothing spoken unless urgent, still written |
+| a question      | the satellite listens for the answer when the person is in that room or a spoken conversation goes on there, unless "may wait for an answer here" is off on it; otherwise anyone can wake the satellite and answer before the written follow-up |
+| quiet hours     | `initiative.quiet_hours` (`"22:30-07:30"`): nothing is spoken, it is written            |
 | private content | the room hears that something came; the content is written                            |
 | files           | written with the files; the room hears what they bring                                 |
 
 A spoken message is heard by everyone in the room ([Speakers](/docs/agent/speakers/)).
+
+## Do not disturb
+
+Ask aloud or in writing. "Silence for 3 hours" quiets the room where it is said; "don't disturb us
+until 9 pm" quiets the whole home when the words say so. In writing, Nestor asks which rooms. The
+agent calls `do_not_disturb` (`until`, `rooms`, `home`), and `end_do_not_disturb`
+(`do_not_disturb_id`) to speak again sooner.
+
+Until then, Nestor says nothing on its own on those satellites and never listens there for an
+answer: what it brings goes to another satellite where the person is, otherwise in writing. Anyone
+can still wake a satellite and talk to Nestor; the answer, and what comes back later to that
+conversation, is said there.
+
+Anyone can lift it aloud. The admin shows it under Coming up on the Today page, with a Lift button
+for the person who asked for it, owners and admins. The journal records
+`initiative.do_not_disturb.started` and `initiative.do_not_disturb.ended`, by someone or at its
+time. API: `GET /api/v1/agent/initiative` returns it in `do_not_disturb`;
+`POST /api/v1/agent/do-not-disturb/{id}/end` lifts it, `403` for anyone else.
 
 ## How it ends
 

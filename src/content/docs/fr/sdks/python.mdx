@@ -15,15 +15,15 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
 1. **Installer le paquet**
 
    ```bash
-   pip install 'nestor-satellite[voice,sounddevice]'   # a microphone and a speaker
-   pip install nestor-satellite                        # a device that only writes
+   pip install 'nestor-satellite[voice,sounddevice,wake]'   # a microphone, a speaker, a wake word
+   pip install nestor-satellite                             # a device that only writes
    ```
 
 2. **L’appairer** avec une URI d’appairage de l’admin ou de `nestor satellites add --room salon`. Les
    lancements suivants se reconnectent.
 
    ```bash
-   nestor-satellite run --room salon --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
+   nestor-satellite run --room salon --wake-word hey_jarvis --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
    ```
 
 </Steps>
@@ -32,6 +32,7 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
 | ------------- | --------------------------------------------------------------- |
 | `voice`       | l’audio en WebRTC, et le code d’appareil dit à voix haute       |
 | `sounddevice` | le micro et le haut-parleur de la machine (PortAudio)           |
+| `wake`        | un mot de réveil (microWakeWord) et la détection de voix (Silero VAD) |
 | `video`       | une caméra filmée en WebRTC, et des photos                      |
 | `opencv`      | une caméra lue par OpenCV (V4L2 sous Linux)                     |
 | `qr`          | les URI d’appairage lues sur un QR code montré à la caméra      |
@@ -49,6 +50,8 @@ deux.
 | Pièce               | `--room`                                | la pièce où se trouve l’appareil (obligatoire)                           |
 | Texte               | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Sans voix           | `--no-voice`                            | retire le micro et le haut-parleur (aucun extra nécessaire)              |
+| Mot de réveil       | `--wake-word`, `--wake-threshold`       | se réveille sur `hey_jarvis`, `okay_nabu`, `hey_mycroft`, `alexa` ou un fichier JSON microWakeWord (extra `wake`) |
+| Entrée pour parler  | `--enter-to-talk`                       | une ligne vide le réveille, une autre le coupe                           |
 | Cartes son          | `--input-device`, `--output-device`     | un périphérique PortAudio, par nom ou par numéro                         |
 | Caméra              | `--camera`                              | filme quand une personne ouvre une session, lit les QR codes (`0` sous macOS, `/dev/video0` sous Linux ; extras `video` et `qr`) |
 | Langue              | `--lang`                                | la langue parlée : `en` ou `fr` (par défaut : celle de l’environnement)  |
@@ -97,8 +100,8 @@ du même appareil le remplace, et lève `PairingFailed` quand réessayer ne sert
 
 ## Capacités
 
-Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`,
-`SPEECH_ACTIVITY`). Le reste découle des arguments ; le déclarer dans le manifeste lève `ValueError`.
+Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`).
+Le reste découle des arguments ; le déclarer dans le manifeste lève `ValueError`.
 
 | Argument                                     | Déclare           |
 | -------------------------------------------- | ----------------- |
@@ -106,6 +109,7 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 | `text_input=True`                            | `text.input`      |
 | `source=` un `AudioSource` (`Microphone()`)  | `audio.capture`   |
 | `sink=` un `AudioSink` (`Speaker()`)         | `audio.playback`  |
+| `vad=` un `VoiceActivity` (`SileroVad()`)    | `audio.speech_activity` |
 | `camera=` une `Camera`                       | `video.capture`   |
 | `on_media=` une fonction `(active)`          | `media.indicator` |
 | `updater=` un `Updater`                      | `device.update`   |
@@ -130,6 +134,29 @@ Le manifeste décrit corps et capteurs (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`,
 - `await satellite.enroll("K7QF-2M9X")` envoie un code tapé : `ACCEPTED`, `REFUSED`, `NOT_PENDING`
   ou `INVALID`. Un code refusé n’est plus jamais envoyé.
 - `locale="fr"` : la langue dans laquelle il parle.
+
+## Réveil
+
+Le micro ne part vers Nestor qu’une fois le satellite réveillé
+([Réveil](/fr/docs/satellites/protocol/#92-réveil)). Sans mot de réveil ni bouton, seules les
+questions de Nestor l’ouvrent.
+
+```python
+from nestor_satellite.detectors import MicroWakeWord, SileroVad
+
+satellite = Satellite(
+    ...,
+    source=Microphone(),
+    wake_word=MicroWakeWord("hey_jarvis"),  # or the path to a microWakeWord JSON file
+    vad=SileroVad(),  # tells Nestor when people speak, sending no sound
+)
+button.on_press = lambda: loop.call_soon_threadsafe(satellite.wake)
+```
+
+- `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `Body.waking(state)`
+  montre `asleep` ou `awake`.
+- L’extra `wake` apporte les modèles de microWakeWord (Apache-2.0) et Silero VAD (MIT).
+- Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
 
 ## Voix et caméra
 

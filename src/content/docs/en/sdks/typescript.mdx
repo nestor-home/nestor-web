@@ -49,6 +49,7 @@ makes this machine a satellite: microphone and speaker, terminal, or both.
 | Room            | `--room`                                | the room the device is in (required)                                 |
 | Text            | `--text`                                | sends the lines typed on stdin, prints the answers                   |
 | No voice        | `--no-voice`                            | leaves the microphone and speaker out                                |
+| Enter to talk   | `--enter-to-talk`                       | an empty line wakes it, another cuts it off                          |
 | Recorder        | `--input`                               | a command printing raw 48 kHz 16-bit mono PCM, or `none` (default: `arecord` on Linux, SoX's `rec` on macOS) |
 | Player          | `--output`                              | a command playing the same, or `none` (default: `aplay`, or SoX's `play`) |
 | STUN or TURN    | `--ice`                                 | a server, repeatable; needed only beyond the local network           |
@@ -93,8 +94,8 @@ succeed.
 
 ## Capabilities
 
-The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`,
-`SPEECH_ACTIVITY`). The rest comes from the options; declaring it in the manifest throws a
+The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `PERSON_DETECTION`).
+The rest comes from the options; declaring it in the manifest throws a
 `ProtocolError`.
 
 | Option                                         | Declares          |
@@ -103,6 +104,7 @@ The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `P
 | `text: { input: true }`                        | `text.input`      |
 | a `voice` with a microphone (`source` in Node) | `audio.capture`   |
 | a `voice` with a speaker (`sink` in Node)      | `audio.playback`  |
+| `vad`, a `VoiceActivity`                       | `audio.speech_activity` |
 | `camera`                                       | `video.capture`   |
 | `onMedia: (active) => …`                       | `media.indicator` |
 | `updater`                                      | `device.update`   |
@@ -126,6 +128,28 @@ The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `P
 - `enrollment`: a pairing URI or an enrollment code.
 - `await satellite.enroll(input.value)` sends a typed code. A refused code is never sent again.
 - `locale`: the language it speaks.
+
+## Waking
+
+The microphone goes to Nestor only once the satellite is woken
+([Waking](/docs/satellites/protocol/#92-waking)). The SDK bundles no wake word engine and no voice
+activity detector: give your own `WakeWord` (`hear(pcm, sampleRate)`) as `wakeWord`, and your own
+`VoiceActivity` (`speech(pcm, sampleRate)`) as `vad`. Without a wake word, a button or Nestor's own
+questions open it.
+
+```ts
+const satellite = new Satellite({
+  ...options,
+  voice: browserVoice(),
+  body: { waking: (state) => (talk.dataset.waking = state) }, // asleep or awake
+});
+talk.onpointerdown = () => satellite.cancel() || satellite.wake(); // press to talk, press again to cut off
+```
+
+- `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off, `satellite.waking` says where
+  it stands.
+- In the command, `--enter-to-talk` wakes it with Enter.
+- Woken while Nestor cannot be reached, a satellite with a speaker says so in the bundled voice.
 
 ## Voice and camera
 
