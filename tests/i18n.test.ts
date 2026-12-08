@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { parse } from "@fluent/syntax";
 import { describe, expect, it } from "vitest";
 import { href, LOCALES, sourcesOf, translator } from "@/i18n";
+import { files } from "./files";
 
 const ids = (locale: (typeof LOCALES)[number]) =>
   new Set(
@@ -13,13 +13,6 @@ const ids = (locale: (typeof LOCALES)[number]) =>
       }),
     ),
   );
-
-function files(dir: string, ext: RegExp): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path, ext) : ext.test(name) ? [path] : [];
-  });
-}
 
 describe("the catalogues", () => {
   it("say the same things in English and in French", () => {

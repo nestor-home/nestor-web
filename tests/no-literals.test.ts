@@ -3,17 +3,10 @@
  * reads the markup of the Astro components and fails on any text node
  * or human-facing attribute (alt, aria-label, title, placeholder) written as a literal.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { files } from "./files";
 import { literals } from "./literals";
-
-function files(dir: string, ext: RegExp): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? files(path, ext) : ext.test(name) ? [path] : [];
-  });
-}
 
 describe("components", () => {
   it("contain no hard-coded sentences", () => {
