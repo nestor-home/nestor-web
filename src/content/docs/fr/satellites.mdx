@@ -32,8 +32,8 @@ toujours quand on le réveille. Les règles sont dans le [protocole](/fr/docs/sa
 
 ## Mot de réveil
 
-Le foyer a un seul mot de réveil, pour tous ses satellites : le nom de l’assistant tant que vous ne
-le changez pas dans l’administration, dans Réglages, Satellites. Vous pouvez lui donner des
+Le foyer a un seul mot de réveil, pour tous ses satellites : le nom de l’assistant (`persona.name`, 1 à 64
+caractères) tant que vous ne le changez pas dans l’administration, dans Réglages, Satellites. Vous pouvez lui donner des
 variantes, d’autres orthographes qui réveillent aussi un satellite (`Ritchie`, `Richi`), et une
 sensibilité : moins de faux réveils, équilibrée, ou se réveille plus facilement (il rate moins
 souvent le mot et se réveille plus souvent par erreur). Un changement arrive aussitôt sur chaque
@@ -56,12 +56,13 @@ Un modèle est entraîné ailleurs ; Nestor n’en entraîne aucun. Vous envoy
 format, un nom comme `livekit-v2` ou `openwakeword` (20 Mo au plus ; par l’API, `PUT
 /api/v1/wake-word/model?format=livekit-v2` avec le fichier pour corps). Un satellite qui a un moteur pour ce format s’en sert ; les
 autres disent qu’ils ne savent pas le lire et gardent les mots-clés. Les SDK n’ont encore aucun
-moteur de ce genre. Un modèle sert le mot pour lequel il a été entraîné : changer le mot le retire.
+moteur de ce genre. Un modèle sert le mot pour lequel il a été entraîné : changer le mot, ou renommer
+l’assistant tant que son nom est le mot, le retire.
 
 Tant que le mot n’a pas de modèle, l’administration prévient que les satellites se réveillent plus
 souvent par erreur. La carte de chaque satellite montre comment il écoute (un modèle, des mots-clés,
-ou pas de mot de réveil pour celui qui ne se réveille qu’à la main), s’il a appliqué le dernier
-changement, et pourquoi il n’a pas pu se servir du modèle.
+ou pas de mot de réveil pour celui qui ne se réveille qu’à la main), s’il écoute un autre mot que
+celui du foyer, et pourquoi il n’a pas pu se servir du modèle.
 
 ## Capacités
 

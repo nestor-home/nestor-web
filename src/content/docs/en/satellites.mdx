@@ -32,8 +32,8 @@ answers when woken. The rules are in the [protocol](/docs/satellites/protocol/#9
 
 ## Wake word
 
-The household has one wake word, for every satellite: the assistant’s name until you change it in
-the admin, in Settings, Satellites. With it you can give variants, other spellings that wake a
+The household has one wake word, for every satellite: the assistant’s name (`persona.name`, 1 to 64
+characters) until you change it in the admin, in Settings, Satellites. With it you can give variants, other spellings that wake a
 satellite too (`Ritchie`, `Richi`), and a sensitivity: fewer false wakes, balanced, or wakes more
 easily (it misses the word less often, and wakes by mistake more often). A change reaches every
 satellite at once.
@@ -55,11 +55,12 @@ A model is trained elsewhere; Nestor does not train any. You upload the file wit
 such as `livekit-v2` or `openwakeword` (at most 20 MB; through the API, `PUT
 /api/v1/wake-word/model?format=livekit-v2` with the file as the body). A satellite with an engine for that format uses it; the others
 say they cannot read it and keep keywords. The SDKs ship no such engine yet. A model serves the word
-it was trained for: changing the word removes it.
+it was trained for: changing the word, or renaming the assistant while its name is the word,
+removes it.
 
 While the word has no model, the admin warns that satellites wake more often by mistake. Each
 satellite’s card shows how it listens (a model, keywords, or no wake word for one that wakes only by
-hand), whether it applied the last change, and why it could not use the model.
+hand), whether it listens for another word than the household’s, and why it could not use the model.
 
 ## Capabilities
 
