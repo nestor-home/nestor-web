@@ -49,6 +49,8 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | appareil   | la personne l’a coupé                              |
 | [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | cœur       | écouter la réponse à ce qui vient d’être dit       |
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | cœur       | se rendormir                                       |
+| `intent.wake_word`                                                                     | cœur       | guetter le nouveau mot de réveil du foyer          |
+| `observation.wake_word`                                                                | appareil   | comment il guette le mot de réveil                 |
 
 ## Une copie dans un SDK
 

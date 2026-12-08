@@ -19,8 +19,9 @@ that people type or talk to. It connects to the `satellites` channel on port 847
 A satellite pairs once, declares its capabilities, then holds a WebSocket to the server; audio goes
 over WebRTC. The server sends intents, not motions, and only those the device declared.
 
-A satellite that hears sends its microphone only once woken: by its wake word, or by a button or a
-touch. Asleep, it sends silence and nothing of the room leaves it. It goes back to sleep once Nestor
+A satellite that hears sends its microphone only once woken: by the household’s
+[wake word](#wake-word), or by a button or a touch. Asleep, it sends silence and nothing of the room
+leaves it. It goes back to sleep once Nestor
 has answered, unless the answer ends with a question.
 
 When Nestor asks a question on its own, the satellite listens for the answer only if the person is
@@ -28,6 +29,35 @@ known to be in that room; otherwise anyone can wake it and answer. "May wait for
 the satellite's page in the admin, turns that listening off. Under
 [do not disturb](/docs/agent/initiative/#do-not-disturb), it says nothing on its own and still
 answers when woken. The rules are in the [protocol](/docs/satellites/protocol/#92-waking).
+
+## Wake word
+
+The household has one wake word, for every satellite: the assistant’s name until you change it in
+the admin, in Settings, Satellites. With it you can give variants, other spellings that wake a
+satellite too (`Ritchie`, `Richi`), and a sensitivity: higher, a satellite misses the word less
+often and wakes by mistake more often. A change reaches every satellite at once.
+
+Each satellite spots the word itself: nothing of the microphone leaves it before a wake. It uses one
+of two engines, and says which in the admin:
+
+| Engine   | What it listens with                                                    | Trade-off                             |
+| -------- | ----------------------------------------------------------------------- | ------------------------------------- |
+| Keywords | keyword spotting on the word and its variants, built into the SDKs       | any word at once, more false wakes    |
+| Model    | a file trained for that exact word, uploaded in the admin with its format | fewer false wakes, for that word only |
+
+Keyword spotting does not transcribe what it hears. The SDKs use sherpa-onnx: the word and each
+variant are spelt into the sound units of its model, and its decoder searches the microphone only
+for those sequences, with a boost and a trigger threshold that the sensitivity sets. In a browser,
+the TypeScript SDK has no engine: the satellite wakes by a button or a touch.
+
+A model is trained elsewhere; Nestor does not train any. You upload it with its format, a name such
+as `livekit-v2` or `openwakeword`. A satellite with an engine for that format uses it; the others
+say they cannot read it and keep keywords. The SDKs ship no such engine yet. A model serves the word
+it was trained for: changing the word removes it.
+
+While the word has no model, the admin warns that satellites wake more often by mistake. Under the
+word, it shows how each satellite listens (a model, keywords, or no wake word for one that wakes
+only by hand) and why it could not use the model.
 
 ## Capabilities
 
@@ -116,8 +146,8 @@ With `device.update`, from its page in the admin: see
 ## Reachy Mini
 
 [`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) makes a Reachy Mini a satellite, on
-the Python SDK. It wakes on "hey jarvis" (`--wake-word` for another word, `--enter-to-talk` for
-Enter): its head rises and its antennas flick up. Asleep, its head is lowered.
+the Python SDK. It wakes on the household’s [wake word](#wake-word) (`--enter-to-talk` for Enter):
+its head rises and its antennas flick up. Asleep, its head is lowered.
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"

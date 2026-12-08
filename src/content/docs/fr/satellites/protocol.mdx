@@ -272,7 +272,8 @@ observations et exécuter des intentions.
 - **L1.** Avec son jeton, l’appareil ouvre un WebSocket sur `/satellites/{device_id}/link`, sous
   l’URL de base du cœur (`ws://` pour `http`, `wss://` pour `https`). Son premier message DOIT être
   `hello` : son manifeste, avec l’identifiant appairé, et son jeton. Le cœur répond `welcome` : la
-  pièce appairée, les capacités autorisées, et `voice`, qui dit si le cœur parle avec l’appareil (A1).
+  pièce appairée, les capacités autorisées, `voice`, qui dit si le cœur parle avec l’appareil (A1), et
+  `wake`, le mot de réveil du foyer, pour un appareil autorisé à `audio.capture` (W7).
 - **L2.** Le cœur ferme le lien sans `welcome` quand `hello` tarde (10 s), sort du contrat ou vise un
   autre appareil (`4400`), ou quand le jeton est refusé (`4401`). Sur `4401`, l’appareil DOIT
   oublier son jeton et s’appairer à nouveau (P8).
@@ -302,7 +303,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `type`                        | De       | `payload`                                                                                         | Capacité                  |
 | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
 | `hello`                       | appareil | `manifest`, `token`                                                                               |                           |
-| `welcome`                     | cœur     | `device_id`, `room`, `capabilities`, `voice` (`true` par défaut)                                  |                           |
+| `welcome`                     | cœur     | `device_id`, `room`, `capabilities`, `voice` (`true` par défaut), `wake` (W7)                     |                           |
 | `ack`                         | appareil | `of` : l’`id` de l’intention                                                                      |                           |
 | `input.text`                  | appareil | `text` (1 à 4 000 caractères)                                                                     | `text.input`              |
 | `observation.speech.activity` | appareil | `active` : commencé (`true`) ou arrêté                                                            | `audio.speech_activity`   |
@@ -322,6 +323,8 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `answered` ou `no_speech`                                                              | `audio.capture`           |
+| `intent.wake_word`            | cœur     | `word`, `variants`, `sensitivity`, `model` : le mot de réveil du foyer a changé (W7)              | `audio.capture`           |
+| `observation.wake_word`       | appareil | `word`, `engine` : `keywords`, `model` ou `none` ; `error` (W7)                                   | `audio.capture`           |
 
 ```json
 {"type": "intent.expression", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -394,8 +397,8 @@ annonce) ; endormi, l’appareil envoie du silence.
 - **W1.** Une fois accueilli, un appareil autorisé à `audio.capture` est endormi. Endormi, il NE
   DOIT envoyer que du silence sur sa connexion audio, jamais un son de la pièce. Il PEUT écouter son
   mot en local et garder un court tampon en mémoire, qu’il NE DOIT ni envoyer ni écrire.
-- **W2.** Il se réveille sur son mot (`by: word`) ou sur une action manuelle (`by: manual`). Sans
-  l’un ni l’autre, il NE DOIT PAS se réveiller de lui-même.
+- **W2.** Il se réveille sur le mot du foyer (`by: word`, W7) ou sur une action manuelle
+  (`by: manual`). Sans l’un ni l’autre, il NE DOIT PAS se réveiller de lui-même.
 - **W3.** Au réveil, il envoie `observation.wake` et aussitôt son micro, depuis la fin du mot, sans
   attendre de réponse. Il DEVRAIT montrer qu’il écoute.
 - **W4.** Éveillé, il envoie son micro jusqu’à `intent.sleep`, jusqu’à ce que la personne le coupe
@@ -408,6 +411,56 @@ annonce) ; endormi, l’appareil envoie du silence.
   jamais ouvrir un micro en silence.
 - **W6.** Endormi, un appareil autorisé à `audio.speech_activity` signale quand on parle dans la
   pièce (`observation.speech.activity`), d’après sa propre détection, sans envoyer de son.
+- **W7.** Un appareil doté d’un moteur de mot de réveil guette le mot du foyer et ses variantes, tels
+  que le cœur les a donnés en dernier (`welcome.wake`, puis `intent.wake_word`), à cette sensibilité.
+  Avec un `model` d’un format pour lequel il a un moteur, il utilise ce modèle. Quand il ne peut pas
+  le télécharger, le vérifier ou le charger, ou qu’il ne sait pas lire son format, il guette le même
+  mot et ses variantes par mots-clés et dit pourquoi. Après avoir appliqué un mot, il envoie
+  `observation.wake_word`. Un appareil sans moteur répond `engine: none` et ne se réveille que par
+  l’action d’une personne.
+
+Le foyer a un seul mot de réveil, pour tous ses appareils : le nom de l’assistant tant qu’une
+personne ne l’a pas changé. `wake` et `intent.wake_word` portent le même contenu, chaque clé toujours
+présente ; `model` vaut `null` tant qu’aucun modèle entraîné pour ce mot n’a été envoyé :
+
+```json
+{"word": "Nestor", "variants": ["Nester"], "sensitivity": 0.5,
+ "model": {"format": "livekit-v2", "sha256": "9f2c…", "size": 206848}}
+```
+
+| Champ          | Valeur                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `word`         | 1 à 64 caractères, tel qu’on le dit                                                    |
+| `variants`     | d’autres orthographes qui réveillent aussi l’appareil : 0 à 10, de 1 à 64 caractères, toutes différentes |
+| `sensitivity`  | de 0 à 1, `0.5` par défaut : plus haute, l’appareil se réveille plus facilement, et plus souvent par erreur |
+| `model.format` | le format nommé par qui l’a envoyé, `^[a-z0-9][a-z0-9._-]{0,63}$` : l’appareil choisit son moteur d’après lui |
+| `model.sha256` | le SHA-256 du fichier, 64 caractères hexadécimaux en minuscules                        |
+| `model.size`   | sa taille en octets                                                                    |
+
+Le repérage de mots-clés cherche dans le son le mot et ses variantes épelés ; il ne transcrit pas.
+Un appareil traduit la sensibilité en réglages de son moteur, de la même façon dans chaque SDK.
+
+Un appareil ne télécharge un modèle que d’un format pour lequel il a un moteur, avec son jeton. Il
+vérifie la taille et le SHA-256 avant de se servir du fichier, le garde sur disque sous son
+empreinte et n’utilise jamais un fichier non vérifié :
+
+```http
+GET /satellites/{device_id}/wake-model/{sha256}
+Authorization: Bearer <token>
+```
+
+Le cœur répond `200` avec le fichier (`application/octet-stream`), `401` pour un mauvais jeton,
+`403` à un appareil non autorisé à `audio.capture`, et `404` pour toute empreinte autre que celle du
+modèle actuel du foyer.
+
+`observation.wake_word` dit comment l’appareil écoute une fois le mot appliqué, chaque clé présente :
+
+```json
+{"word": "Nestor", "engine": "keywords", "error": "no engine for the format livekit-v2"}
+```
+
+`engine` vaut `model`, `keywords` ou `none` ; `error` (1 à 500 caractères, en anglais, ou `null`)
+dit pourquoi le modèle n’a pas pu servir.
 
 Le cœur tient ces règles, vérifiées par ses tests :
 
@@ -429,6 +482,11 @@ Le cœur tient ces règles, vérifiées par ses tests :
   personne dans cette pièce ou qu’une conversation orale y est en cours. S’il sait seulement que la
   personne est à la maison, il parle sans écouter : qui l’a entendue peut réveiller l’appareil et
   répondre avant la relance écrite (3 minutes par défaut). Sans réponse, la question part par écrit.
+- **C10.** Il donne le mot du foyer dans `welcome` à chaque appareil autorisé à `audio.capture`,
+  envoie `intent.wake_word` aux appareils reliés dès que le mot, ses variantes, sa sensibilité ou son
+  modèle changent, et ne sert que le modèle actuel, par son empreinte. Un modèle sert le mot pour lequel il a été entraîné : changer
+  le mot le retire. Il journalise comment chaque appareil écoute quand cela change
+  (`satellite.wake_word`).
 
 ## 10. Mises à jour
 
@@ -489,8 +547,11 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
   n’appairez jamais sur la seule identification.
 - **Consentement.** Un appareil ne reçoit que les capacités qu’une personne a autorisées, jamais
   plus que ce qu’il a déclaré.
-- **Micro.** Un appareil n’envoie rien de la pièce avant un déclencheur (W1, W2). Le cœur n’ouvre
-  un micro que juste après sa propre voix, que toute la pièce a entendue (W5).
+- **Micro.** Un appareil n’envoie rien de la pièce avant un déclencheur (W1, W2). Il repère lui-même
+  le mot de réveil : aucun son ne sort de lui pour le trouver. Le cœur n’ouvre un micro que juste
+  après sa propre voix, que toute la pièce a entendue (W5).
+- **Modèle du mot de réveil.** Un appareil n’utilise un modèle que si son SHA-256 correspond à celui
+  que le cœur a donné sur son lien authentifié (W7) ; un fichier modifié en chemin est refusé.
 - **Média.** Rien ne sort d’un appareil hors d’une session ouverte par une personne autorisée, par
   son lien (M1) : il n’existe pas d’adresse de flux à trouver, et un jeton volé ne permet que
   d’envoyer au cœur le média de cet appareil. Chaque session est journalisée et se termine à sa
@@ -520,6 +581,9 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | n’envoie que du silence avant tout réveil (s’il déclare `audio.capture`)                        | W1     |
 | confirme un `intent.listen` qui suit la voix du cœur par `observation.wake` (`by: listen`) et envoie son micro ; du silence à nouveau après `intent.sleep` | W4, W5 |
 | ignore `intent.listen` quand il n’a rien joué, sans confirmation                                | W5     |
+| dit comment il guette le mot de réveil du foyer une fois accueilli (s’il déclare `audio.capture`) | W7 |
+| accuse réception de `intent.wake_word` et guette le nouveau mot                                 | W7     |
+| devant un modèle d’un format qu’aucun appareil ne lit, ne le télécharge jamais et nomme le format dans son erreur | W7 |
 | ne propose pas d’audio quand l’audio n’est pas autorisé                                         | A1     |
 | n’ouvre aucune connexion média sans qu’on la demande (s’il filme ou peut être appelé)           | M1     |
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
@@ -529,7 +593,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | ne présente qu’une fois un code d’enrôlement refusé (faux, expiré, utilisé)                     | P5     |
 | attend Retry-After quand il est limité ; s’appaire une fois la limite levée                     | P6     |
 
-Les règles propres au cœur (C1 à C9, la course de P4, I3, U4, les limites) sont vérifiées par ses
+Les règles propres au cœur (C1 à C10, la course de P4, I3, U4, les limites) sont vérifiées par ses
 tests :
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
