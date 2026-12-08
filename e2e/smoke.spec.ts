@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { axe, renderAll, scrollThrough, watch } from "./helpers";
+import { axe, renderAll, scrollThrough, settled, watch } from "./helpers";
 
 const PAGES = [
   { path: "/", lang: "en", title: /lives/ },
@@ -239,7 +239,8 @@ test("moving through the page never shifts the layout", async ({ page }) => {
     }).observe({ type: "layout-shift", buffered: true });
   });
   await scrollThrough(page);
-  await page.waitForTimeout(500);
+  await page.waitForLoadState("networkidle");
+  await settled(page);
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02);
 });
 
