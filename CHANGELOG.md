@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.8.4](https://github.com/nestor-home/nestor-web/compare/v0.8.3...v0.8.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update astro monorepo ([#187](https://github.com/nestor-home/nestor-web/issues/187)) ([3859e50](https://github.com/nestor-home/nestor-web/commit/3859e50325b319ca0ea5eadb88a14bc0168abb39))
+* **deps:** update dependency @fontsource/ibm-plex-mono to v5.3.1 ([#196](https://github.com/nestor-home/nestor-web/issues/196)) ([ce63c9b](https://github.com/nestor-home/nestor-web/commit/ce63c9b08306112cb441faf57f22930f42892e41))
+* **deps:** update dependency @lobehub/icons-static-svg to v1.107.0 ([#183](https://github.com/nestor-home/nestor-web/issues/183)) ([f7444b4](https://github.com/nestor-home/nestor-web/commit/f7444b41d800245bd97082c342d1fa86751b81c8))
+* **deps:** update dependency lucide-react to v1.85.0 ([#184](https://github.com/nestor-home/nestor-web/issues/184)) ([43751ba](https://github.com/nestor-home/nestor-web/commit/43751ba4fa71509fc0f6b6159889e3d272274f67))
+* **deps:** update dependency lucide-react to v1.86.0 ([#188](https://github.com/nestor-home/nestor-web/issues/188)) ([671359d](https://github.com/nestor-home/nestor-web/commit/671359ddd82b9bd95364c7ade2353a2687d979e7))
+* **deps:** update dependency lucide-react to v1.87.0 ([#191](https://github.com/nestor-home/nestor-web/issues/191)) ([1cdf8dc](https://github.com/nestor-home/nestor-web/commit/1cdf8dc25a6ca48dc6ee3826f4f9e59cef341823))
+* **deps:** update dependency lucide-react to v1.88.0 ([#195](https://github.com/nestor-home/nestor-web/issues/195)) ([29b4681](https://github.com/nestor-home/nestor-web/commit/29b468143a6c62be0bd907b3451abce4323b5a7f))
+* **deps:** update dependency nestor-home to v0.19.0 ([#177](https://github.com/nestor-home/nestor-web/issues/177)) ([9a86aaf](https://github.com/nestor-home/nestor-web/commit/9a86aaf44373d0a94009fd6d605c811c7f6d5275))
+* **deps:** update dependency nestor-home to v0.19.1 ([#200](https://github.com/nestor-home/nestor-web/issues/200)) ([788d05a](https://github.com/nestor-home/nestor-web/commit/788d05a321de25968fa72cd86b07a9ae87c3f54d))
+* **deps:** update dependency simple-icons to v16.40.0 ([#197](https://github.com/nestor-home/nestor-web/issues/197)) ([e37efc0](https://github.com/nestor-home/nestor-web/commit/e37efc04fd8ec6187c96aefa409c54372115140f))
+* **deps:** update fontsource monorepo ([#199](https://github.com/nestor-home/nestor-web/issues/199)) ([d33d83a](https://github.com/nestor-home/nestor-web/commit/d33d83aabd337c3b4213fc658c8c3ba1d93aa2ce))
+* the site names people by their role and shares its repeated pieces ([#201](https://github.com/nestor-home/nestor-web/issues/201)) ([3a8fc98](https://github.com/nestor-home/nestor-web/commit/3a8fc983c0fc6bc09544d5c3d368ab9248524728))
+
+
+### Documentation
+
+* the household shares its tasks, a message passed on is only told ([#193](https://github.com/nestor-home/nestor-web/issues/193)) ([e4536b4](https://github.com/nestor-home/nestor-web/commit/e4536b4a4ed6a4656e2ef7365287ac4a98592fd2))
+* wake the satellites before they listen ([#198](https://github.com/nestor-home/nestor-web/issues/198)) ([21c7d5c](https://github.com/nestor-home/nestor-web/commit/21c7d5ca0a278844f387575fb593b3cbd3d314bf))
+
 ## [0.8.3](https://github.com/nestor-home/nestor-web/compare/v0.8.2...v0.8.3) (2026-11-30)
 
 
