@@ -420,8 +420,9 @@ annonce) ; endormi, l’appareil envoie du silence.
   l’action d’une personne.
 
 Le foyer a un seul mot de réveil, pour tous ses appareils : le nom de l’assistant tant qu’une
-personne ne l’a pas changé. `wake` et `intent.wake_word` portent le même contenu, chaque clé toujours
-présente ; `model` vaut `null` tant qu’aucun modèle entraîné pour ce mot n’a été envoyé :
+personne ne l’a pas changé. `wake` et `intent.wake_word` portent le même contenu ; `model` est absent
+tant qu’aucun modèle entraîné pour ce mot n’a été envoyé. Comme partout dans le protocole, un champ
+facultatif est absent quand il n’a pas de valeur, jamais `null` :
 
 ```json
 {"word": "Nestor", "variants": ["Nester"], "sensitivity": 0.5,
@@ -432,7 +433,7 @@ présente ; `model` vaut `null` tant qu’aucun modèle entraîné pour ce mot
 | -------------- | -------------------------------------------------------------------------------------- |
 | `word`         | 1 à 64 caractères, tel qu’on le dit                                                    |
 | `variants`     | d’autres orthographes qui réveillent aussi l’appareil : 0 à 10, de 1 à 64 caractères, toutes différentes |
-| `sensitivity`  | de 0 à 1, `0.5` par défaut : plus haute, l’appareil se réveille plus facilement, et plus souvent par erreur |
+| `sensitivity`  | de 0 à 1 : plus haute, l’appareil se réveille plus facilement, et plus souvent par erreur. On choisit l’un de trois niveaux, envoyés comme `0.3`, `0.5` (par défaut) et `0.7` |
 | `model.format` | le format nommé par qui l’a envoyé, `^[a-z0-9][a-z0-9._-]{0,63}$` : l’appareil choisit son moteur d’après lui |
 | `model.sha256` | le SHA-256 du fichier, 64 caractères hexadécimaux en minuscules                        |
 | `model.size`   | sa taille en octets                                                                    |
@@ -449,18 +450,19 @@ GET /satellites/{device_id}/wake-model/{sha256}
 Authorization: Bearer <token>
 ```
 
-Le cœur répond `200` avec le fichier (`application/octet-stream`), `401` pour un mauvais jeton,
+Le cœur répond `200` avec le fichier (`application/octet-stream`, en pièce jointe, mis en cache
+d’après son empreinte), `401` pour un mauvais jeton,
 `403` à un appareil non autorisé à `audio.capture`, et `404` pour toute empreinte autre que celle du
 modèle actuel du foyer.
 
-`observation.wake_word` dit comment l’appareil écoute une fois le mot appliqué, chaque clé présente :
+`observation.wake_word` dit comment l’appareil écoute une fois le mot appliqué :
 
 ```json
 {"word": "Nestor", "engine": "keywords", "error": "no engine for the format livekit-v2"}
 ```
 
-`engine` vaut `model`, `keywords` ou `none` ; `error` (1 à 500 caractères, en anglais, ou `null`)
-dit pourquoi le modèle n’a pas pu servir.
+`engine` vaut `model`, `keywords` ou `none` ; `error` (1 à 500 caractères, en anglais) dit pourquoi
+le modèle n’a pas pu servir, et est absent sinon.
 
 Le cœur tient ces règles, vérifiées par ses tests :
 

@@ -395,8 +395,9 @@ announcement); asleep, the device sends silence.
   without an engine reports `engine: none` and wakes by a person’s action only.
 
 The household has one wake word, for every device: the assistant’s name until a person changes it.
-`wake` and `intent.wake_word` hold the same payload, every key always present; `model` is `null`
-until a model trained for that word is uploaded:
+`wake` and `intent.wake_word` hold the same payload; `model` is absent until a model trained for
+that word is uploaded. As everywhere in the protocol, an optional field is absent when unset, never
+`null`:
 
 ```json
 {"word": "Nestor", "variants": ["Nester"], "sensitivity": 0.5,
@@ -407,7 +408,7 @@ until a model trained for that word is uploaded:
 | -------------- | ----------------------------------------------------------------------------------- |
 | `word`         | 1 to 64 characters, as people say it                                                |
 | `variants`     | other spellings that wake the device too: 0 to 10, each 1 to 64 characters, unique  |
-| `sensitivity`  | 0 to 1, `0.5` by default: higher wakes more easily, and by mistake more often       |
+| `sensitivity`  | 0 to 1: higher wakes more easily, and by mistake more often. People choose one of three levels, sent as `0.3`, `0.5` (by default) and `0.7` |
 | `model.format` | the format its uploader named, `^[a-z0-9][a-z0-9._-]{0,63}$`: a device picks its engine by it |
 | `model.sha256` | the SHA-256 of the file, 64 lowercase hexadecimal characters                        |
 | `model.size`   | its size in bytes                                                                   |
@@ -424,17 +425,18 @@ GET /satellites/{device_id}/wake-model/{sha256}
 Authorization: Bearer <token>
 ```
 
-The core answers `200` with the file (`application/octet-stream`), `401` for a wrong token, `403` to
-a device not allowed `audio.capture`, and `404` for any digest but the household’s current model.
+The core answers `200` with the file (`application/octet-stream`, as an attachment, cacheable by its
+digest), `401` for a wrong token, `403` to a device not allowed `audio.capture`, and `404` for any
+digest but the household’s current model.
 
-`observation.wake_word` says how the device listens once it applied a word, every key present:
+`observation.wake_word` says how the device listens once it applied a word:
 
 ```json
 {"word": "Nestor", "engine": "keywords", "error": "no engine for the format livekit-v2"}
 ```
 
-`engine` is `model`, `keywords` or `none`; `error` (1 to 500 characters, in English, or `null`) says
-why the model could not be used.
+`engine` is `model`, `keywords` or `none`; `error` (1 to 500 characters, in English) says why the
+model could not be used, and is absent otherwise.
 
 The core keeps to these rules, proven by its tests:
 

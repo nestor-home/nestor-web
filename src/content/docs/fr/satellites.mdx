@@ -35,11 +35,12 @@ toujours quand on le réveille. Les règles sont dans le [protocole](/fr/docs/sa
 Le foyer a un seul mot de réveil, pour tous ses satellites : le nom de l’assistant tant que vous ne
 le changez pas dans l’administration, dans Réglages, Satellites. Vous pouvez lui donner des
 variantes, d’autres orthographes qui réveillent aussi un satellite (`Ritchie`, `Richi`), et une
-sensibilité : plus elle est haute, moins un satellite rate le mot et plus il se réveille par erreur.
-Un changement arrive aussitôt sur chaque satellite.
+sensibilité : moins de faux réveils, équilibrée, ou se réveille plus facilement (il rate moins
+souvent le mot et se réveille plus souvent par erreur). Un changement arrive aussitôt sur chaque
+satellite.
 
 Chaque satellite repère le mot lui-même : rien de son micro ne sort avant un réveil. Il se sert de
-l’un de deux moteurs, et l’administration montre lequel :
+l’un de deux moteurs, et sa carte dans l’administration dit lequel :
 
 | Moteur    | Ce qu’il écoute                                                                | En contrepartie                         |
 | --------- | ------------------------------------------------------------------------------ | --------------------------------------- |
@@ -51,15 +52,16 @@ chaque variante sont épelés dans les unités de son de son modèle, et son dé
 suites dans le micro, avec un bonus et un seuil de déclenchement que règle la sensibilité. Dans un
 navigateur, le SDK TypeScript n’a pas de moteur : le satellite se réveille par un bouton ou un toucher.
 
-Un modèle est entraîné ailleurs ; Nestor n’en entraîne aucun. Vous l’envoyez avec son format, un nom
-comme `livekit-v2` ou `openwakeword`. Un satellite qui a un moteur pour ce format s’en sert ; les
+Un modèle est entraîné ailleurs ; Nestor n’en entraîne aucun. Vous envoyez le fichier avec son
+format, un nom comme `livekit-v2` ou `openwakeword` (20 Mo au plus ; par l’API, `PUT
+/api/v1/wake-word/model?format=livekit-v2` avec le fichier pour corps). Un satellite qui a un moteur pour ce format s’en sert ; les
 autres disent qu’ils ne savent pas le lire et gardent les mots-clés. Les SDK n’ont encore aucun
 moteur de ce genre. Un modèle sert le mot pour lequel il a été entraîné : changer le mot le retire.
 
 Tant que le mot n’a pas de modèle, l’administration prévient que les satellites se réveillent plus
-souvent par erreur. Sous le mot, elle montre comment chaque satellite écoute (un modèle, des
-mots-clés, ou pas de mot de réveil pour celui qui ne se réveille qu’à la main) et pourquoi il n’a pas
-pu se servir du modèle.
+souvent par erreur. La carte de chaque satellite montre comment il écoute (un modèle, des mots-clés,
+ou pas de mot de réveil pour celui qui ne se réveille qu’à la main), s’il a appliqué le dernier
+changement, et pourquoi il n’a pas pu se servir du modèle.
 
 ## Capacités
 
