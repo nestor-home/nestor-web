@@ -121,14 +121,15 @@ Enter): its head rises and its antennas flick up. Asleep, its head is lowered.
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"
-nestor-reachy run --room salon --motors --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
+nestor-reachy run --room salon --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
 nestor-reachy stop   # emergency stop: the motors off at once
 ```
 
-Its motors move only with `--motors`, within the robot's limits and at a slow speed. When the link
-to Nestor drops, the head returns to rest; when the driver stops, or after 5 minutes asleep
-(`--sleep-after`), the head lies down and the motors turn off. It has run on the MuJoCo simulator
-only, never on a real robot.
+It drives the robot through the Reachy Mini daemon, on the robot itself for a Reachy Mini Wireless.
+Without a robot, the SDK's simulator serves the same API (`reachy-mini-daemon --sim`). The motors
+stay within the robot's limits and move slowly. When the link to Nestor drops, the head returns to
+rest; when the driver stops, or after 5 minutes asleep (`--sleep-after`), the head lies down and the
+motors turn off.
 
 ## Build your own
 

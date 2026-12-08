@@ -123,14 +123,15 @@ tête baissée.
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"
-nestor-reachy run --room salon --motors --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
+nestor-reachy run --room salon --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
 nestor-reachy stop   # emergency stop: the motors off at once
 ```
 
-Ses moteurs ne bougent qu’avec `--motors`, dans les limites du robot et lentement. Quand le lien avec
-Nestor tombe, la tête revient au repos ; quand le pilote s’arrête, ou après 5 minutes endormi
-(`--sleep-after`), la tête se pose et les moteurs se coupent. Il n’a tourné que sur le simulateur
-MuJoCo, jamais sur un vrai robot.
+Il pilote le robot par le démon Reachy Mini, sur le robot lui-même pour un Reachy Mini Wireless.
+Sans robot, le simulateur du SDK sert la même API (`reachy-mini-daemon --sim`). Les moteurs restent
+dans les limites du robot et bougent lentement. Quand le lien avec Nestor tombe, la tête revient au
+repos ; quand le pilote s’arrête, ou après 5 minutes endormi (`--sleep-after`), la tête se pose et
+les moteurs se coupent.
 
 ## Écrire le vôtre
 
