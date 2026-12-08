@@ -19,7 +19,7 @@ const facts = ["hero-fact-preview", "hero-fact-license", "hero-fact-python", "he
     <h1 id="hero-title" class="display-1 display-hero text-ink lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:self-end">
       {lines.map((id) => <span class="block">{t(id)}</span>)}
     </h1>
-    <!-- one agent, its bodies around it: a speaker that heard Léa, a robot, a screen, a phone far from home -->
+    <!-- one agent, its bodies around it: a speaker that heard Mom, a robot, a screen, a phone far from home -->
     <div class="hero-stage lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1" data-reveal aria-hidden="true">
       <svg class="hero-links" viewBox="0 0 100 100" preserveAspectRatio="none">
         <path d="M50 52 L22 18" />
@@ -155,7 +155,7 @@ const facts = ["hero-fact-preview", "hero-fact-license", "hero-fact-python", "he
     box-shadow: 0 24px 50px -24px rgb(20 14 8 / 0.6);
   }
   .hero-voice .hero-obj-where {
-    color: rgb(243 236 223 / 0.6);
+    color: color-mix(in srgb, var(--device-text) 60%, transparent);
   }
   .hero-wave {
     display: flex;
@@ -182,7 +182,7 @@ const facts = ["hero-fact-preview", "hero-fact-license", "hero-fact-python", "he
     border-radius: 999px;
     background: rgb(255 255 255 / 0.08);
     font-size: 0.82em;
-    color: rgb(243 236 223 / 0.85);
+    color: color-mix(in srgb, var(--device-text) 85%, transparent);
   }
 
   /* a screen by the door, showing what it was told to show */
@@ -216,7 +216,7 @@ const facts = ["hero-fact-preview", "hero-fact-license", "hero-fact-python", "he
     background: var(--paper-raised);
   }
 
-  /* and Léa's phone, out of the house */
+  /* and Mom's phone, out of the house */
   .hero-note {
     right: 0;
     bottom: 2%;

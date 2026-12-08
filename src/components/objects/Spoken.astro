@@ -46,7 +46,7 @@ const bars = [3, 5, 8, 12, 9, 14, 18, 13, 20, 16, 22, 17, 12, 19, 15, 10, 13, 8,
     align-items: center;
     gap: 0.5rem;
     font-size: var(--text-sm);
-    color: rgb(243 236 223 / 0.6);
+    color: color-mix(in srgb, var(--device-text) 60%, transparent);
   }
   .spoken-wave {
     display: flex;
@@ -81,7 +81,7 @@ const bars = [3, 5, 8, 12, 9, 14, 18, 13, 20, 16, 22, 17, 12, 19, 15, 10, 13, 8,
     border-radius: 999px;
     background: rgb(255 255 255 / 0.08);
     font-size: var(--text-xs);
-    color: rgb(243 236 223 / 0.8);
+    color: color-mix(in srgb, var(--device-text) 80%, transparent);
   }
   .spoken-answer {
     display: flex;
@@ -92,7 +92,7 @@ const bars = [3, 5, 8, 12, 9, 14, 18, 13, 20, 16, 22, 17, 12, 19, 15, 10, 13, 8,
     border-radius: 1rem;
     background: rgb(255 255 255 / 0.06);
     font-size: var(--text-sm);
-    color: rgb(243 236 223 / 0.85);
+    color: color-mix(in srgb, var(--device-text) 85%, transparent);
   }
 
   /* when it comes into view: the voice rises, then the words, then the answer */
