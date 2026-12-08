@@ -251,7 +251,8 @@ carries out intents.
 - **L1.** With its token, the device opens a WebSocket on `/satellites/{device_id}/link`, under the
   core’s base URL (`ws://` for `http`, `wss://` for `https`). Its first message MUST be `hello`: its
   manifest, with the paired device id, and its token. The core answers `welcome`: the paired room,
-  the capabilities allowed, and `voice`, whether the core talks with the device (A1).
+  the capabilities allowed, `voice`, whether the core talks with the device (A1), and `wake`, the
+  household’s wake word, to a device allowed `audio.capture` (W7).
 - **L2.** The core closes the link without a `welcome` when `hello` is late (10 s), off-contract or
   for another device (`4400`), or when the token is refused (`4401`). On `4401` the device MUST
   forget its token and pair again (P8).
@@ -281,7 +282,7 @@ to, a device allowed it.
 | `type`                        | From   | `payload`                                                                                   | Capability                |
 | ----------------------------- | ------ | ------------------------------------------------------------------------------------------- | ------------------------- |
 | `hello`                       | device | `manifest`, `token`                                                                         |                           |
-| `welcome`                     | core   | `device_id`, `room`, `capabilities`, `voice` (default `true`)                               |                           |
+| `welcome`                     | core   | `device_id`, `room`, `capabilities`, `voice` (default `true`), `wake` (W7)                  |                           |
 | `ack`                         | device | `of`: the intent’s `id`                                                                     |                           |
 | `input.text`                  | device | `text` (1 to 4,000 characters)                                                              | `text.input`              |
 | `observation.speech.activity` | device | `active`: started (`true`) or stopped                                                       | `audio.speech_activity`   |
@@ -301,6 +302,8 @@ to, a device allowed it.
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
 | `intent.sleep`                | core   | `reason`: `answered` or `no_speech`                                                         | `audio.capture`           |
+| `intent.wake_word`            | core   | `word`, `variants`, `sensitivity`, `model`: the household’s wake word changed (W7)          | `audio.capture`           |
+| `observation.wake_word`       | device | `word`, `engine`: `keywords`, `model` or `none`; `error` (W7)                               | `audio.capture`           |
 
 ```json
 {"type": "intent.expression", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -370,8 +373,8 @@ announcement); asleep, the device sends silence.
 - **W1.** Once welcomed, a device allowed `audio.capture` is asleep. Asleep, it MUST send only
   silence on its audio connection, never a sound of the room. It MAY listen for its word locally
   and keep a short buffer in memory, which it MUST NOT send or write.
-- **W2.** It wakes on its word (`by: word`) or on a manual action (`by: manual`). Without either, it
-  MUST NOT wake by itself.
+- **W2.** It wakes on the household’s word (`by: word`, W7) or on a manual action (`by: manual`).
+  Without either, it MUST NOT wake by itself.
 - **W3.** On waking, it sends `observation.wake` and at once its microphone, from the end of the
   word, without waiting for an answer. It SHOULD show that it listens.
 - **W4.** Awake, it sends its microphone until `intent.sleep`, until the person cuts it off (it then
@@ -384,6 +387,56 @@ announcement); asleep, the device sends silence.
   a microphone in silence.
 - **W6.** Asleep, a device allowed `audio.speech_activity` reports when someone speaks in the room
   (`observation.speech.activity`), from its own detection, without sending any sound.
+- **W7.** A device with a wake word engine listens for the household’s word and its variants, as
+  last given by the core (`welcome.wake`, then `intent.wake_word`), at that sensitivity. With a
+  `model` in a format it has an engine for, it uses that model. When the model cannot be fetched,
+  verified or loaded, or its format is one it cannot read, it listens for the same word and variants
+  as keywords and says why. After applying a word, it sends `observation.wake_word`. A device
+  without an engine reports `engine: none` and wakes by a person’s action only.
+
+The household has one wake word, for every device: the assistant’s name until a person changes it.
+`wake` and `intent.wake_word` hold the same payload; `model` is absent until a model trained for
+that word is uploaded. As everywhere in the protocol, an optional field is absent when unset, never
+`null`:
+
+```json
+{"word": "Nestor", "variants": ["Nester"], "sensitivity": 0.5,
+ "model": {"format": "livekit-v2", "sha256": "9f2c…", "size": 206848}}
+```
+
+| Field          | Value                                                                               |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `word`         | 1 to 64 characters, as people say it                                                |
+| `variants`     | other spellings that wake the device too: 0 to 10, each 1 to 64 characters, unique  |
+| `sensitivity`  | 0 to 1: higher wakes more easily, and by mistake more often. People choose one of three levels, sent as `0.3`, `0.5` (by default) and `0.7` |
+| `model.format` | the format its uploader named, `^[a-z0-9][a-z0-9._-]{0,63}$`: a device picks its engine by it |
+| `model.sha256` | the SHA-256 of the file, 64 lowercase hexadecimal characters                        |
+| `model.size`   | its size in bytes                                                                   |
+
+Keyword spotting searches the sound for the word and its variants spelt out; it does not transcribe.
+A device maps the sensitivity to its engine’s own settings, the same way in every SDK.
+
+A device fetches a model only in a format it has an engine for, with its token. It checks the size
+and the SHA-256 before using the file, keeps it on disk by its digest, and never uses an unverified
+file:
+
+```http
+GET /satellites/{device_id}/wake-model/{sha256}
+Authorization: Bearer <token>
+```
+
+The core answers `200` with the file (`application/octet-stream`, as an attachment, cacheable by its
+digest), `401` for a wrong token, `403` to a device not allowed `audio.capture`, and `404` for any
+digest but the household’s current model.
+
+`observation.wake_word` says how the device listens once it applied a word:
+
+```json
+{"word": "Nestor", "engine": "keywords", "error": "no engine for the format livekit-v2"}
+```
+
+`engine` is `model`, `keywords` or `none`; `error` (1 to 500 characters, in English) says why the
+model could not be used, and is absent otherwise.
 
 The core keeps to these rules, proven by its tests:
 
@@ -405,6 +458,11 @@ The core keeps to these rules, proven by its tests:
   is still going on there. When it only knows the person is home, it speaks without listening:
   whoever heard it can wake the device and answer before the written follow-up (3 minutes by
   default). With no answer, the question goes in writing.
+- **C10.** It gives the household’s word in `welcome` to every device allowed `audio.capture`, sends
+  `intent.wake_word` to those linked whenever the word, its variants, its sensitivity or its model
+  change, and serves only the current model, by its digest. A model serves the word it was trained
+  for: changing the word removes it. It journals how each device listens when that changes
+  (`satellite.wake_word`).
 
 ## 10. Updates
 
@@ -460,8 +518,11 @@ device found itself. A compromised core can at most ask a device for a version i
 - **Identify** shows which device answers, not that it is the one the person holds: never pair on
   identify alone.
 - **Consent.** A device gets only the capabilities a person allowed, never more than it declared.
-- **Microphone.** A device sends nothing of the room before a trigger (W1, W2). The core opens a
-  microphone only right after its own voice, which the whole room heard (W5).
+- **Microphone.** A device sends nothing of the room before a trigger (W1, W2). It spots the wake
+  word itself: no sound leaves it to find the word. The core opens a microphone only right after its
+  own voice, which the whole room heard (W5).
+- **Wake word model.** A device uses only a model whose SHA-256 matches the one the core gave on its
+  authenticated link (W7); a file altered on the way is refused.
 - **Media.** Nothing leaves a device but in a session a person allowed opened, through its link
   (M1): there is no address of a stream to find, and a stolen token only lets its holder send that
   device’s media to the core. Each session is journaled and ends at its longest duration.
@@ -490,6 +551,9 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | sends only silence before any wake (when it declares `audio.capture`)                      | W1     |
 | confirms `intent.listen` that follows the core’s voice with `observation.wake` (`by: listen`) and sends its microphone; silence again after `intent.sleep` | W4, W5 |
 | ignores `intent.listen` when it played nothing, with no confirmation                       | W5     |
+| says how it listens for the household’s wake word once welcomed (when it declares `audio.capture`) | W7 |
+| acknowledges `intent.wake_word` and listens for the new word                               | W7     |
+| given a model in a format no device reads, never fetches it and names the format in its error | W7 |
 | offers no audio when audio is not allowed                                                  | A1     |
 | opens no media connection unless asked (when it films or can be called)                    | M1     |
 | opens one when asked, with its video or its microphone as asked; sends a picture           | M1, M6 |
@@ -499,7 +563,7 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | presents a refused enrollment code only once (wrong, expired, used)                        | P5     |
 | waits for Retry-After when rate-limited; pairs once the limit lifts                        | P6     |
 
-The core’s own rules (C1 to C9, the race of P4, I3, U4, the limits) are proven by its tests:
+The core’s own rules (C1 to C10, the race of P4, I3, U4, the limits) are proven by its tests:
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
 
