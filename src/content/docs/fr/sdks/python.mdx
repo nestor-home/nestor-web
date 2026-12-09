@@ -15,7 +15,7 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
 1. **Installer le paquet**
 
    ```bash
-   pip install 'nestor-satellite[voice,sounddevice,wake]'   # a microphone, a speaker, a wake word
+   pip install 'nestor-satellite[voice,sounddevice,wake]'   # a microphone, a speaker, the wake word
    pip install nestor-satellite                             # a device that only writes
    ```
 
@@ -23,7 +23,7 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
    lancements suivants se reconnectent.
 
    ```bash
-   nestor-satellite run --room salon --wake-word hey_jarvis --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
+   nestor-satellite run --room salon --pairing-uri 'nestor+http://nestor.local:8471/?code=K7QF2M9X'
    ```
 
 </Steps>
@@ -32,7 +32,7 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
 | ------------- | --------------------------------------------------------------- |
 | `voice`       | l’audio en WebRTC, et le code d’appareil dit à voix haute       |
 | `sounddevice` | le micro et le haut-parleur de la machine (PortAudio)           |
-| `wake`        | un mot de réveil (microWakeWord) et la détection de voix (Silero VAD) |
+| `wake`        | le mot de réveil du foyer (sherpa-onnx) et la détection de voix (Silero VAD) |
 | `video`       | une caméra filmée en WebRTC, et des photos                      |
 | `opencv`      | une caméra lue par OpenCV (V4L2 sous Linux)                     |
 | `qr`          | les URI d’appairage lues sur un QR code montré à la caméra      |
@@ -50,7 +50,8 @@ deux.
 | Pièce               | `--room`                                | la pièce où se trouve l’appareil (obligatoire)                           |
 | Texte               | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Sans voix           | `--no-voice`                            | retire le micro et le haut-parleur (aucun extra nécessaire)              |
-| Mot de réveil       | `--wake-word`, `--wake-threshold`       | se réveille sur `hey_jarvis`, `okay_nabu`, `hey_mycroft`, `alexa` ou un fichier JSON microWakeWord (extra `wake`) |
+| Mot de réveil       | `--wake-word`, `--wake-variants`, `--wake-sensitivity` | le mot, ses autres graphies et sa sensibilité (0 à 1) jusqu’à ce que Nestor donne celui du foyer (extra `wake`) |
+| Modèle de mots-clés | `--keywords-model`                      | le dossier d’un autre modèle de détection de mots-clés sherpa-onnx       |
 | Entrée pour parler  | `--enter-to-talk`                       | une ligne vide le réveille, une autre le coupe                           |
 | Cartes son          | `--input-device`, `--output-device`     | un périphérique PortAudio, par nom ou par numéro                         |
 | Caméra              | `--camera`                              | filme quand une personne ouvre une session, lit les QR codes (`0` sous macOS, `/dev/video0` sous Linux ; extras `video` et `qr`) |
@@ -143,20 +144,32 @@ Le micro ne part vers Nestor qu’une fois le satellite réveillé
 questions de Nestor l’ouvrent.
 
 ```python
-from nestor_satellite.detectors import MicroWakeWord, SileroVad
+from nestor_satellite import WakeEngines, WakeSpec
+from nestor_satellite.detectors import Keywords, SileroVad
 
 satellite = Satellite(
     ...,
     source=Microphone(),
-    wake_word=MicroWakeWord("hey_jarvis"),  # or the path to a microWakeWord JSON file
+    wake=WakeEngines(Keywords()),  # Keywords(folder) for another sherpa-onnx model
+    wake_word=WakeSpec("Richie", variants=("Ritchie",)),  # until Nestor gives the household's
     vad=SileroVad(),  # tells Nestor when people speak, sending no sound
 )
 button.on_press = lambda: loop.call_soon_threadsafe(satellite.wake)
 ```
 
+Le foyer a un mot de réveil, réglé dans Nestor ([Mot de réveil](/fr/docs/satellites/#mot-de-réveil)),
+avec ses variantes écrites et une sensibilité de 0 à 1 (plus haute, il se réveille plus facilement,
+et plus souvent par erreur). Nestor les donne à chaque satellite et le SDK les passe à son moteur.
+
+- La détection de mots-clés (sherpa-onnx) entend tout mot que le modèle sait épeler, sans
+  entraînement : rien n’est transcrit. Le modèle par défaut est anglais, téléchargé une fois et
+  vérifié par son SHA-256 ; un nom loin de l’anglais est moins bien entendu, et les variantes aident.
+- Les moteurs s’enregistrent par format d’un modèle entraîné pour le mot. Aucun n’est fourni pour
+  l’instant : avec un modèle d’un autre format, l’appareil repère le mot par mots-clés et dit à
+  Nestor pourquoi.
 - `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `Body.engaged(uses)`
   contient `Use.VOICE` tant qu’il est éveillé.
-- L’extra `wake` apporte les modèles de microWakeWord (Apache-2.0) et Silero VAD (MIT).
+- L’extra `wake` apporte sherpa-onnx (Apache-2.0) et Silero VAD (MIT).
 - Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
 
 ## Outils, occupation et acquittement

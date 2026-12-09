@@ -18,6 +18,7 @@ d’entrée à part.
    ```bash
    pnpm add @nestor-home/satellite
    pnpm add @roamhq/wrtc   # in Node, to talk aloud: WebRTC, prebuilt for Linux, macOS and Windows x64
+   pnpm add sherpa-onnx    # in Node, to wake on the household's word
    ```
 
 2. **L’appairer** sous Node avec une URI d’appairage de l’admin ou de
@@ -36,6 +37,7 @@ d’entrée à part.
 | `@nestor-home/satellite/node`  | `nodeVoice()`, `CommandSource`, `CommandSink`, `FileTokenStore`, `provisioningFromEnv()`, `languagesFromEnv()` |
 | `@nestor-home/satellite/video` | `browserCamera()`, `patternCamera()`                              |
 | `@nestor-home/satellite/qr`    | `cameraQrScanner()`, avec `zxing-wasm`                            |
+| `@nestor-home/satellite/keywords` | `keywordWakeWord()` : le mot du foyer sous Node, avec `sherpa-onnx` |
 
 ## La commande
 
@@ -50,6 +52,8 @@ fait de cette machine un satellite : micro et haut-parleur, terminal, ou les d
 | Pièce             | `--room`                                | la pièce où se trouve l’appareil (obligatoire)                           |
 | Texte             | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Sans voix         | `--no-voice`                            | retire le micro et le haut-parleur                                       |
+| Mot de réveil      | `--wake-word`, `--wake-variants`, `--wake-sensitivity` | le mot, ses autres graphies et sa sensibilité (0 à 1) jusqu’à ce que Nestor donne celui du foyer (avec `sherpa-onnx`) |
+| Modèle de mots-clés | `--keywords-model`                     | le dossier d’un autre modèle de détection de mots-clés sherpa-onnx       |
 | Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
 | Enregistreur      | `--input`                               | une commande qui produit du PCM brut 48 kHz 16 bits mono, ou `none` (par défaut : `arecord` sous Linux, `rec` de SoX sous macOS) |
 | Lecteur           | `--output`                              | une commande qui le joue, ou `none` (par défaut : `aplay`, ou `play` de SoX) |
@@ -134,20 +138,36 @@ Le reste découle des options ; le déclarer dans le manifeste lève une `Prot
 ## Réveil
 
 Le micro ne part vers Nestor qu’une fois le satellite réveillé
-([Réveil](/fr/docs/satellites/protocol/#92-réveil)). Le SDK ne fournit ni moteur de mot de réveil
-ni détecteur de voix : donnez votre `WakeWord` (`hear(pcm, sampleRate)`) en `wakeWord`, et votre
-`VoiceActivity` (`speech(pcm, sampleRate)`) en `vad`. Sans mot de réveil, un bouton ou les questions
+([Réveil](/fr/docs/satellites/protocol/#92-réveil)). Sans mot de réveil, un bouton ou les questions
 de Nestor l’ouvrent.
 
 ```ts
+import { keywordWakeWord } from "@nestor-home/satellite/keywords"; // Node, with sherpa-onnx
+import { nodeVoice } from "@nestor-home/satellite/node";
+
 const satellite = new Satellite({
   ...options,
-  voice: browserVoice(),
-  body: { engaged: (uses) => (talk.dataset.awake = String(uses.has("voice"))) }, // what occupies it
+  voice: nodeVoice({ source, sink }),
+  wakeWord: keywordWakeWord(), // { folder } for another sherpa-onnx model
+  listenFor: { word: "Richie", variants: ["Ritchie"] }, // until Nestor gives the household's
+  body: { engaged: (uses) => light(uses.has("voice")) }, // lit while it listens
 });
-talk.onpointerdown = () => satellite.cancel() || satellite.wake(); // press to talk, press again to cut off
 ```
 
+Le foyer a un mot de réveil, réglé dans Nestor ([Mot de réveil](/fr/docs/satellites/#mot-de-réveil)),
+avec ses variantes écrites et une sensibilité de 0 à 1 (plus haute, il se réveille plus facilement,
+et plus souvent par erreur). Nestor les donne à chaque satellite et le SDK les passe à son moteur.
+
+- La détection de mots-clés (sherpa-onnx) entend tout mot que le modèle sait épeler, sans
+  entraînement : rien n’est transcrit. Le modèle par défaut est anglais, téléchargé une fois et
+  vérifié par son SHA-256 ; un nom loin de l’anglais est moins bien entendu, et les variantes aident.
+- Les moteurs s’enregistrent par format d’un modèle entraîné pour le mot. Aucun n’est fourni pour
+  l’instant : avec un modèle d’un autre format, l’appareil repère le mot par mots-clés et dit à
+  Nestor pourquoi.
+- sherpa-onnx n’a pas de build pour les navigateurs sur npm : là, donnez votre `WakeWord`
+  (`hear(pcm, sampleRate)`) ou réveillez l’appareil avec `wake()`. `wakeWords({ keywords, models })`
+  enregistre des moteurs par format de modèle. Aucun détecteur de voix n’est fourni : donnez votre
+  `VoiceActivity` (`speech(pcm, sampleRate)`) en `vad`.
 - `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `satellite.engaged`
   contient `voice` tant qu’il est éveillé.
 - Dans la commande, `--enter-to-talk` le réveille avec Entrée.
