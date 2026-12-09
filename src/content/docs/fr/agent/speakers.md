@@ -45,8 +45,8 @@ voices:
 | `3dspeaker-eres2net`                    | 4,1 %                | 48 %                 | 20 %                          | 165 ms   | 26 Mo  |
 
 Un satellite entend souvent les gens depuis l’autre bout de la pièce, télé allumée. Les colonnes
-« au loin » sont de la lecture jouée dans une pièce simulée, avec réverbération, une autre voix et du
-bruit. Une voix que le modèle rate reste inconnue et coûte une question ; une voix attribuée à
+« au loin » sont de la lecture jouée dans une pièce simulée, avec réverbération, une autre voix et du
+bruit. Une voix que le modèle rate reste inconnue et coûte une question ; une voix attribuée à
 quelqu’un d’autre est plus grave, d’où CAM++ par défaut. Par tour, sur un thread CPU.
 `voices.threshold` remplace le seuil du modèle.
 
@@ -57,11 +57,14 @@ quelqu’un d’autre est plus grave, d’où CAM++ par défaut. Par tour, sur u
 - **Sur un satellite** : dites « apprends à reconnaître ma voix », confirmez par écrit, répétez cinq
   phrases.
 
-Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif. Les
-tours nettement reconnus l’enrichissent (jusqu’à 50 échantillons, 20 par pièce),
-jamais un tour dont on n’a que le prénom ; corriger la personne
-défait un mauvais tour. Sa page propose
-**Oublier ce qui a été appris** et **Oublier ma voix**, ou arrête l’apprentissage.
+Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif.
+
+Avec **Apprendre au fil du temps**, les tours nettement reconnus enrichissent l’empreinte (jusqu’à
+50 échantillons, 20 par pièce), jamais un tour dont on n’a que le prénom ; corriger la personne
+défait un mauvais tour. C’est désactivé par défaut : avec un micro lointain dans une pièce bruyante,
+les tours appris font entrer d’autres voix plus souvent qu’ils n’aident. Activez-le à
+l’enregistrement ou plus tard sur la page de la personne, qui propose aussi
+**Oublier ce qui a été appris** et **Oublier ma voix**.
 
 ## Actions sensibles
 
