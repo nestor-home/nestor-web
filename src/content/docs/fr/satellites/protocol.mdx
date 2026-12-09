@@ -322,7 +322,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `intent.media.open`           | cœur     | `session`, `video`, `audio`, `max_s` (1 à 3 600)                                                  | M1                        |
 | `intent.media.close`          | cœur     | `session`                                                                                         |                           |
 | `intent.media.snapshot`       | cœur     | rien                                                                                              | `video.capture`           |
-| `intent.ice`                  | cœur     | `servers` : 0 à 4 serveurs ICE, pour les connexions ouvertes désormais (section 9.3)              | R1                        |
+| `intent.ice`                  | cœur     | `servers` : 0 à 4 serveurs ICE, à utiliser désormais (section 9.3)                               | R1                        |
 | `observation.wake`            | appareil | `by` : `word`, `manual` ou `listen` (W5) ; avec `word` seulement, `word` (1 à 64 caractères) et `score` (0 à 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
@@ -595,8 +595,11 @@ Un serveur a les champs du `RTCIceServer` de WebRTC :
   nouvelle connexion WebRTC qu’il ouvre, sa voix (A1) ou une session (M1), DOIT collecter ses
   candidats avec exactement les derniers serveurs reçus, identifiants compris, et aucun autre :
   aucun serveur à lui, aucun serveur par défaut de sa bibliothèque WebRTC. Une connexion déjà
-  établie garde ses serveurs et n’est pas renégociée. Une URL que sa bibliothèque ne sait pas
-  utiliser PEUT être ignorée.
+  établie garde ses serveurs et n’est pas renégociée, sauf sa voix : une fois de nouveaux serveurs
+  reçus, l’appareil DOIT reconnecter sa voix avec eux dès qu’il est endormi et que rien ne l’occupe
+  (ni voix, ni appel, ni session, ni outil), jamais pendant une conversation. Une session est
+  courte (`max_s`) et n’est pas refaite. Une URL que sa bibliothèque ne sait pas utiliser PEUT être
+  ignorée.
 - **R2.** Les connexions du cœur (les deux tronçons d’une session, la voix) collectent leurs
   candidats avec les mêmes serveurs, et chaque pair reçoit ses propres identifiants : chaque
   appareil, chaque navigateur de l’admin (`GET /api/v1/media/ice`, juste avant chaque offre) et le
@@ -678,8 +681,9 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
   son lien (M1) : il n’existe pas d’adresse de flux à trouver, et un jeton volé ne permet que
   d’envoyer au cœur le média de cet appareil. Chaque session est journalisée et se termine à sa
   durée maximale.
-- **Relais.** Aucun pair ne détient le secret du serveur TURN : chacun reçoit ses propres
-  identifiants, qui expirent (R2). Un appareil ne collecte ses candidats qu’avec les serveurs du
+- **Relais.** Aucun pair ne détient le secret du serveur TURN : avec des identifiants tirés de
+  lui, chacun reçoit les siens, qui expirent (R2) ; des identifiants fixes sont les mêmes sur
+  chaque pair et durent. Un appareil ne collecte ses candidats qu’avec les serveurs du
   cœur (R1) : son média n’atteint que le cœur, directement ou par le relais du foyer.
 - **Outils.** Les outils d’un appareil n’arrivent au modèle que dans la conversation de sa pièce,
   avec le risque que l’appareil déclare ; les règles du cœur sur qui peut agir s’appliquent

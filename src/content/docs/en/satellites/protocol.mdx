@@ -302,7 +302,7 @@ to, a device allowed it.
 | `intent.media.open`           | core   | `session`, `video`, `audio`, `max_s` (1 to 3,600)                                           | M1                        |
 | `intent.media.close`          | core   | `session`                                                                                   |                           |
 | `intent.media.snapshot`       | core   | none                                                                                        | `video.capture`           |
-| `intent.ice`                  | core   | `servers`: 0 to 4 ICE servers, for the connections opened from now on (section 9.3)         | R1                        |
+| `intent.ice`                  | core   | `servers`: 0 to 4 ICE servers, to use from now on (section 9.3)                             | R1                        |
 | `observation.wake`            | device | `by`: `word`, `manual` or `listen` (W5); with `word` only, `word` (1 to 64 characters) and `score` (0 to 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
@@ -562,8 +562,10 @@ A server has the fields of WebRTC’s `RTCIceServer`:
   {servers}` when they change and halfway through their credentials’ life. Every new WebRTC
   connection it opens, its voice (A1) or a session (M1), MUST gather with exactly the last servers
   received, credentials included, and no other: no server of its own, no default of its WebRTC
-  library. A connection already up keeps its servers and is not renegotiated. A URL its library
-  cannot use MAY be skipped.
+  library. A connection already up keeps its servers and is not renegotiated, but for its voice:
+  once given newer servers, a device MUST connect its voice again with them as soon as it is
+  asleep and nothing engages it (no voice, call, session or tool), never during a conversation. A
+  session is short (`max_s`) and is not redone. A URL its library cannot use MAY be skipped.
 - **R2.** The core’s own connections (both legs of a session, the voice) gather with the same
   servers, and each peer gets credentials of its own: each device, each browser of the admin
   (`GET /api/v1/media/ice`, just before each offer) and the core. A connection that is not up 15 s
@@ -638,9 +640,10 @@ device found itself. A compromised core can at most ask a device for a version i
 - **Media.** Nothing leaves a device but in a session a person allowed opened, through its link
   (M1): there is no address of a stream to find, and a stolen token only lets its holder send that
   device’s media to the core. Each session is journaled and ends at its longest duration.
-- **Relay.** No peer holds the TURN server’s secret: each gets credentials of its own that expire
-  (R2). A device gathers with the core’s servers only (R1): its media reach the core, directly or
-  through the household’s relay.
+- **Relay.** No peer holds the TURN server’s secret: with credentials made from it, each gets its
+  own and they expire (R2); fixed credentials are the same on every peer and last. A device
+  gathers with the core’s servers only (R1): its media reach the core, directly or through the
+  household’s relay.
 - **Tools.** A device's tools reach the model only in its room's conversation, with the risk the
   device declares; the core's own rules for who may act still apply, and every call is journaled
   (D3).
