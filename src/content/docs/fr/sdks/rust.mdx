@@ -190,7 +190,7 @@ let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
 - La description est en anglais, pour le modèle. Des arguments que le schéma refuse n’arrivent
   jamais au handler ; le SDK répond une fois à chaque appel, par son texte ou son erreur, et par une
   erreur après 9 s. 20 au plus.
-- `Body::engaged(&BTreeSet<Use>)` reçoit tout ce qui occupe l’appareil, à chaque changement :
+- `Body::engaged(uses)`, un `BTreeSet` de `Use`, reçoit ce qui occupe l’appareil, à chaque changement :
   `Use::Voice` (éveillé), `Call`, `Live` (regardé), `Snapshot`, `Tool`. Un robot lève la tête tant
   que l’ensemble n’est pas vide. `observer.engaged()` le lit.
 - `Body::acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)).
