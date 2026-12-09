@@ -146,6 +146,28 @@ With `device.update`, from its page in the admin: see
   <Card title="nestor-reachy" href="https://github.com/nestor-home/nestor-reachy" icon="bot">Reachy Mini, on its simulator for now.</Card>
 </Cards>
 
+## Supported hardware
+
+What each part installs on, from the packages published for it. A Raspberry Pi 4 or 5 on a 64-bit
+system is Linux arm64.
+
+| Feature        | Python SDK                                                     | TypeScript SDK                                                      | Rust SDK                                                       |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Voice          | `voice`: Linux and macOS, x86_64 and arm64                     | browsers; Node with `@roamhq/wrtc`: Linux and macOS, x86_64 and arm64 | built from source (a C compiler, `cmake`); the command ships for Linux and macOS, x86_64 and arm64 |
+| Wake word      | `wake`: Linux x86_64 and arm64, macOS on Apple silicon, Intel Macs with Python 3.12 or 3.13 | Node with `sherpa-onnx` (WebAssembly, wherever Node runs); none in browsers | `wake`: Linux and macOS, x86_64 and arm64                      |
+| Voice activity | `wake` (Silero VAD), as the wake word                          | none bundled: plug your own                                         | `wake` (Earshot, pure Rust), wherever the SDK builds           |
+| Camera         | `video`: as voice; the Raspberry Pi camera through Picamera2   | browsers                                                            | `video`: Linux (V4L2), the Raspberry Pi camera included        |
+
+On the core, voice (`voice`), and with it speaker recognition (`voice-id`), installs on Linux
+x86_64 and arm64 and on macOS on Apple silicon; the Docker image is built for `amd64` and `arm64`.
+
+Not covered: ONNX Runtime publishes no wheel for 32-bit ARM (armv7, such as a Raspberry Pi on a
+32-bit system), and none for Intel Macs since its version 1.24. There, the Python SDK's `wake`
+extra does not install (an Intel Mac with Python 3.12 or 3.13 takes ONNX Runtime 1.23), nor does
+the core's voice, whose Pipecat needs ONNX Runtime 1.24.3 or later. On 32-bit ARM, the Python SDK's
+`voice` builds pylibsrtp and google-crc32c from source, and `@roamhq/wrtc` and sherpa-onnx's Rust
+library have no build.
+
 ## Reachy Mini
 
 [`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) makes a Reachy Mini a satellite, on
