@@ -119,7 +119,9 @@ Le reste découle des arguments ; le déclarer dans le manifeste lève `ValueE
 - `satellite.send_text("…")` envoie de 1 à 4 000 caractères ; `False` quand le lien est coupé,
   `CapabilityNotAllowed` si `text.input` n’est pas autorisé.
 - `final` marque le dernier message d’une réponse.
-- `ice_servers=` (URL STUN ou TURN) : seulement au-delà du réseau local.
+- Les serveurs STUN et TURN viennent de Nestor, avec des identifiants faits pour l’appareil (R1) :
+  aucune option ne les règle. aiortc n’utilise que le premier STUN et la première URL TURN qu’il
+  sait utiliser, et ignore `stuns:` ([Joindre Nestor en direct](/fr/docs/satellites/reach-live/)).
 
 ## Options d’appairage
 

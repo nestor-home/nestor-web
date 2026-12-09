@@ -61,7 +61,6 @@ cargo add tokio --features macros,rt-multi-thread
 | Keywords model  | `--keywords-model`                      | the folder of another sherpa-onnx keyword spotting model (default: an English one, fetched once) |
 | Enter to talk   | `--enter-to-talk`                       | an empty line wakes it, another cuts it off                          |
 | No sound card   | `--test-audio`                          | a steady tone for a microphone; drops the core's voice               |
-| STUN or TURN    | `--ice-server`                          | a server, repeatable; needed only beyond the local network           |
 | Camera          | `--camera`                              | films when a person opens a session: `/dev/video0` (Linux) or `test-pattern` |
 | Language        | `--language`                            | what it speaks: `en` or `fr` (default: from `LANG`)                  |
 
@@ -122,7 +121,9 @@ The rest comes from the builder; declaring it in the manifest without it fails
 - `satellite.observer().input_text(…)` sends 1 to 4,000 characters; `Ok(false)` while the link is
   down, `Error::CapabilityNotAllowed` if `text.input` was not allowed.
 - `last` marks an answer's last message.
-- `.ice_servers(…)`: only beyond the local network.
+- STUN and TURN servers come from Nestor, with credentials made for the device (R1): there is no
+  option for them. webrtc-rs reaches them over UDP only: it skips `stuns:`, `turns:` and
+  `?transport=tcp` URLs and says so once ([Reaching Nestor live](/docs/satellites/reach-live/)).
 
 ## Pairing options
 

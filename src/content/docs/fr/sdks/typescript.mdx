@@ -57,7 +57,6 @@ fait de cette machine un satellite : micro et haut-parleur, terminal, ou les d
 | Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
 | Enregistreur      | `--input`                               | une commande qui produit du PCM brut 48 kHz 16 bits mono, ou `none` (par défaut : `arecord` sous Linux, `rec` de SoX sous macOS) |
 | Lecteur           | `--output`                              | une commande qui le joue, ou `none` (par défaut : `aplay`, ou `play` de SoX) |
-| STUN ou TURN      | `--ice`                                 | un serveur, répétable ; ne sert qu’au-delà du réseau local               |
 | Langue            | `--locale`                              | la langue parlée : `en` ou `fr` (par défaut : `LC_ALL`, `LANG`…)         |
 
 Sans code d’enrôlement, il dit et journalise un code d’appareil à taper dans l’admin. `--help` liste
@@ -117,8 +116,9 @@ Le reste découle des options ; le déclarer dans le manifeste lève une `Prot
 - `satellite.sendText(text)` envoie de 1 à 4 000 caractères ; `false` quand le lien est coupé,
   `CapabilityNotAllowed` si `text.input` n’est pas autorisé.
 - `final` marque le dernier message d’une réponse.
-- `iceServers` de `browserVoice` ou `nodeVoice` (URL STUN ou TURN) : seulement au-delà du réseau
-  local.
+- Les serveurs STUN et TURN viennent de Nestor, avec des identifiants faits pour l’appareil (R1) :
+  aucune option ne les règle. Le navigateur et Node (libwebrtc) prennent toutes les URL données
+  ([Joindre Nestor en direct](/fr/docs/satellites/reach-live/)).
 
 ## Options d’appairage
 
