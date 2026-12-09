@@ -51,6 +51,9 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | cœur       | se rendormir                                       |
 | `intent.wake_word`                                                                     | cœur       | guetter le nouveau mot de réveil du foyer          |
 | `observation.wake_word`                                                                | appareil   | comment il guette le mot de réveil                 |
+| `intent.acknowledge`                                                                   | cœur       | une action rapide a réussi : hochement ou carillon |
+| `intent.tool.call`                                                                     | cœur       | lancer un de ses outils                            |
+| `observation.tool.result`                                                              | appareil   | ce qu’a donné l’outil, ou pourquoi il a échoué     |
 
 ## Une copie dans un SDK
 

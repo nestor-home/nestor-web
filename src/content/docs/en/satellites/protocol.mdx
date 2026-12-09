@@ -231,6 +231,7 @@ it, and a device that updates itself (section 10) installs newer versions of thi
 | `device.update`           | installs a newer version of its software on request (section 10) |
 | `video.capture`           | films, in the sessions a person opens (section 9.1) |
 | `media.indicator`         | shows when a session is open (a light, a screen) (M3) |
+| `device.tools`            | offers the model tools of its own (section 7.2) |
 
 A device with neither `text.*` nor `audio.*` is a sensor or a body: it only reports observations and
 carries out intents.
@@ -258,7 +259,8 @@ carries out intents.
   forget its token and pair again (P8).
 - **L3.** Every message is `{"type", "id", "at", "payload"}`, one per WebSocket text frame. The
   device MUST acknowledge each `intent.*` with `ack` within a second, and MUST only send what it was
-  allowed: observations, `input.text` (section 8), `update.status` (section 10). Unknown message
+  allowed: observations, `input.text` (section 8), `update.status` (section 10), tool results
+  (section 7.2). Unknown message
   types from the core are ignored.
 - **L4.** A device holds one link. A new link of the same device replaces the earlier one, which the
   core closes with `4409`. The core pings every 20 s (WebSocket pings). A device that sees them
@@ -301,7 +303,10 @@ to, a device allowed it.
 | `observation.wake`            | device | `by`: `word`, `manual` or `listen` (W5); with `word` only, `word` (1 to 64 characters) and `score` (0 to 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
-| `intent.sleep`                | core   | `reason`: `answered` or `no_speech`                                                         | `audio.capture`           |
+| `intent.sleep`                | core   | `reason`: `ended` or `no_speech` (C8)                                                       | `audio.capture`           |
+| `intent.acknowledge`          | core   | none: a quick action succeeded (section 7.3)                                                | `audio.playback` or `expression.emotion` |
+| `intent.tool.call`            | core   | `call_id`, `name`, `arguments` (section 7.2)                                                | `device.tools`            |
+| `observation.tool.result`     | device | `call_id`, then `output` or `error` (section 7.2)                                           | `device.tools`            |
 | `intent.wake_word`            | core   | `word`, `variants`, `sensitivity`, `model`: the household’s wake word changed (W7)          | `audio.capture`           |
 | `observation.wake_word`       | device | `word`, `engine`: `keywords`, `model` or `none`; `error` (W7)                               | `audio.capture`           |
 
@@ -309,6 +314,53 @@ to, a device allowed it.
 {"type": "intent.expression", "id": "…", "at": "2026-10-30T12:00:00+00:00",
  "payload": {"expression": "joy", "intensity": 1.0}}
 ```
+
+### 7.2 Tools
+
+A device allowed `device.tools` offers the model tools of its own: a robot's gestures, a sensor
+only it has. It lists them in its manifest, at most 20:
+
+```json
+"tools": [{
+  "name": "look_toward",
+  "description": "Turn the robot's head toward a direction of the room.",
+  "parameters": {"type": "object", "properties": {"direction": {"enum": ["left", "right", "front"]}},
+                 "required": ["direction"]},
+  "risk": "write"
+}]
+```
+
+| Field         | Value                                                                       |
+| ------------- | --------------------------------------------------------------------------- |
+| `name`        | `^[a-z][a-z0-9_]{0,47}$`, unique in the manifest                            |
+| `description` | 1 to 500 characters, in English: what it does, read by the model            |
+| `parameters`  | the JSON Schema of an object (`"type": "object"`): the call's `arguments`   |
+| `risk`        | `read` (it only observes) or `write` (it changes something)                 |
+
+```json
+{"type": "intent.tool.call", "id": "…", "at": "…",
+ "payload": {"call_id": "c8f2", "name": "look_toward", "arguments": {"direction": "left"}}}
+{"type": "observation.tool.result", "id": "…", "at": "…",
+ "payload": {"call_id": "c8f2", "output": "turned left"}}
+```
+
+- **D1.** The device acknowledges `intent.tool.call` like any intent and answers it with one
+  `observation.tool.result` with the same `call_id` (1 to 64 characters), within 10 seconds.
+- **D2.** The result holds exactly one of `output` (0 to 8,000 characters, what the model reads) or
+  `error` (1 to 500 characters, in English). A call of a tool it did not declare, with arguments its
+  schema refuses, or that failed gets an `error`.
+- **D3.** The core offers a device's tools only in its room's conversation, named `device_<name>`,
+  with the risk it declares, and journals each call like any tool's. Past 10 seconds the call fails
+  for the model; a later result, or one for a call it does not know, is ignored.
+- **D4.** A manifest lists `tools` only with the capability `device.tools`. A device that was not
+  allowed it gets no call.
+
+### 7.3 Acknowledge
+
+When a quick action a person asked aloud succeeds (a light turned on), the core says nothing and
+sends `intent.acknowledge` instead, only to a device allowed `audio.playback` or
+`expression.emotion`. The device acknowledges it like any intent and shows it briefly: a robot
+nods, a speaker plays a short chime. Never text, never speech.
 
 ## 8. Text
 
@@ -444,10 +496,12 @@ The core keeps to these rules, proven by its tests:
   between a wake and `intent.sleep`. It counts a device awake, and journals it, only on
   `observation.wake`. After `intent.listen`, it takes `by: listen` only within 2 seconds; a later or
   unasked one gets `intent.sleep {no_speech}`.
-- **C8.** When an answer is played to the end and does not end with a question, it sends
-  `intent.sleep {answered}`. When it ends with a question, the device keeps listening. With no
-  speech within `voice.listen_s` (5 s) of the wake or of the question, it sends
-  `intent.sleep {no_speech}`, without a turn or a call to a model.
+- **C8.** Once woken, the conversation stays open. It sends `intent.sleep {ended}` when the person
+  or the assistant closes it ("thanks, that's all"), and `intent.sleep {no_speech}` when nothing is
+  said to the assistant within `voice.listen_s` (5 s) of the device's first sound after its wake, or
+  within `voice.idle_s` (10 s) after an answer, without a turn or a call to a model. It never sleeps
+  a device that reports speech. Speech not addressed to the assistant (people talking to each other)
+  may get no answer, and does not keep the conversation open.
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
   `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and
@@ -526,6 +580,9 @@ device found itself. A compromised core can at most ask a device for a version i
 - **Media.** Nothing leaves a device but in a session a person allowed opened, through its link
   (M1): there is no address of a stream to find, and a stolen token only lets its holder send that
   device’s media to the core. Each session is journaled and ends at its longest duration.
+- **Tools.** A device's tools reach the model only in its room's conversation, with the risk the
+  device declares; the core's own rules for who may act still apply, and every call is journaled
+  (D3).
 - **Updates.** A device fetches a new version from its own source, with that source’s integrity
   checks, and only the version it reported (U1, U2). A device that cannot update itself safely
   declares no `device.update`.
@@ -558,15 +615,18 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | opens no media connection unless asked (when it films or can be called)                    | M1     |
 | opens one when asked, with its video or its microphone as asked; sends a picture           | M1, M6 |
 | ends the session when told, and by itself at its time                                      | M2     |
+| answers a call of its first tool with a result for that call within 10 s (when it declares `device.tools`) | D1 |
+| answers a call of a tool it never declared with an error                                   | D2     |
 | pairs with the enrollment code of `NESTOR_PAIRING_URI`, no code typed                      | P3, P4 |
 | falls back to a device code after its enrollment code is refused (wrong, expired, used)    | P5     |
 | presents a refused enrollment code only once (wrong, expired, used)                        | P5     |
 | waits for Retry-After when rate-limited; pairs once the limit lifts                        | P6     |
 
-The core’s own rules (C1 to C10, the race of P4, I3, U4, the limits) are proven by its tests:
+The core’s own rules (C1 to C10, D3, the race of P4, I3, U4, the limits) are proven by its tests:
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
 
 ## 13. Changelog
 
-- **1.** First version, with the media sessions of section 9.1 and the waking of section 9.2.
+- **1.** First version, with the media sessions of section 9.1, the waking of section 9.2, the
+  tools of section 7.2 and the acknowledgement of section 7.3.
