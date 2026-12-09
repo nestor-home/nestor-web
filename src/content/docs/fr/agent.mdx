@@ -24,7 +24,9 @@ leurs réponses dans l’ordre.
 
 À l’oral, Nestor parle pendant que le modèle écrit encore. Tout mot l’arrête, ou 1,2 s de parole,
 sauf un acquiescement (« ouais », « mmh », « yeah », « ok », en français ou en anglais). Quand le modèle ou un service de voix tombe,
-Nestor le dit (`conversation.fallback`).
+Nestor le dit (`conversation.fallback`). Sur un satellite, ce que les personnes se disent entre elles
+n’a pas de réponse : le modèle se tait (`conversation.turn.withheld`, avec sa raison). Ce qui est dit
+avant que la réponse soit entendue rejoint le tour en cours.
 
 ## Les outils
 

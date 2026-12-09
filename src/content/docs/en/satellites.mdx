@@ -21,8 +21,9 @@ over WebRTC. The server sends intents, not motions, and only those the device de
 
 A satellite that hears sends its microphone only once woken: by the household’s
 [wake word](#wake-word), or by a button or a touch. Asleep, it sends silence and nothing of the room
-leaves it. It goes back to sleep once Nestor
-has answered, unless the answer ends with a question.
+leaves it. Once woken, the conversation stays open: it ends when the person is done ("thanks, that's
+all"), after 10 s with nothing said to Nestor, or when the link drops. People talking to each other
+meanwhile are not answered.
 
 When Nestor asks a question on its own, the satellite listens for the answer only if the person is
 known to be in that room; otherwise anyone can wake it and answer. "May wait for an answer here", on

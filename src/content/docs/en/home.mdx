@@ -77,6 +77,30 @@ devices can come from a server in `tools`.
 The sensitive actions below apply to any server, on the calls that give a domain, device class or
 name. When its tools take other arguments, add its own `sensitive` calls.
 
+## Assist first
+
+A spoken request goes first to Home Assistant's own conversation agent, the one Assist uses without a
+language model: its sentences in every language it speaks, the exposed devices, their aliases and
+areas. What it does is done at once, with no call to a model; what it does not understand goes on to
+Nestor's model, as always.
+
+- A quick action that worked ("turn on the living room light") is not said: the satellite nods or
+  chimes ([`intent.acknowledge`](/docs/satellites/protocol/)) and the conversation stays open.
+- An answer ("what's the temperature in the kitchen?") or a failure is spoken.
+- The journal says which: done, answered or failed by the home, or passed to the model. The model
+  sees what the home did on the next turn.
+
+```yaml
+home:
+  kind: home-assistant
+  # …
+  assist:
+    written: true          # typed requests too
+    channels: [satellites] # only these channels; all by default
+```
+
+`assist: false` sends every request to the model.
+
 ## Sensitive actions
 
 A sensitive action waits for the person's go-ahead ([Speakers](/docs/agent/speakers/)): its

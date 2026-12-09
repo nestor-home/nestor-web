@@ -79,6 +79,30 @@ Les actions sensibles ci-dessous valent pour tout serveur, sur les appels qui do
 classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments, ajoutez ses propres appels
 `sensitive`.
 
+## Assist d’abord
+
+Une demande dite passe d’abord par l’agent de conversation de Home Assistant, celui qu’Assist utilise
+sans modèle de langage : ses phrases dans toutes les langues qu’il parle, les appareils exposés, leurs
+alias et leurs pièces. Ce qu’il fait est fait tout de suite, sans appel à un modèle ; ce qu’il ne
+comprend pas passe au modèle de Nestor, comme toujours.
+
+- Une action rapide réussie (« allume la lumière du salon ») n’est pas dite : le satellite hoche
+  la tête ou sonne ([`intent.acknowledge`](/fr/docs/satellites/protocol/)) et la conversation reste ouverte.
+- Une réponse (« quelle température dans la cuisine ? ») ou un échec est dit.
+- Le journal le dit : fait, répondu ou raté par la maison, ou passé au modèle. Le modèle voit ce que
+  la maison a fait au tour suivant.
+
+```yaml
+home:
+  kind: home-assistant
+  # …
+  assist:
+    written: true          # les demandes écrites aussi
+    channels: [satellites] # seulement ces canaux ; tous par défaut
+```
+
+`assist: false` envoie toutes les demandes au modèle.
+
 ## Actions sensibles
 
 Une action sensible attend l’accord de la personne ([Locuteurs](/fr/docs/agent/speakers/)) : son
