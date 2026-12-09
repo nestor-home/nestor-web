@@ -16,8 +16,9 @@ A satellite belongs to a room, not a person.
 | unknown | a satellite, no voice recognised          | what anyone in the household may do: the home, timers, shared lists, messages signed with the room |
 
 For a personal request ("remind me"), the agent asks who is speaking. A name said holds for the later
-turns in the same voice: another voice, or a turn too short to tell, is unknown again. Without a speaker
-model, nothing tells voices apart and the name holds for the conversation.
+turns in the same voice, and another voice is unknown again; several people can each give their name.
+A name said too briefly to give a voice takes the voice of the next turn. A turn that gives no voice
+(typed, too short) keeps the last name said, as every turn does without a speaker model.
 
 ## Voice recognition
 
