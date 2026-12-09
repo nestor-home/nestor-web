@@ -84,11 +84,17 @@ language model: its sentences in every language it speaks, the exposed devices, 
 areas. What it does is done at once, with no call to a model; what it does not understand goes on to
 Nestor's model, as always.
 
-- A quick action that worked ("turn on the living room light") is not said: the satellite nods or
-  chimes ([`intent.acknowledge`](/docs/satellites/protocol/)) and the conversation stays open.
+Nestor asks Home Assistant what the words match before anything is done. A request that would act on
+a [sensitive action](#sensitive-actions) target, on a device not exposed to Assist, or through an
+`intent_script` or a sentence trigger (they may do anything) goes to the model instead, which asks
+the go-ahead as for any action. Talk not meant for Nestor never reaches Assist.
+
+- A quick action that worked ("turn on the living room light") is not said on a satellite that can
+  show it with a nod or a chime ([`device.acknowledge`](/docs/satellites/protocol/)); elsewhere,
+  Home Assistant's short answer is spoken. The conversation stays open.
 - An answer ("what's the temperature in the kitchen?") or a failure is spoken.
-- The journal says which: done, answered or failed by the home, or passed to the model. The model
-  sees what the home did on the next turn.
+- The journal says which: done, answered or failed by the home, or left to the model and why. The
+  model sees what the home did on the next turn.
 
 ```yaml
 home:
@@ -99,7 +105,8 @@ home:
     channels: [satellites] # only these channels; all by default
 ```
 
-`assist: false` sends every request to the model.
+`assist: false` sends every request to the model. Assist first needs Home Assistant's own actions:
+with `mcp` set to another server or to `false`, it is off.
 
 ## Sensitive actions
 

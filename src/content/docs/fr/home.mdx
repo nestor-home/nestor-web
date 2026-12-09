@@ -86,11 +86,17 @@ sans modèle de langage : ses phrases dans toutes les langues qu’il parle, l
 alias et leurs pièces. Ce qu’il fait est fait tout de suite, sans appel à un modèle ; ce qu’il ne
 comprend pas passe au modèle de Nestor, comme toujours.
 
-- Une action rapide réussie (« allume la lumière du salon ») n’est pas dite : le satellite hoche
-  la tête ou sonne ([`intent.acknowledge`](/fr/docs/satellites/protocol/)) et la conversation reste ouverte.
+Nestor demande à Home Assistant ce que reconnaissent les mots avant que rien ne soit fait. Une demande
+qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé à Assist, ou
+passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) va au modèle,
+qui demande l’accord comme pour toute action. Ce qui ne s’adresse pas à Nestor ne va jamais à Assist.
+
+- Une action rapide réussie (« allume la lumière du salon ») n’est pas dite sur un satellite qui sait
+  la montrer d’un hochement de tête ou d’un son ([`device.acknowledge`](/fr/docs/satellites/protocol/)) ;
+  ailleurs, la courte réponse de Home Assistant est dite. La conversation reste ouverte.
 - Une réponse (« quelle température dans la cuisine ? ») ou un échec est dit.
-- Le journal le dit : fait, répondu ou raté par la maison, ou passé au modèle. Le modèle voit ce que
-  la maison a fait au tour suivant.
+- Le journal le dit : fait, répondu ou raté par la maison, ou laissé au modèle et pourquoi. Le modèle
+  voit ce que la maison a fait au tour suivant.
 
 ```yaml
 home:
@@ -101,7 +107,8 @@ home:
     channels: [satellites] # seulement ces canaux ; tous par défaut
 ```
 
-`assist: false` envoie toutes les demandes au modèle.
+`assist: false` envoie toutes les demandes au modèle. Assist d’abord demande les actions de Home
+Assistant lui-même : avec `mcp` réglé sur un autre serveur ou sur `false`, il est coupé.
 
 ## Actions sensibles
 
