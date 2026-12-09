@@ -14,7 +14,14 @@ export const DOC_GROUPS = [
   { id: "connect", pages: ["home", "accounts", "tools", "executors"] },
   {
     id: "satellites",
-    pages: ["satellites", "satellites/cameras", "satellites/protocol", "satellites/schemas", "satellites/conformance"],
+    pages: [
+      "satellites",
+      "satellites/cameras",
+      "satellites/reach-live",
+      "satellites/protocol",
+      "satellites/schemas",
+      "satellites/conformance",
+    ],
   },
   { id: "sdks", pages: ["sdks/python", "sdks/typescript", "sdks/rust", "sdks/templates"] },
   { id: "project", pages: ["plugins", "contributing"] },

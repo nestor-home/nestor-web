@@ -120,7 +120,10 @@ describe("the reading order", () => {
     expect(neighbours("agent/speakers")).toEqual({ previous: "agent/initiative", next: "agent/journal" });
     expect(neighbours("agent/journal")).toEqual({ previous: "agent/speakers", next: "configuration" });
     expect(neighbours("contributing")).toEqual({ previous: "plugins" });
-    expect(neighbours("satellites/protocol")).toEqual({ previous: "satellites/cameras", next: "satellites/schemas" });
+    expect(neighbours("satellites/protocol")).toEqual({
+      previous: "satellites/reach-live",
+      next: "satellites/schemas",
+    });
     expect(neighbours("executors")).toEqual({ previous: "tools", next: "satellites" });
     expect(neighbours(DOC_SLUGS.at(-1) ?? "")).toEqual({ previous: DOC_SLUGS.at(-2) });
     expect(neighbours("no/such/page")).toEqual({});

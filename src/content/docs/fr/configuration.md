@@ -21,25 +21,26 @@ Sauvegardez `state/` et `.env` ensemble : l’un garde les secrets, l’autre 
 
 Seules `persona`, `household`, `models` et `channels` sont obligatoires.
 
-| Section      | Règle                                                                            | Page                                                  |
-| ------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `persona`    | le nom et le caractère de l’assistant, la langue et le fuseau du foyer           | [Langue et heure](#langue-et-heure)                   |
-| `household`  | les personnes, et comment chaque canal les reconnaît                             | [Le foyer](#le-foyer)                                 |
-| `models`     | tous les modèles, sous des noms que vous choisissez                              | [Modèles](/fr/docs/models/)                           |
-| `agent`      | quel modèle tient chaque rôle                                                    | [Rôles](/fr/docs/models/#rôles)                       |
-| `memory`     | ce que chaque tour retrouve, la recherche par le sens                            | [Mémoire](/fr/docs/agent/memory/)                     |
-| `channels`   | la discussion de l’admin, les messageries, les satellites                        | [Canaux](/fr/docs/channels/), [Voix](/fr/docs/voice/) |
-| `home`       | Home Assistant : qui est là, dans quelle pièce, ses actions                      | [Maison](/fr/docs/home/)                              |
-| `tools`      | recherche web, météo, cartes, serveurs MCP                                       | [Outils](/fr/docs/tools/)                             |
-| `executors`  | des agents qui prennent les tâches longues                                       | [Exécutants](/fr/docs/executors/)                     |
-| `initiative` | les heures calmes, et où parler quand il sait seulement que quelqu’un est là     | [Initiative](/fr/docs/agent/initiative/)              |
-| `voices`     | le modèle de locuteur qui reconnaît qui parle à un satellite                     | [Locuteurs](/fr/docs/agent/speakers/)                 |
-| `alerts`     | le modèle qui trie ce qui arrive pour les alertes                                | [Initiative](/fr/docs/agent/initiative/#alertes)      |
-| `connectors` | les services auxquels l’admin relie des comptes ; tous ceux installés par défaut | [Comptes](/fr/docs/accounts/)                         |
-| `inbound`    | les flux d’actualité, pages web et webhooks qui font sonner les alertes          | [Outils](/fr/docs/tools/)                             |
-| `admin`      | l’adresse et le port de l’administration ; sans elle, pas d’administration       | [Administration](#administration)                     |
-| `updates`    | si l’administration signale une version plus récente                             | [Mises à jour](/fr/docs/updates/)                     |
-| `prices`     | d’où vient le prix d’un appel quand le fournisseur ne le dit pas                 | [Coûts](/fr/docs/costs/)                              |
+| Section      | Règle                                                                                     | Page                                                        |
+| ------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `persona`    | le nom et le caractère de l’assistant, la langue et le fuseau du foyer                    | [Langue et heure](#langue-et-heure)                         |
+| `household`  | les personnes, et comment chaque canal les reconnaît                                      | [Le foyer](#le-foyer)                                       |
+| `models`     | tous les modèles, sous des noms que vous choisissez                                       | [Modèles](/fr/docs/models/)                                 |
+| `agent`      | quel modèle tient chaque rôle                                                             | [Rôles](/fr/docs/models/#rôles)                             |
+| `memory`     | ce que chaque tour retrouve, la recherche par le sens                                     | [Mémoire](/fr/docs/agent/memory/)                           |
+| `channels`   | la discussion de l’admin, les messageries, les satellites                                 | [Canaux](/fr/docs/channels/), [Voix](/fr/docs/voice/)       |
+| `home`       | Home Assistant : qui est là, dans quelle pièce, ses actions                               | [Maison](/fr/docs/home/)                                    |
+| `tools`      | recherche web, météo, cartes, serveurs MCP                                                | [Outils](/fr/docs/tools/)                                   |
+| `executors`  | des agents qui prennent les tâches longues                                                | [Exécutants](/fr/docs/executors/)                           |
+| `initiative` | les heures calmes, et où parler quand il sait seulement que quelqu’un est là              | [Initiative](/fr/docs/agent/initiative/)                    |
+| `voices`     | le modèle de locuteur qui reconnaît qui parle à un satellite                              | [Locuteurs](/fr/docs/agent/speakers/)                       |
+| `alerts`     | le modèle qui trie ce qui arrive pour les alertes                                         | [Initiative](/fr/docs/agent/initiative/#alertes)            |
+| `connectors` | les services auxquels l’admin relie des comptes ; tous ceux installés par défaut          | [Comptes](/fr/docs/accounts/)                               |
+| `inbound`    | les flux d’actualité, pages web et webhooks qui font sonner les alertes                   | [Outils](/fr/docs/tools/)                                   |
+| `admin`      | l’adresse et le port de l’administration ; sans elle, pas d’administration                | [Administration](#administration)                           |
+| `updates`    | si l’administration signale une version plus récente                                      | [Mises à jour](/fr/docs/updates/)                           |
+| `prices`     | d’où vient le prix d’un appel quand le fournisseur ne le dit pas                          | [Coûts](/fr/docs/costs/)                                    |
+| `ice`        | les serveurs STUN et TURN par lesquels la voix, les caméras et les appels joignent Nestor | [Joindre Nestor en direct](/fr/docs/satellites/reach-live/) |
 
 ## Le foyer
 

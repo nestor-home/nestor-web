@@ -1,0 +1,158 @@
+---
+title: Reaching Nestor live
+description: When voice, cameras and calls reach Nestor directly, and how a TURN relay such as coturn carries them when they cannot.
+---
+
+import Steps from "@/components/docs/Steps.astro";
+
+A satellite's voice, watching and calling go over WebRTC: UDP straight between each device or
+browser and Nestor. This page says when that works with nothing to set up, and how to add a relay
+(TURN) when it does not. Text, pictures and the admin itself go over the link and HTTP, and work
+wherever the admin opens.
+
+## When a relay is needed
+
+| Nestor runs                                                         | You are                               | Live connections                                                   |
+| ------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
+| installed with uv or pip, or in Docker with `--network host`        | on the same network                   | direct, nothing to set up                                          |
+| in Docker's default (bridge) network, ports published with `-p`      | anywhere                              | a relay: `-p 8470 -p 8471` publishes TCP, never WebRTC's UDP       |
+| anywhere                                                            | outside the home, on a mobile network | a relay reachable from the internet                                |
+| anywhere                                                            | through a VPN such as Tailscale       | a relay reachable from the VPN                                     |
+
+A STUN server only tells each peer its public address. It does not help when no UDP path exists at
+all, which is the case of Docker's bridge network and of strict NATs.
+
+Nestor ships no relay: run any standard TURN server. The example below is
+[coturn](https://github.com/coturn/coturn).
+
+## What you see when it cannot connect
+
+A connection that is not up 15 s after its offer is answered ends as `unreachable`.
+
+| Where                         | What it says                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| watching or calling, admin    | your browser, or the device, cannot reach Nestor live from its network, with a link to this page |
+| journal, a session            | ended: no live path to Nestor (a relay is needed)                                                |
+| journal, a satellite's voice  | its audio found no live path to Nestor; the device offers again, waiting longer each time         |
+| Settings, System              | Live connections: direct only, or a relay configured                                             |
+
+## Set up coturn
+
+<Steps>
+
+1. **Pick its machine and its name.** Every peer must reach it: the devices, the browsers, and
+   Nestor itself (from inside its container, if it has one). At home, the machine that runs Nestor
+   does. From outside, it also needs a public address, or ports forwarded by the router, or an
+   address on your VPN. The examples call it `turn.example.org`.
+
+2. **Make a secret** that Nestor and coturn share, and put it in Nestor's `.env`:
+
+   ```bash
+   echo "TURN_SECRET=$(openssl rand -hex 32)" >> .env
+   ```
+
+3. **Write `turnserver.conf`**, readable by you only, with the same secret:
+
+   ```ini
+   # UDP and TCP, then TLS for networks that let only TCP through
+   listening-port=3478
+   tls-listening-port=5349
+   # the relayed ports: each relayed connection takes one
+   min-port=49160
+   max-port=49200
+   # short-lived credentials, made by Nestor from the shared secret
+   use-auth-secret
+   static-auth-secret=<the value of TURN_SECRET>
+   realm=turn.example.org
+   fingerprint
+   cert=/etc/coturn/certs/fullchain.pem
+   pkey=/etc/coturn/certs/privkey.pem
+   no-multicast-peers
+   # behind a NAT, as reached from outside: its public address, then its address on the network
+   # external-ip=203.0.113.7/192.168.1.20
+   ```
+
+   `cert` and `pkey` are a certificate for `turn.example.org`, such as one from Let's Encrypt.
+   Behind a NAT, set `external-ip` and forward the listening ports and the relayed range to the
+   machine, the same port outside as inside.
+
+4. **Run it.** coturn's image recommends the host network: Docker handles a large port range
+   badly.
+
+   ```yaml
+   services:
+     turn:
+       image: coturn/coturn:4.19
+       network_mode: host
+       restart: unless-stopped
+       volumes:
+         - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+         - ./certs:/etc/coturn/certs:ro
+   ```
+
+   Open UDP and TCP 3478, TCP 5349 and UDP 49160 to 49200 in the machine's firewall.
+
+5. **Give it to Nestor** in `nestor.yaml`, or in the admin, Settings, Configuration, Live
+   connections (the secret then goes to the vault):
+
+   ```yaml
+   ice:
+     stun: stun:turn.example.org:3478
+     turn:
+       - turn:turn.example.org:3478?transport=udp
+       - turn:turn.example.org:3478?transport=tcp
+       - turns:turn.example.org:5349?transport=tcp
+     secret: ${TURN_SECRET}
+   ```
+
+6. **Check, then restart:** `nestor check`, then `nestor restart`. Settings, System then says a
+   relay is configured.
+
+</Steps>
+
+## The `ice` section
+
+| Key                      | Default   | What it does                                                                                                     |
+| ------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------- |
+| `stun`                   |           | one STUN server, `stun:host:port`                                                                                |
+| `turn`                   |           | one TURN server, by up to 7 URLs: `turn:` or `turns:`, a host name or an IPv4 address, `?transport=udp` or `tcp` |
+| `secret`                 |           | the secret shared with the TURN server (coturn's `static-auth-secret`)                                           |
+| `username`, `credential` |           | fixed credentials, for a TURN server without a shared secret                                                     |
+| `ttl_s`                  | `86400`   | how long credentials made from `secret` last, from 600 s to 30 days                                              |
+
+A TURN server takes `secret` or `username` and `credential`, one of them. Without the section,
+devices and browsers must reach Nestor directly. List the UDP URL first: Nestor and the Python SDK
+use the first TURN URL they can.
+
+## Credentials
+
+With `secret`, no device or browser holds a lasting secret. Nestor makes credentials for each peer
+(`<expiry>:<peer>`, signed with the secret, coturn's `use-auth-secret` scheme) that last `ttl_s`.
+
+- A satellite gets them when its link opens, and fresh ones halfway through their life. Each new
+  connection uses the last ones; a connection already up keeps its own.
+- A browser of the admin asks for its own just before each view or call.
+- Nestor's side of each connection uses credentials of its own.
+
+Fixed credentials (`username` and `credential`, coturn's `lt-cred-mech` with a `user=`) are the same
+for every peer and never expire: every device holds them. Use them only for a TURN server that knows
+no other scheme.
+
+## Without a relay
+
+On one network, run Nestor on the host's network instead of Docker's bridge: replace the `-p` flags
+with `--network host`, or set `network_mode: host` in Compose. Devices and browsers on that network
+then reach it directly. Viewing from elsewhere still needs a relay.
+
+## Limits of each SDK
+
+Every peer gets the same servers ([protocol, R1](/docs/satellites/protocol/#93-ice-servers)); each
+WebRTC library uses what it can of them.
+
+| Peer                                                          | Uses                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Nestor, and the [Python SDK](/docs/sdks/python/) (aiortc)      | the first STUN URL and the first TURN URL it can use: UDP, TCP or TLS over TCP; no `stuns:` |
+| browsers, and the [TypeScript SDK](/docs/sdks/typescript/)     | every URL                                                                                  |
+| the [Rust SDK](/docs/sdks/rust/) (webrtc-rs)                   | UDP only: it skips `stuns:`, `turns:` and `?transport=tcp` URLs                            |
+
+A Rust satellite on a network that blocks UDP cannot reach Nestor live, even through a relay.
