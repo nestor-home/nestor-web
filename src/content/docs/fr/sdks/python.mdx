@@ -113,6 +113,7 @@ Le reste découle des arguments ; le déclarer dans le manifeste lève `ValueE
 | `camera=` une `Camera`                       | `video.capture`   |
 | `on_media=` une fonction `(active)`          | `media.indicator` |
 | `updater=` un `Updater`                      | `device.update`   |
+| `tools=` un `Tools`                          | `device.tools`    |
 
 - `satellite.send_text("…")` envoie de 1 à 4 000 caractères ; `False` quand le lien est coupé,
   `CapabilityNotAllowed` si `text.input` n’est pas autorisé.
@@ -153,10 +154,47 @@ satellite = Satellite(
 button.on_press = lambda: loop.call_soon_threadsafe(satellite.wake)
 ```
 
-- `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `Body.waking(state)`
-  montre `asleep` ou `awake`.
+- `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `Body.engaged(uses)`
+  contient `Use.VOICE` tant qu’il est éveillé.
 - L’extra `wake` apporte les modèles de microWakeWord (Apache-2.0) et Silero VAD (MIT).
 - Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
+
+## Outils, occupation et acquittement
+
+Un appareil peut proposer au modèle des outils à lui ([Outils](/fr/docs/satellites/protocol/#72-outils)),
+dans la conversation de sa pièce, sous le nom `device_<name>` :
+
+```python
+from nestor_satellite import Risk, Tools
+
+tools = Tools()
+
+
+@tools.tool("Turn the head toward a direction of the room.", risk=Risk.WRITE,
+            parameters={"type": "object", "properties": {"direction": {"enum": ["left", "right"]}},
+                        "required": ["direction"]})
+async def look_toward(arguments):
+    await robot.turn(arguments["direction"])
+    return "done"  # what the model reads
+
+
+satellite = Satellite(..., tools=tools)  # declares device.tools and lists the tools
+```
+
+- Le nom est celui de la fonction (sinon `name=`) ; la description est en anglais, pour le modèle.
+- Le SDK vérifie les arguments avec le schéma, répond à chaque appel en 9 s au plus et change un
+  échec en erreur. Un outil tourne sur la boucle d’événements : confiez le travail lent à un thread.
+  20 au plus.
+- `Body.engaged(uses)` reçoit tout ce qui occupe l’appareil, à chaque changement : `Use.VOICE`
+  (éveillé), `CALL`, `LIVE` (regardé), `SNAPSHOT`, `TOOL`. Un robot lève la tête tant que
+  l’ensemble n’est pas vide. `satellite.engaged` le lit.
+- `Body.acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)). Le SDK déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
+  Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
+- Un appareil avec un haut-parleur offre au modèle un outil du SDK, `volume`, et déclare
+  `device.tools` pour lui : plus fort ou moins fort de 15, ou un niveau de 0 à 100 (0 est le silence ;
+  100, par défaut, laisse le son tel quel). Le niveau s’applique à tout ce qu’il joue (la voix de
+  Nestor, le carillon, ses propres clips) et se garde avec le jeton d’un redémarrage à l’autre. `satellite.volume.level` le lit et `satellite.volume.set(40)` le change (boutons de l’appareil).
+  Un outil de l’application nommé `volume` est refusé.
 
 ## Voix et caméra
 

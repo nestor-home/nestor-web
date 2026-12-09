@@ -51,6 +51,9 @@ On the WebSocket `/satellites/{device_id}/link`:
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | core    | go back to sleep                            |
 | `intent.wake_word`                                                                     | core    | listen for the household’s new wake word    |
 | `observation.wake_word`                                                                | device  | how it listens for the wake word            |
+| `intent.acknowledge`                                                                   | core    | a quick action succeeded: nod or chime      |
+| `intent.tool.call`                                                                     | core    | run one of your tools                       |
+| `observation.tool.result`                                                              | device  | what the tool gave, or why it failed        |
 
 ## A copy in an SDK
 
