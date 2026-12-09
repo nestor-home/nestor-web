@@ -25,7 +25,7 @@ Ouvrez une pièce dans **Aujourd’hui** ou **La maison** : chaque satellite a
 | TLS (`wss`)                         | un satellite ne filme que par TLS, sauf s’il tourne sur la machine du serveur                               |
 | `video.capture`                     | pour regarder et prendre des photos                                                                         |
 | `audio.capture` et `audio.playback` | pour appeler                                                                                                |
-| un chemin direct vers Nestor        | WebRTC le joint directement, ou par un relais : [Joindre Nestor en direct](/fr/docs/satellites/reach-live/) |
+| un chemin en direct vers Nestor     | WebRTC le joint directement, ou par un relais : [Joindre Nestor en direct](/fr/docs/satellites/reach-live/) |
 
 ## Qui peut regarder et appeler
 
