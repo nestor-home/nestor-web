@@ -108,6 +108,7 @@ The rest comes from the options; declaring it in the manifest throws a
 | `camera`                                       | `video.capture`   |
 | `onMedia: (active) => …`                       | `media.indicator` |
 | `updater`                                      | `device.update`   |
+| `tools`                                        | `device.tools`    |
 
 - `satellite.sendText(text)` sends 1 to 4,000 characters; `false` while the link is down,
   `CapabilityNotAllowed` if `text.input` was not allowed.
@@ -141,15 +142,50 @@ questions open it.
 const satellite = new Satellite({
   ...options,
   voice: browserVoice(),
-  body: { waking: (state) => (talk.dataset.waking = state) }, // asleep or awake
+  body: { engaged: (uses) => (talk.dataset.awake = String(uses.has("voice"))) }, // what occupies it
 });
 talk.onpointerdown = () => satellite.cancel() || satellite.wake(); // press to talk, press again to cut off
 ```
 
-- `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off, `satellite.waking` says where
-  it stands.
+- `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off; `satellite.engaged` holds
+  `voice` while it is awake.
 - In the command, `--enter-to-talk` wakes it with Enter.
 - Woken while Nestor cannot be reached, a satellite with a speaker says so in the bundled voice.
+
+## Tools, engagement and acknowledgement
+
+A device can offer the model tools of its own ([Tools](/docs/satellites/protocol/#72-tools)), in the
+conversation of its room, as `device_<name>`:
+
+```ts
+const satellite = new Satellite({
+  ...options,
+  tools: [
+    {
+      name: "blink",
+      description: "Blink the tablet's screen, to show where it is.",
+      parameters: { type: "object", properties: { times: { type: "integer", minimum: 1, maximum: 5 } } },
+      risk: "write",
+      run: async ({ times = 3 }) => {
+        await blink(Number(times));
+        return "blinked"; // what the model reads
+      },
+    },
+  ],
+  body: {
+    engaged: (uses) => (talk.dataset.busy = String(uses.size > 0)), // voice, call, live, snapshot, tool
+    acknowledge: () => flash(), // a quick action succeeded
+  },
+});
+```
+
+- The description is in English, for the model. The SDK checks the arguments against the schema,
+  gives `run` 9 s and answers every call, with the text it returns or why it failed. At most 20.
+- `body.engaged` hears the whole set of what occupies the device each time it changes: `voice`
+  (awake), `call`, `live` (watched), `snapshot`, `tool`. A robot raises its head while it is not
+  empty. `satellite.engaged` reads it.
+- `body.acknowledge`: a quick action succeeded ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)).
+  Show it briefly, no words; with a speaker, the SDK also plays a short chime (CC0).
 
 ## Voice and camera
 

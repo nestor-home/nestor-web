@@ -117,6 +117,7 @@ Le reste découle du builder ; le déclarer dans le manifeste sans lui fait é
 | `.camera(…)`, une `Camera` (`video`)                    | `video.capture`                      |
 | `.media_indicator(…)`                                   | `media.indicator`                    |
 | `.updater(…)`, un `Updater`                             | `device.update`                      |
+| `.tool(…)`, un `Tool`, une fois par outil               | `device.tools`                       |
 
 - `satellite.observer().input_text(…)` envoie de 1 à 4 000 caractères ; `Ok(false)` quand le lien
   est coupé, `Error::CapabilityNotAllowed` si `text.input` n’est pas autorisé.
@@ -154,14 +155,46 @@ let satellite = Satellite::builder("http://nestor.local:8471", manifest, tokens)
 let button = satellite.observer(); // from any thread: button.wake()?, button.cancel()?
 ```
 
-- `Observer::wake` le réveille à la main, `Observer::cancel` le coupe ; `Body::waking` montre
-  `Asleep` ou `Awake`.
+- `Observer::wake` le réveille à la main, `Observer::cancel` le coupe ; `Body::engaged` contient
+  `Use::Voice` tant qu’il est éveillé.
 - `KeywordWakeWord` prend tout mot que son modèle sait épeler, par exemple avec le modèle anglais
   [`sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`](https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2)
   (Apache-2.0, à télécharger et décompresser). La compilation télécharge la bibliothèque statique de
   sherpa-onnx pour macOS et Linux, x86_64 et arm64. Earshot est en Rust pur. `WakeWord` et
   `VoiceActivity` sont des traits.
 - Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
+
+## Outils, occupation et acquittement
+
+Un appareil peut proposer au modèle des outils à lui ([Outils](/fr/docs/satellites/protocol/#72-outils)),
+dans la conversation de sa pièce, sous le nom `device_<name>` :
+
+```rust
+use nestor_satellite::{Risk, Tool};
+use serde_json::json;
+
+let nod = Tool::new(
+    "nod",
+    "Nod the robot's head, a small robot in the room, to agree or greet.",
+    json!({"type": "object", "properties": {"times": {"type": "integer", "minimum": 1, "maximum": 3}}}),
+    Risk::Write,
+    |arguments| async move {
+        let times = arguments.get("times").and_then(|t| t.as_u64()).unwrap_or(1);
+        robot.nod(times).await.map_err(|e| e.to_string())?;
+        Ok::<_, String>(format!("nodded {times} times")) // what the model reads
+    },
+)?;
+let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
+```
+
+- La description est en anglais, pour le modèle. Des arguments que le schéma refuse n’arrivent
+  jamais au handler ; le SDK répond une fois à chaque appel, par son texte ou son erreur, et par une
+  erreur après 9 s. 20 au plus.
+- `Body::engaged(&BTreeSet<Use>)` reçoit tout ce qui occupe l’appareil, à chaque changement :
+  `Use::Voice` (éveillé), `Call`, `Live` (regardé), `Snapshot`, `Tool`. Un robot lève la tête tant
+  que l’ensemble n’est pas vide. `observer.engaged()` le lit.
+- `Body::acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)).
+  Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
 
 ## Voix et caméra
 

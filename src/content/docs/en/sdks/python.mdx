@@ -112,6 +112,7 @@ The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `P
 | `camera=` a `Camera`                        | `video.capture`   |
 | `on_media=` a function `(active)`           | `media.indicator` |
 | `updater=` an `Updater`                     | `device.update`   |
+| `tools=` a `Tools`                          | `device.tools`    |
 
 - `satellite.send_text("…")` sends 1 to 4,000 characters; `False` while the link is down,
   `CapabilityNotAllowed` if `text.input` was not allowed.
@@ -151,10 +152,41 @@ satellite = Satellite(
 button.on_press = lambda: loop.call_soon_threadsafe(satellite.wake)
 ```
 
-- `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off; `Body.waking(state)` shows
-  `asleep` or `awake`.
+- `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off; `Body.engaged(uses)` holds
+  `Use.VOICE` while it is awake.
 - The `wake` extra brings the microWakeWord models (Apache-2.0) and Silero VAD (MIT).
 - Woken while Nestor cannot be reached, a satellite with a speaker says so and sleeps again.
+
+## Tools, engagement and acknowledgement
+
+A device can offer the model tools of its own ([Tools](/docs/satellites/protocol/#72-tools)), in the
+conversation of its room, as `device_<name>`:
+
+```python
+from nestor_satellite import Risk, Tools
+
+tools = Tools()
+
+
+@tools.tool("Turn the head toward a direction of the room.", risk=Risk.WRITE,
+            parameters={"type": "object", "properties": {"direction": {"enum": ["left", "right"]}},
+                        "required": ["direction"]})
+async def look_toward(arguments):
+    await robot.turn(arguments["direction"])
+    return "done"  # what the model reads
+
+
+satellite = Satellite(..., tools=tools)  # declares device.tools and lists the tools
+```
+
+- The name is the function's (`name=` otherwise); the description is in English, for the model.
+- The SDK checks the arguments against the schema, answers every call within 9 s and turns a
+  failure into an error. A tool runs on the event loop: give slow work to a thread. At most 20.
+- `Body.engaged(uses)` hears the whole set of what occupies the device each time it changes:
+  `Use.VOICE` (awake), `CALL`, `LIVE` (watched), `SNAPSHOT`, `TOOL`. A robot raises its head while
+  it is not empty. `satellite.engaged` reads it.
+- `Body.acknowledge()`: a quick action succeeded ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)).
+  Show it briefly, no words; with a speaker, the SDK also plays a short chime (CC0).
 
 ## Voice and camera
 
