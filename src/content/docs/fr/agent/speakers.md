@@ -15,7 +15,11 @@ Un satellite appartient à une pièce, pas à une personne.
 | prénom  | la personne dit qui elle est             | des réponses personnelles ; ses données lui sont envoyées par écrit                                               |
 | inconnu | un satellite, aucune voix reconnue       | ce que tout le foyer peut faire : la maison, les minuteurs, les listes partagées, des messages signés de la pièce |
 
-Pour une demande personnelle (« rappelle-moi »), l’agent demande qui parle.
+Pour une demande personnelle (« rappelle-moi »), l’agent demande qui parle. Un prénom dit vaut pour
+les tours suivants dans la même voix, une autre voix redevient inconnue ; plusieurs personnes peuvent
+chacune donner leur prénom. Un prénom dit trop brièvement pour donner une voix prend celle du tour
+suivant. Un tour qui ne donne pas de voix (tapé, trop court) garde le dernier prénom dit, comme tout
+tour sans modèle de locuteur.
 
 ## Reconnaissance vocale
 
@@ -28,19 +32,23 @@ models:
   ears:
     type: speaker
     provider: sherpa-onnx
-    model: titanet-small
+    model: 3dspeaker-campplus-zh-en
 
 voices:
   embedder: ears
 ```
 
-| `model`                    | faux rejets à 1 % de fausses acceptations | par tour | taille |
-| -------------------------- | ----------------------------------------- | -------- | ------ |
-| `titanet-small`            | 4,8 %                                     | 47 ms    | 40 Mo  |
-| `3dspeaker-campplus-zh-en` | 4,3 %                                     | 62 ms    | 28 Mo  |
-| `3dspeaker-eres2net`       | 4,1 %                                     | 165 ms   | 26 Mo  |
+| `model`                                 | faux rejets, de près | faux rejets, au loin | attribués à un autre, au loin | par tour | taille |
+| --------------------------------------- | -------------------- | -------------------- | ----------------------------- | -------- | ------ |
+| `3dspeaker-campplus-zh-en` (par défaut) | 3,9 %                | 32 %                 | 4 %                           | 62 ms    | 28 Mo  |
+| `titanet-small`                         | 4,8 %                | 55 %                 | 21 %                          | 47 ms    | 40 Mo  |
+| `3dspeaker-eres2net`                    | 4,1 %                | 48 %                 | 20 %                          | 165 ms   | 26 Mo  |
 
-Par tour, sur un thread CPU. `voices.threshold` remplace le seuil du modèle.
+Un satellite entend souvent les gens depuis l’autre bout de la pièce, télé allumée. Les colonnes
+« au loin » sont de la lecture jouée dans une pièce simulée, avec réverbération, une autre voix et du
+bruit. Une voix que le modèle rate reste inconnue et coûte une question ; une voix attribuée à
+quelqu’un d’autre est plus grave, d’où CAM++ par défaut. Par tour, sur un thread CPU.
+`voices.threshold` remplace le seuil du modèle.
 
 ## Enregistrer une voix
 
@@ -49,10 +57,14 @@ Par tour, sur un thread CPU. `voices.threshold` remplace le seuil du modèle.
 - **Sur un satellite** : dites « apprends à reconnaître ma voix », confirmez par écrit, répétez cinq
   phrases.
 
-Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif. Les
-tours nettement reconnus l’enrichissent (jusqu’à 50 échantillons, 20 par pièce) ; corriger la
-personne défait un mauvais tour. Sa page propose
-**Oublier ce qui a été appris** et **Oublier ma voix**, ou arrête l’apprentissage.
+Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif.
+
+Avec **Apprendre au fil du temps**, les tours nettement reconnus enrichissent l’empreinte (jusqu’à
+50 échantillons, 20 par pièce), jamais un tour dont on n’a que le prénom ; corriger la personne
+défait un mauvais tour. C’est désactivé par défaut : avec un micro lointain dans une pièce bruyante,
+les tours appris font entrer d’autres voix plus souvent qu’ils n’aident. Activez-le à
+l’enregistrement ou plus tard sur la page de la personne, qui propose aussi
+**Oublier ce qui a été appris** et **Oublier ma voix**.
 
 ## Actions sensibles
 
