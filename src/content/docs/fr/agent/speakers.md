@@ -16,8 +16,10 @@ Un satellite appartient à une pièce, pas à une personne.
 | inconnu | un satellite, aucune voix reconnue       | ce que tout le foyer peut faire : la maison, les minuteurs, les listes partagées, des messages signés de la pièce |
 
 Pour une demande personnelle (« rappelle-moi »), l’agent demande qui parle. Un prénom dit vaut pour
-les tours suivants dans la même voix : une autre voix, ou un tour trop court pour le dire, redevient
-inconnue. Sans modèle de locuteur, rien ne distingue les voix et le prénom vaut pour la conversation.
+les tours suivants dans la même voix, une autre voix redevient inconnue ; plusieurs personnes peuvent
+chacune donner leur prénom. Un prénom dit trop brièvement pour donner une voix prend celle du tour
+suivant. Un tour qui ne donne pas de voix (tapé, trop court) garde le dernier prénom dit, comme tout
+tour sans modèle de locuteur.
 
 ## Reconnaissance vocale
 
