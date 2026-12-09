@@ -46,8 +46,9 @@ channels:
       speech: voice
 ```
 
-`voice_id` is any voice of your library. Transcription expects English unless `language` says
-(`fr`, `de`…). Voice messages go through `file_model` (`scribe_v2`).
+`voice_id` is any voice of your library, and speaks every language. Transcription recognises the
+language of each turn; `languages` (`[fr, en]`) names those to expect, the most heard first. Voice
+messages go through `file_model` (`scribe_v2`).
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="openai">

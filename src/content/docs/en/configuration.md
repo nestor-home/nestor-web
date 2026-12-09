@@ -70,11 +70,12 @@ English and UTC by default. In French:
 ```yaml
 persona:
   locale: fr # its fixed phrases, and the admin's default language
-  language: French # the language the model writes in
+  language: French # the language it answers in by default
   timezone: Europe/Paris # quiet hours, alerts, dates in memories
 ```
 
-The voice hears the language of its [transcription model](/docs/voice/).
+The assistant answers in the language it is spoken or written to, `language` otherwise. The voice
+hears what its [transcription model](/docs/voice/) recognises.
 
 ## Keys and secrets
 

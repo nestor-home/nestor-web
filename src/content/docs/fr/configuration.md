@@ -70,11 +70,12 @@ Anglais et UTC par défaut. En français :
 ```yaml
 persona:
   locale: fr # ses phrases fixes, et la langue par défaut de l'administration
-  language: French # la langue dans laquelle écrit le modèle
+  language: French # la langue de ses réponses par défaut
   timezone: Europe/Paris # heures calmes, alertes, dates des souvenirs
 ```
 
-La voix entend la langue de son [modèle de transcription](/fr/docs/voice/).
+L’assistant répond dans la langue qu’on lui parle ou écrit, sinon dans `language`. La voix entend ce
+que reconnaît son [modèle de transcription](/fr/docs/voice/).
 
 ## Clés et secrets
 

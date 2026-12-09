@@ -37,9 +37,11 @@ Set it on each satellite’s page, under **Watching and calling**
 
 ## The assistant looks too
 
-Asked in writing from a person’s account (“is the light on in the living room?”), the assistant
-takes a picture with `look`, if that person may see the room and its model sees images. Asked aloud,
-it asks the person to write instead: a voice does not prove who speaks.
+Whoever speaks to a satellite may ask what the camera of that room sees (“what do you see in front of
+you?”, “look at what I hold”): they are there already. Another room is for a person who may see it,
+asking in writing from their account (“is the light on in the living room?”); asked aloud, the
+assistant asks them to write instead, since a voice does not prove who speaks. Either way it takes a
+picture with `look` if its model sees images, and the camera’s privacy rules apply.
 
 ## Privacy
 
