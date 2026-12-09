@@ -251,6 +251,7 @@ l’appairage et dans `hello`.
 | `video.capture`           | filme, dans les sessions qu’une personne ouvre (section 9.1) |
 | `media.indicator`         | montre qu’une session est ouverte (un voyant, un écran) (M3) |
 | `device.tools`            | propose au modèle des outils à lui (section 7.2) |
+| `device.acknowledge`      | montre qu’une action rapide est faite, sans un mot (section 7.3) |
 
 Un appareil sans `text.*` ni `audio.*` est un capteur ou un corps : il ne fait que remonter des
 observations et exécuter des intentions.
@@ -324,7 +325,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `ended` ou `no_speech` (C8)                                                            | `audio.capture`           |
-| `intent.acknowledge`          | cœur     | rien : une action rapide a réussi (section 7.3)                                                   | `audio.playback` ou `expression.emotion` |
+| `intent.acknowledge`          | cœur     | rien : une action rapide a réussi (section 7.3)                                                   | `device.acknowledge`      |
 | `intent.tool.call`            | cœur     | `call_id`, `name`, `arguments` (section 7.2)                                                      | `device.tools`            |
 | `observation.tool.result`     | appareil | `call_id`, puis `output` ou `error` (section 7.2)                                                 | `device.tools`            |
 | `intent.wake_word`            | cœur     | `word`, `variants`, `sensitivity`, `model` : le mot de réveil du foyer a changé (W7)              | `audio.capture`           |
@@ -354,7 +355,7 @@ capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
 | ------------- | ------------------------------------------------------------------------------ |
 | `name`        | `^[a-z][a-z0-9_]{0,47}$`, unique dans le manifeste                             |
 | `description` | 1 à 500 caractères, en anglais : ce qu’il fait, lu par le modèle               |
-| `parameters`  | le JSON Schema d’un objet (`"type": "object"`) : les `arguments` de l’appel    |
+| `parameters`  | le JSON Schema d’un objet (`"type": "object"`) : les `arguments` de l’appel ; valide pour le méta-schéma JSON Schema 2020-12, 4 000 caractères au plus en JSON compact |
 | `risk`        | `read` (il ne fait qu’observer) ou `write` (il change quelque chose)           |
 
 ```json
@@ -372,16 +373,20 @@ capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
   avec des arguments que son schéma refuse, ou qui a échoué reçoit une `error`.
 - **D3.** Le cœur ne propose les outils d’un appareil que dans la conversation de sa pièce, nommés
   `device_<name>`, avec le risque qu’il déclare, et journalise chaque appel comme celui de tout
-  outil. Passé 10 secondes, l’appel échoue pour le modèle ; un résultat plus tardif, ou pour un
-  appel qu’il ne connaît pas, est ignoré.
-- **D4.** Un manifeste ne liste `tools` qu’avec la capacité `device.tools`. Un appareil qui n’y est
-  pas autorisé ne reçoit aucun appel.
+  outil. Quand deux appareils d’une pièce déclarent le même nom, celui dont l’identifiant vient en
+  premier l’exécute. Passé 10 secondes, l’appel échoue pour le modèle, et aussitôt sur un résultat
+  hors contrat ; un résultat plus tardif, ou pour un appel qu’il ne connaît pas, est ignoré.
+- **D4.** Un manifeste ne liste `tools` qu’avec la capacité `device.tools`, et chaque outil comme le
+  dit le tableau : sinon son `hello` est hors contrat (`4400`), car un fournisseur de modèles refuse
+  une requête dont un outil est mal formé. Un appareil qui n’est pas autorisé à `device.tools` ne
+  reçoit aucun appel.
 
 ### 7.3 Acquittement
 
 Quand une action rapide demandée à voix haute réussit (une lumière allumée), le cœur ne dit rien et
-envoie à la place `intent.acknowledge`, seulement à un appareil autorisé à `audio.playback` ou à
-`expression.emotion`. L’appareil en accuse réception comme de toute intention et le montre
+envoie à la place `intent.acknowledge`, seulement à un appareil autorisé à `device.acknowledge`. Un
+appareil ne déclare `device.acknowledge` que s’il peut le montrer : un corps (`expression.emotion`) ou
+un haut-parleur (`audio.playback`). Il en accuse réception comme de toute intention et le montre
 brièvement : un robot hoche la tête, une enceinte joue un court carillon. Jamais de texte, jamais
 de parole.
 
