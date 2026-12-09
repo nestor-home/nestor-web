@@ -15,7 +15,9 @@ Un satellite appartient à une pièce, pas à une personne.
 | prénom  | la personne dit qui elle est             | des réponses personnelles ; ses données lui sont envoyées par écrit                                               |
 | inconnu | un satellite, aucune voix reconnue       | ce que tout le foyer peut faire : la maison, les minuteurs, les listes partagées, des messages signés de la pièce |
 
-Pour une demande personnelle (« rappelle-moi »), l’agent demande qui parle.
+Pour une demande personnelle (« rappelle-moi »), l’agent demande qui parle. Un prénom dit vaut pour
+les tours suivants dans la même voix : une autre voix, ou un tour trop court pour le dire, redevient
+inconnue. Sans modèle de locuteur, rien ne distingue les voix et le prénom vaut pour la conversation.
 
 ## Reconnaissance vocale
 
@@ -50,8 +52,9 @@ Par tour, sur un thread CPU. `voices.threshold` remplace le seuil du modèle.
   phrases.
 
 Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif. Les
-tours nettement reconnus l’enrichissent (jusqu’à 50 échantillons, 20 par pièce) ; corriger la
-personne défait un mauvais tour. Sa page propose
+tours nettement reconnus l’enrichissent (jusqu’à 50 échantillons, 20 par pièce),
+jamais un tour dont on n’a que le prénom ; corriger la personne
+défait un mauvais tour. Sa page propose
 **Oublier ce qui a été appris** et **Oublier ma voix**, ou arrête l’apprentissage.
 
 ## Actions sensibles

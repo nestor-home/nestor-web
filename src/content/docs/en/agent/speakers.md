@@ -15,7 +15,9 @@ A satellite belongs to a room, not a person.
 | name    | the person says who they are              | personal answers; their own data is sent in writing                                                |
 | unknown | a satellite, no voice recognised          | what anyone in the household may do: the home, timers, shared lists, messages signed with the room |
 
-For a personal request ("remind me"), the agent asks who is speaking.
+For a personal request ("remind me"), the agent asks who is speaking. A name said holds for the later
+turns in the same voice: another voice, or a turn too short to tell, is unknown again. Without a speaker
+model, nothing tells voices apart and the name holds for the conversation.
 
 ## Voice recognition
 
@@ -48,8 +50,8 @@ Per turn on one CPU thread. `voices.threshold` overrides the model's threshold.
 - **On a satellite**: say "learn to recognise my voice", confirm in writing, repeat five sentences.
 
 Nestor keeps a voiceprint, never the audio, outside the journal: deleting it is final. Clearly
-recognised turns add to it (up to 50 samples, 20 per room); correcting the speaker undoes a wrong
-one. Their page offers
+recognised turns add to it (up to 50 samples, 20 per room), never a turn whose speaker was only
+named; correcting the speaker undoes a wrong one. Their page offers
 **Forget what was learned** and **Forget my voice**, or stops learning.
 
 ## Sensitive actions
