@@ -359,6 +359,10 @@ only it has. It lists them in its manifest, at most 20:
   table says: otherwise its `hello` is off-contract (`4400`), since a model provider refuses a
   request with a malformed tool. A device that was not allowed `device.tools` gets no call.
 
+The three SDKs give every device that plays audio a tool of their own, `volume` (`change`: `up`,
+`down` or `set`, with `level` from 0 to 100 for `set`), declared like the device's own tools: for
+the core it is one tool among them ([Python](/docs/sdks/python/#tools-engagement-and-acknowledgement)).
+
 ### 7.3 Acknowledge
 
 When a quick action a person asked aloud succeeds (a light turned on), the core says nothing and

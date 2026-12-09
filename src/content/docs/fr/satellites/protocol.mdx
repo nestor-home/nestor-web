@@ -381,6 +381,10 @@ capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
   une requête dont un outil est mal formé. Un appareil qui n’est pas autorisé à `device.tools` ne
   reçoit aucun appel.
 
+Les trois SDK donnent à tout appareil qui joue du son un outil à eux, `volume` (`change` : `up`,
+`down` ou `set`, avec `level` de 0 à 100 pour `set`), déclaré comme les outils de l’appareil : pour
+le cœur, c’est un outil parmi les autres ([Python](/fr/docs/sdks/python/#outils-occupation-et-acquittement)).
+
 ### 7.3 Acquittement
 
 Quand une action rapide demandée à voix haute réussit (une lumière allumée), le cœur ne dit rien et

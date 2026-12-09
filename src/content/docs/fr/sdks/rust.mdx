@@ -195,6 +195,11 @@ let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
   que l’ensemble n’est pas vide. `observer.engaged()` le lit.
 - `Body::acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)). Le SDK déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
   Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
+- Un appareil avec un haut-parleur offre au modèle un outil du SDK, `volume`, et déclare
+  `device.tools` pour lui : plus fort ou moins fort de 15, ou un niveau de 0 à 100 (0 est le silence ;
+  100, par défaut, laisse le son tel quel). Le niveau s’applique à tout ce qu’il joue (la voix de
+  Nestor, le carillon, ses propres clips) et se garde avec le jeton d’un redémarrage à l’autre. `satellite.volume()` donne un `Volume` : `.level()` le lit, `.set(40)` le change (boutons de l’appareil).
+  Un outil de l’application nommé `volume` est refusé.
 
 ## Voix et caméra
 

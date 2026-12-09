@@ -187,6 +187,10 @@ satellite = Satellite(..., tools=tools)  # declares device.tools and lists the t
   it is not empty. `satellite.engaged` reads it.
 - `Body.acknowledge()`: a quick action succeeded ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)). The SDK declares `device.acknowledge` itself when the device plays audio or shows expressions (K1).
   Show it briefly, no words; with a speaker, the SDK also plays a short chime (CC0).
+- A device with a speaker offers the model a tool of the SDK, `volume`, and declares `device.tools`
+  for it: up or down by 15, or a level from 0 to 100 (0 is silence; 100, the default, leaves the
+  sound as it is). The level applies to all it plays (Nestor's voice, the chime, its own clips) and
+  is kept with the token across restarts. `satellite.volume.level` reads it and `satellite.volume.set(40)` changes it (hardware buttons). An application tool named `volume` is refused.
 
 ## Voice and camera
 
