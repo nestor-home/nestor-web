@@ -48,7 +48,8 @@ channels:
 
 `voice_id` est n’importe quelle voix de votre bibliothèque, et parle toutes les langues. La
 transcription reconnaît la langue de chaque tour ; `languages` (`[fr, en]`) nomme celles à attendre,
-la plus courante d’abord. Les messages vocaux passent par `file_model` (`scribe_v2`).
+la plus courante d’abord. Les messages vocaux passent par `file_model` (`scribe_v2`), dans la langue
+nommée s’il n’y en a qu’une, sinon dans celle trouvée.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="openai">
@@ -73,8 +74,9 @@ models:
     voice: alloy
 ```
 
-La transcription entend la langue du foyer, sauf si `language` en dit une autre. Elle entend un
-tour une fois fini, ce qui retarde les premiers mots.
+Un message vocal est entendu dans la langue trouvée, ou dans `language` s’il est réglé. La voix en
+direct entend `language`, sinon la langue du foyer. Elle entend un tour une fois fini, ce qui retarde
+les premiers mots.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="nvidia">

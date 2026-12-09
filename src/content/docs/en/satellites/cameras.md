@@ -40,8 +40,10 @@ Set it on each satellite’s page, under **Watching and calling**
 Whoever speaks to a satellite may ask what the camera of that room sees (“what do you see in front of
 you?”, “look at what I hold”): they are there already. Another room is for a person who may see it,
 asking in writing from their account (“is the light on in the living room?”); asked aloud, the
-assistant asks them to write instead, since a voice does not prove who speaks. Either way it takes a
-picture with `look` if its model sees images, and the camera’s privacy rules apply.
+assistant asks them to write instead, since a voice does not prove who speaks. Something the
+assistant brings by itself (an alert, a task’s result) never opens a camera. Either way it takes a
+picture with `look` only if the model answering, spoken or written, sees images, and the camera’s
+privacy rules apply.
 
 ## Privacy
 

@@ -48,7 +48,8 @@ channels:
 
 `voice_id` is any voice of your library, and speaks every language. Transcription recognises the
 language of each turn; `languages` (`[fr, en]`) names those to expect, the most heard first. Voice
-messages go through `file_model` (`scribe_v2`).
+messages go through `file_model` (`scribe_v2`), in the language listed when there is only one, else
+in the one found.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="openai">
@@ -73,8 +74,8 @@ models:
     voice: alloy
 ```
 
-Transcription hears the household's language unless `language` says otherwise. It hears a turn
-once it ends, which delays the first words.
+A voice message is heard in the language found, or in `language` when set. The live voice hears
+`language`, else the household's. It hears a turn once it ends, which delays the first words.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="nvidia">
