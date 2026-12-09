@@ -32,19 +32,23 @@ models:
   ears:
     type: speaker
     provider: sherpa-onnx
-    model: titanet-small
+    model: 3dspeaker-campplus-zh-en
 
 voices:
   embedder: ears
 ```
 
-| `model`                    | faux rejets à 1 % de fausses acceptations | par tour | taille |
-| -------------------------- | ----------------------------------------- | -------- | ------ |
-| `titanet-small`            | 4,8 %                                     | 47 ms    | 40 Mo  |
-| `3dspeaker-campplus-zh-en` | 4,3 %                                     | 62 ms    | 28 Mo  |
-| `3dspeaker-eres2net`       | 4,1 %                                     | 165 ms   | 26 Mo  |
+| `model`                                 | faux rejets, de près | faux rejets, au loin | attribués à un autre, au loin | par tour | taille |
+| --------------------------------------- | -------------------- | -------------------- | ----------------------------- | -------- | ------ |
+| `3dspeaker-campplus-zh-en` (par défaut) | 3,9 %                | 32 %                 | 4 %                           | 62 ms    | 28 Mo  |
+| `titanet-small`                         | 4,8 %                | 55 %                 | 21 %                          | 47 ms    | 40 Mo  |
+| `3dspeaker-eres2net`                    | 4,1 %                | 48 %                 | 20 %                          | 165 ms   | 26 Mo  |
 
-Par tour, sur un thread CPU. `voices.threshold` remplace le seuil du modèle.
+Un satellite entend souvent les gens depuis l’autre bout de la pièce, télé allumée. Les colonnes
+« au loin » sont de la lecture jouée dans une pièce simulée, avec réverbération, une autre voix et du
+bruit. Une voix que le modèle rate reste inconnue et coûte une question ; une voix attribuée à
+quelqu’un d’autre est plus grave, d’où CAM++ par défaut. Par tour, sur un thread CPU.
+`voices.threshold` remplace le seuil du modèle.
 
 ## Enregistrer une voix
 

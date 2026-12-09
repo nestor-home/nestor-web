@@ -30,18 +30,21 @@ models:
   ears:
     type: speaker
     provider: sherpa-onnx
-    model: titanet-small
+    model: 3dspeaker-campplus-zh-en
 
 voices:
   embedder: ears
 ```
 
-| `model`                    | false rejects at 1 % false accepts | per turn | size  |
-| -------------------------- | ---------------------------------- | -------- | ----- |
-| `titanet-small`            | 4.8 %                              | 47 ms    | 40 MB |
-| `3dspeaker-campplus-zh-en` | 4.3 %                              | 62 ms    | 28 MB |
-| `3dspeaker-eres2net`       | 4.1 %                              | 165 ms   | 26 MB |
+| `model`                              | false rejects, near | false rejects, far | given to someone else, far | per turn | size  |
+| ------------------------------------ | ------------------- | ------------------ | -------------------------- | -------- | ----- |
+| `3dspeaker-campplus-zh-en` (default) | 3.9 %               | 32 %               | 4 %                        | 62 ms    | 28 MB |
+| `titanet-small`                      | 4.8 %               | 55 %               | 21 %                       | 47 ms    | 40 MB |
+| `3dspeaker-eres2net`                 | 4.1 %               | 48 %               | 20 %                       | 165 ms   | 26 MB |
 
+A satellite usually hears people from across the room, with a TV on. The far columns are read speech
+played in a simulated room with reverberation, another voice and noise. A voice the model misses stays
+unknown and costs one question; one given to someone else is worse, which is why CAM++ is the default.
 Per turn on one CPU thread. `voices.threshold` overrides the model's threshold.
 
 ## Enrolling a voice
@@ -50,10 +53,13 @@ Per turn on one CPU thread. `voices.threshold` overrides the model's threshold.
   localhost. An owner can enrol someone without an account.
 - **On a satellite**: say "learn to recognise my voice", confirm in writing, repeat five sentences.
 
-Nestor keeps a voiceprint, never the audio, outside the journal: deleting it is final. Clearly
-recognised turns add to it (up to 50 samples, 20 per room), never a turn whose speaker was only
-named; correcting the speaker undoes a wrong one. Their page offers
-**Forget what was learned** and **Forget my voice**, or stops learning.
+Nestor keeps a voiceprint, never the audio, outside the journal: deleting it is final.
+
+With **Learn over time**, clearly recognised turns add to the voiceprint (up to 50 samples, 20 per
+room), never a turn whose speaker was only named; correcting the speaker undoes a wrong one. It is
+off by default: from a far microphone in a noisy room, learned turns let other voices in more often
+than they help. Turn it on when recording or later on the person's page, which also offers
+**Forget what was learned** and **Forget my voice**.
 
 ## Sensitive actions
 
