@@ -186,7 +186,7 @@ const satellite = new Satellite({
 - `body.engaged` reçoit tout ce qui occupe l’appareil, à chaque changement : `voice` (éveillé),
   `call`, `live` (regardé), `snapshot`, `tool`. Un robot lève la tête tant que l’ensemble n’est pas
   vide. `satellite.engaged` le lit.
-- `body.acknowledge` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)).
+- `body.acknowledge` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)). Le SDK déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
   Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
 
 ## Voix et caméra

@@ -362,10 +362,16 @@ only it has. It lists them in its manifest, at most 20:
 ### 7.3 Acknowledge
 
 When a quick action a person asked aloud succeeds (a light turned on), the core says nothing and
-sends `intent.acknowledge` instead, only to a device allowed `device.acknowledge`. A device declares
-`device.acknowledge` only when it can show it: a body (`expression.emotion`) or a speaker
-(`audio.playback`). It acknowledges the intent like any other and shows it briefly: a robot nods, a
-speaker plays a short chime. Never text, never speech.
+sends `intent.acknowledge` instead.
+
+- **K1.** A device declares `device.acknowledge` only when it can show it: it plays audio
+  (`audio.playback`) or declares `expression.emotion`. The SDKs declare it themselves from what the
+  device provides, never by hand; a text-only device never declares it. The device acknowledges
+  `intent.acknowledge` within a second like any intent and shows it briefly: a robot nods, a speaker
+  plays a short chime. Never text, never speech.
+- **K2.** The core allows `device.acknowledge` only when it serves a voice, and sends
+  `intent.acknowledge` only to a device allowed it. To any other device, it says the action is done
+  in a few words.
 
 ## 8. Text
 
@@ -620,6 +626,7 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | opens no media connection unless asked (when it films or can be called)                    | M1     |
 | opens one when asked, with its video or its microphone as asked; sends a picture           | M1, M6 |
 | ends the session when told, and by itself at its time                                      | M2     |
+| acknowledges `intent.acknowledge` within 1 s (when it declares `device.acknowledge`)       | K1     |
 | answers a call of its first tool with a result for that call within 10 s (when it declares `device.tools`) | D1 |
 | answers a call of a tool it never declared with an error                                   | D2     |
 | pairs with the enrollment code of `NESTOR_PAIRING_URI`, no code typed                      | P3, P4 |
@@ -627,7 +634,7 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | presents a refused enrollment code only once (wrong, expired, used)                        | P5     |
 | waits for Retry-After when rate-limited; pairs once the limit lifts                        | P6     |
 
-The core’s own rules (C1 to C10, D3, the race of P4, I3, U4, the limits) are proven by its tests:
+The core’s own rules (C1 to C10, D3, K2, the race of P4, I3, U4, the limits) are proven by its tests:
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
 

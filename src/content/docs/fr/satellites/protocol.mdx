@@ -384,11 +384,17 @@ capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
 ### 7.3 Acquittement
 
 Quand une action rapide demandée à voix haute réussit (une lumière allumée), le cœur ne dit rien et
-envoie à la place `intent.acknowledge`, seulement à un appareil autorisé à `device.acknowledge`. Un
-appareil ne déclare `device.acknowledge` que s’il peut le montrer : un corps (`expression.emotion`) ou
-un haut-parleur (`audio.playback`). Il en accuse réception comme de toute intention et le montre
-brièvement : un robot hoche la tête, une enceinte joue un court carillon. Jamais de texte, jamais
-de parole.
+envoie à la place `intent.acknowledge`.
+
+- **K1.** Un appareil ne déclare `device.acknowledge` que s’il peut le montrer : il joue du son
+  (`audio.playback`) ou déclare `expression.emotion`. Les SDK le déclarent eux-mêmes d’après ce que
+  fournit l’appareil, jamais à la main ; un appareil seulement texte ne le déclare jamais. L’appareil
+  accuse réception d’`intent.acknowledge` en une seconde comme de toute intention et le montre
+  brièvement : un robot hoche la tête, une enceinte joue un court carillon. Jamais de texte, jamais
+  de parole.
+- **K2.** Le cœur n’autorise `device.acknowledge` que s’il sert une voix, et n’envoie
+  `intent.acknowledge` qu’à un appareil qui y est autorisé. À tout autre appareil, il dit en quelques
+  mots que l’action est faite.
 
 ## 8. Texte
 
@@ -655,6 +661,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | n’ouvre aucune connexion média sans qu’on la demande (s’il filme ou peut être appelé)           | M1     |
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
 | termine la session quand on le lui dit, et de lui-même à son heure                              | M2     |
+| accuse réception d’`intent.acknowledge` en 1 s (s’il déclare `device.acknowledge`)             | K1     |
 | répond à un appel de son premier outil par un résultat pour cet appel en 10 s au plus (s’il déclare `device.tools`) | D1 |
 | répond par une erreur à l’appel d’un outil qu’il n’a pas déclaré                                | D2     |
 | s’appaire avec le code d’enrôlement de `NESTOR_PAIRING_URI`, sans code tapé                     | P3, P4 |
@@ -662,7 +669,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | ne présente qu’une fois un code d’enrôlement refusé (faux, expiré, utilisé)                     | P5     |
 | attend Retry-After quand il est limité ; s’appaire une fois la limite levée                     | P6     |
 
-Les règles propres au cœur (C1 à C10, D3, la course de P4, I3, U4, les limites) sont vérifiées par ses
+Les règles propres au cœur (C1 à C10, D3, K2, la course de P4, I3, U4, les limites) sont vérifiées par ses
 tests :
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).

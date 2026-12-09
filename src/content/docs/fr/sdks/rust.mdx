@@ -193,7 +193,7 @@ let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
 - `Body::engaged(uses)`, un `BTreeSet` de `Use`, reçoit ce qui occupe l’appareil, à chaque changement :
   `Use::Voice` (éveillé), `Call`, `Live` (regardé), `Snapshot`, `Tool`. Un robot lève la tête tant
   que l’ensemble n’est pas vide. `observer.engaged()` le lit.
-- `Body::acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)).
+- `Body::acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)). Le SDK déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
   Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
 
 ## Voix et caméra

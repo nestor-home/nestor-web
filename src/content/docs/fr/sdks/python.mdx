@@ -188,7 +188,7 @@ satellite = Satellite(..., tools=tools)  # declares device.tools and lists the t
 - `Body.engaged(uses)` reçoit tout ce qui occupe l’appareil, à chaque changement : `Use.VOICE`
   (éveillé), `CALL`, `LIVE` (regardé), `SNAPSHOT`, `TOOL`. Un robot lève la tête tant que
   l’ensemble n’est pas vide. `satellite.engaged` le lit.
-- `Body.acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)).
+- `Body.acknowledge()` : une action rapide a réussi ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)). Le SDK déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
   Montrez-le brièvement, sans un mot ; avec un haut-parleur, le SDK joue aussi un court carillon (CC0).
 
 ## Voix et caméra

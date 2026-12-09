@@ -184,7 +184,7 @@ const satellite = new Satellite({
 - `body.engaged` hears the whole set of what occupies the device each time it changes: `voice`
   (awake), `call`, `live` (watched), `snapshot`, `tool`. A robot raises its head while it is not
   empty. `satellite.engaged` reads it.
-- `body.acknowledge`: a quick action succeeded ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)).
+- `body.acknowledge`: a quick action succeeded ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)). The SDK declares `device.acknowledge` itself when the device plays audio or shows expressions (K1).
   Show it briefly, no words; with a speaker, the SDK also plays a short chime (CC0).
 
 ## Voice and camera
