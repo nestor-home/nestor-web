@@ -41,7 +41,7 @@ cargo add tokio --features macros,rt-multi-thread
 | `voice`        | l’audio en WebRTC (Opus) avec vos propres `AudioSource` et `AudioSink`, le code d’appareil dit à voix haute, les appels ; demande `cmake` |
 | `audio`        | `voice` avec le micro et le haut-parleur de la machine (cpal) ; sous Linux, ALSA (`apt install libasound2-dev pkg-config`) |
 | `video`        | `voice` avec une `Camera` filmée en VP8 (en Rust pur), et des photos en JPEG           |
-| `wake`         | `voice` avec un mot de réveil (détection de mots-clés de sherpa-onnx) et la détection de voix (Earshot) |
+| `wake`         | `voice` avec le mot de réveil du foyer (détection de mots-clés de sherpa-onnx) et la détection de voix (Earshot) |
 | `cli`          | la commande `nestor-satellite` (`audio`, `video` et `wake`)                            |
 
 ## La commande
@@ -58,7 +58,8 @@ deux.
 | Texte             | `--text`                                | envoie les lignes tapées sur stdin, affiche les réponses                 |
 | Texte seul        | `--text-only`                           | l’écrit seul : ni micro, ni haut-parleur, ni WebRTC                      |
 | Cartes son        | `--input-device`, `--output-device`     | une partie du nom d’un périphérique (`nestor-satellite devices` les liste) |
-| Mot de réveil     | `--wake-word`, `--wake-model`, `--wake-threshold` | se réveille sur un mot (`"hey jarvis"`) repéré par un modèle de mots-clés sherpa-onnx dans ce dossier |
+| Mot de réveil     | `--wake-word`, `--wake-variants`, `--wake-sensitivity` | le mot, ses autres graphies et sa sensibilité (0 à 1) jusqu’à ce que Nestor donne celui du foyer |
+| Modèle de mots-clés | `--keywords-model`                   | le dossier d’un autre modèle de détection de mots-clés sherpa-onnx (par défaut : un modèle anglais, récupéré une fois) |
 | Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
 | Sans carte son    | `--test-audio`                          | un son continu en guise de micro ; ignore la voix du cœur                |
 | STUN ou TURN      | `--ice-server`                          | un serveur, répétable ; ne sert qu’au-delà du réseau local               |
@@ -144,24 +145,35 @@ Le micro ne part vers Nestor qu’une fois le satellite réveillé
 de Nestor l’ouvrent.
 
 ```rust
-use nestor_satellite::detectors::{EarshotVad, KeywordWakeWord}; // feature wake
+use nestor_satellite::detectors::{EarshotVad, KeywordEngine}; // feature wake
+use nestor_satellite::{WakeEngines, wire::WakeSetting};
 
 let satellite = Satellite::builder("http://nestor.local:8471", manifest, tokens)
     .source(Microphone::new())
     .sink(Speaker::new())
-    .wake_word(KeywordWakeWord::new("kws-model/", "hey jarvis", None)?) // a sherpa-onnx model folder
-    .vad(EarshotVad::new()) // tells Nestor when people speak, sending no sound
+    .wake_engines(WakeEngines::new().keywords(KeywordEngine::new("/var/cache/my-driver"))) // the model's folder
+    .wake_word(WakeSetting::new("Richie", ["Ritchie"], 0.5)?) // until Nestor gives the household's
+    .vad(EarshotVad::default()) // tells Nestor when people speak, sending no sound
     .build()?;
 let button = satellite.observer(); // from any thread: button.wake()?, button.cancel()?
 ```
 
+Le foyer a un mot de réveil, réglé dans Nestor ([Mot de réveil](/fr/docs/satellites/#mot-de-réveil)),
+avec ses variantes écrites et une sensibilité de 0 à 1 (plus haute, il se réveille plus facilement,
+et plus souvent par erreur). Nestor les donne à chaque satellite et le SDK les passe à son moteur.
+
+- La détection de mots-clés (sherpa-onnx) entend tout mot que le modèle sait épeler, sans
+  entraînement : rien n’est transcrit. Le modèle par défaut est anglais, téléchargé une fois et
+  vérifié par son SHA-256 ; un nom loin de l’anglais est moins bien entendu, et les variantes aident.
+- Les moteurs s’enregistrent par format d’un modèle entraîné pour le mot. Aucun n’est fourni pour
+  l’instant : avec un modèle d’un autre format, l’appareil repère le mot par mots-clés et dit à
+  Nestor pourquoi.
 - `Observer::wake` le réveille à la main, `Observer::cancel` le coupe ; `Body::engaged` contient
   `Use::Voice` tant qu’il est éveillé.
-- `KeywordWakeWord` prend tout mot que son modèle sait épeler, par exemple avec le modèle anglais
-  [`sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`](https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2)
-  (Apache-2.0, à télécharger et décompresser). La compilation télécharge la bibliothèque statique de
-  sherpa-onnx pour macOS et Linux, x86_64 et arm64. Earshot est en Rust pur. `WakeWord` et
-  `VoiceActivity` sont des traits.
+- `KeywordEngine::new(dossier)` récupère le modèle par défaut dans ce dossier ;
+  `KeywordEngine::with_model` prend le dossier d’un autre modèle. La compilation télécharge la
+  bibliothèque statique de sherpa-onnx pour macOS et Linux, x86_64 et arm64. Earshot est en Rust pur.
+  `WakeWordEngine`, `WakeWord` et `VoiceActivity` sont des traits.
 - Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
 
 ## Outils, occupation et acquittement
