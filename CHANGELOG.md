@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.6](https://github.com/nestor-home/nestor-web/compare/v0.8.5...v0.8.6) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-react to v1.89.0 ([#213](https://github.com/nestor-home/nestor-web/issues/213)) ([ebbc77b](https://github.com/nestor-home/nestor-web/commit/ebbc77b4c036a88f383931a14014727db824a196))
+* **deps:** update dependency nestor-home to v0.21.0 ([#215](https://github.com/nestor-home/nestor-web/issues/215)) ([338c7df](https://github.com/nestor-home/nestor-web/commit/338c7df8334c8dfed0fc30b764753db37a5f7af0))
+
+
+### Documentation
+
+* a name said sticks to the voice that said it ([#209](https://github.com/nestor-home/nestor-web/issues/209)) ([fc3d646](https://github.com/nestor-home/nestor-web/commit/fc3d6463c8e0382e064d599abd69216348a2f7fd))
+* a spoken conversation stays open, its end of turn, and Assist first ([#212](https://github.com/nestor-home/nestor-web/issues/212)) ([e056868](https://github.com/nestor-home/nestor-web/commit/e0568683f36755523110a71fd05abc5c89f031fb))
+* languages, where answers go, send_to and looking from a satellite ([#210](https://github.com/nestor-home/nestor-web/issues/210)) ([0ac60a7](https://github.com/nestor-home/nestor-web/commit/0ac60a77ecbf0ebe243c216a7241b70de58c13aa))
+* one wake word for the household, its variants, sensitivity and model ([#205](https://github.com/nestor-home/nestor-web/issues/205)) ([d2c4a04](https://github.com/nestor-home/nestor-web/commit/d2c4a0452fbb00b16a1cf34e9be3e97f1855c90e))
+* satellite tools, acknowledgement and sleep reasons ([#211](https://github.com/nestor-home/nestor-web/issues/211)) ([02146d9](https://github.com/nestor-home/nestor-web/commit/02146d9f85b6e1f6b1472b0d82d97ebb969ab4d3))
+* the SDK pages describe the household's wake word ([#214](https://github.com/nestor-home/nestor-web/issues/214)) ([33dac2b](https://github.com/nestor-home/nestor-web/commit/33dac2b6eaafda5994939f7abe549d6c7633f33e))
+
 ## [0.8.5](https://github.com/nestor-home/nestor-web/compare/v0.8.4...v0.8.5) (2026-12-08)
 
 
