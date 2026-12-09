@@ -77,6 +77,37 @@ devices can come from a server in `tools`.
 The sensitive actions below apply to any server, on the calls that give a domain, device class or
 name. When its tools take other arguments, add its own `sensitive` calls.
 
+## Assist first
+
+A spoken request goes first to Home Assistant's own conversation agent, the one Assist uses without a
+language model: its sentences in every language it speaks, the exposed devices, their aliases and
+areas. What it does is done at once, with no call to a model; what it does not understand goes on to
+Nestor's model, as always.
+
+Nestor asks Home Assistant what the words match before anything is done. A request that would act on
+a [sensitive action](#sensitive-actions) target, on a device not exposed to Assist, or through an
+`intent_script` or a sentence trigger (they may do anything) goes to the model instead, which asks
+the go-ahead as for any action. Talk not meant for Nestor never reaches Assist.
+
+- A quick action that worked ("turn on the living room light") is not said on a satellite that can
+  show it with a nod or a chime ([`device.acknowledge`](/docs/satellites/protocol/)); elsewhere,
+  Home Assistant's short answer is spoken. The conversation stays open.
+- An answer ("what's the temperature in the kitchen?") or a failure is spoken.
+- The journal says which: done, answered or failed by the home, or left to the model and why. The
+  model sees what the home did on the next turn.
+
+```yaml
+home:
+  kind: home-assistant
+  # …
+  assist:
+    written: true          # typed requests too
+    channels: [satellites] # only these channels; all by default
+```
+
+`assist: false` sends every request to the model. Assist first needs Home Assistant's own actions:
+with `mcp` set to another server or to `false`, it is off.
+
 ## Sensitive actions
 
 A sensitive action waits for the person's go-ahead ([Speakers](/docs/agent/speakers/)): its

@@ -146,7 +146,9 @@ channels:
 | `style`          |        | comment l’assistant écrit pour cette voix, par exemple ses balises d’expression   |
 | `fallback_clips` |        | un dossier avec `stt.wav` et `tts.wav`, dans la même voix, joués quand le modèle de synthèse est en panne |
 | `quiet_s`        | `0.5`  | le silence, en secondes, avant qu’un message apporté par Nestor soit dit          |
-| `listen_s`       | `5`    | les secondes d’écoute après un réveil ou une question, avant que le satellite se rendorme |
+| `listen_s`       | `5`    | les secondes d’attente d’une parole après un réveil, depuis son premier son, avant que le satellite se rendorme |
+| `question_s`     | `8`    | les secondes pendant lesquelles une conversation reste ouverte, sans rien dire à Nestor, après une réponse qui pose une question |
+| `idle_s`         | `4`    | la même chose après toute autre réponse, ou après un hochement ou un carillon |
 
 ## Messages vocaux
 
@@ -159,6 +161,16 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
 
 - Un tour commence quand le satellite se réveille, sur le
   [mot de réveil](/fr/docs/satellites/#mot-de-réveil) du foyer ou un bouton ; avant, Nestor n’entend rien.
+- Le tour finit après 0,3 s de silence quand la phrase semble complète, ou après 1,5 s sinon : une
+  pause pour chercher un mot ne le coupe pas. Ce qui est dit avant que la réponse soit entendue
+  rejoint le même tour.
+- Une demande que Home Assistant comprend passe d’abord par lui ([Assist d’abord](/fr/docs/home/#assist-dabord)).
 - Nestor parle pendant que le modèle écrit : donnez à `agent.spoken` un modèle rapide.
 - Un satellite avec écran montre les mots à mesure qu’ils sont dits.
+- La conversation reste ouverte après la réponse : on enchaîne sans le mot de réveil. Elle finit
+  quand la personne a terminé (« merci, ce sera tout », « tais-toi »), quand le lien tombe, ou sans
+  rien dire à Nestor pendant `question_s` (8 s) après une réponse qui pose une question, `idle_s`
+  (4 s) après toute autre. Le temps s’arrête tant que quelqu’un parle : un « euh » ou une pause pour
+  réfléchir ne l’use pas. Ce qui ne s’adresse pas à Nestor n’a pas de réponse et ne la garde pas
+  ouverte. Une fois fermée, le mot de réveil la rouvre.
 - Interruptions, pannes et le reste : [Un tour](/fr/docs/agent/#un-tour).

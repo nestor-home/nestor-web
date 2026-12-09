@@ -21,8 +21,11 @@ l’audio passe en WebRTC. Le serveur envoie des intentions, pas des mouvements,
 l’appareil a déclarées.
 
 Un satellite qui entend n’envoie son micro qu’une fois réveillé : par le
-[mot de réveil](#mot-de-réveil) du foyer, ou par un bouton ou un toucher. Endormi, il envoie du silence et rien de la pièce ne sort. Il se rendort une
-fois que Nestor a répondu, sauf si la réponse finit par une question.
+[mot de réveil](#mot-de-réveil) du foyer, ou par un bouton ou un toucher. Endormi, il envoie du silence et rien de la pièce ne sort. Une fois réveillé, la
+conversation reste ouverte : elle finit quand la personne a terminé (« merci, ce sera tout »), après
+quelques secondes sans rien dire à Nestor ([`question_s` et `idle_s`](/fr/docs/voice/#le-bloc-voice)),
+ou quand le lien tombe. Les personnes qui se parlent entre elles pendant ce temps n’ont pas de
+réponse. Le mot de réveil la rouvre à tout moment.
 
 Quand Nestor pose une question de lui-même, le satellite n’écoute la réponse que si la personne est
 dans cette pièce ; sinon, n’importe qui peut le réveiller et répondre. « Nestor peut attendre une

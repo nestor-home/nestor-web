@@ -24,7 +24,9 @@ memories stay. Messages sent together are answered in order.
 
 Aloud, Nestor speaks while the model still writes. Any word stops it, or 1.2 s of speech, except an
 acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). When the model or a voice service fails, Nestor says so
-(`conversation.fallback`).
+(`conversation.fallback`). On a satellite, what people say to each other gets no answer: the model
+keeps silent (`conversation.turn.withheld`, with its reason). Words said before the answer was heard
+join the turn in progress.
 
 ## Tools
 

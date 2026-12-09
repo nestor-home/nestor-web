@@ -145,7 +145,9 @@ channels:
 | `style`          |         | how the assistant writes for this voice, such as its expression tags          |
 | `fallback_clips` |         | a folder with `stt.wav` and `tts.wav`, in the same voice, played when the speech model is down |
 | `quiet_s`        | `0.5`   | the silence, in seconds, before a message Nestor brings by itself is spoken   |
-| `listen_s`       | `5`     | the seconds a satellite listens after a wake or a question before it sleeps again |
+| `listen_s`       | `5`     | the seconds a satellite waits for speech after a wake, from its first audio, before it sleeps again |
+| `question_s`     | `8`     | the seconds a conversation stays open, with nothing said to Nestor, after an answer that asks the person something |
+| `idle_s`         | `4`     | the same after any other answer, or a nod or chime |
 
 ## Voice messages
 
@@ -158,6 +160,16 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 
 - A turn starts when the satellite wakes, on the household’s
   [wake word](/docs/satellites/#wake-word) or a button; before that, Nestor hears nothing.
+- The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
+  does not: a pause to find a word does not cut it. What is said before the answer is heard joins
+  the same turn.
+- A request Home Assistant understands goes to it first ([Assist first](/docs/home/#assist-first)).
 - Nestor speaks while the model writes: give `agent.spoken` a fast model.
 - A satellite with a screen shows the words as they are said.
+- The conversation stays open after the answer: say something else without the wake word. It ends
+  when the person is done ("thanks, that's all", "be quiet"), when the link drops, or with nothing
+  said to Nestor for `question_s` (8 s) after an answer that asks something, `idle_s` (4 s) after any
+  other. The time stops while someone speaks, so an "um" or a pause to think does not use it up. Talk
+  not meant for Nestor gets no answer and does not keep it open. Once closed, the wake word opens it
+  again.
 - Interruptions, failures and the rest: [A turn](/docs/agent/#a-turn).
