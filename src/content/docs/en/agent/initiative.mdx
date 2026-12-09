@@ -24,6 +24,10 @@ Each has a title, shown in the admin, and reaches whoever asked.
 - **Message**: passed on for someone, it is only told; what the other person says back goes to
   whoever asked. `may_message` limits whom a person may write to (default `"*"`, always themselves).
 
+"Send me that on my phone" is no initiative: `send_to` writes it at once on one of the channels of
+whoever asks, by its name or kind. Each turn tells the agent where it answers (a satellite's room or
+a channel) and where the person reads.
+
 ## Alerts
 
 An alert is something to do later, regularly, or when something happens. The agent sets it with
@@ -58,7 +62,13 @@ the model's summary.
 
 ## Where it arrives
 
-The **courier** decides, from [Home Assistant](/docs/home/) presence, and journals why.
+An answer that comes back (a slow tool's result, a task's, a confirmation's) goes where it was asked:
+aloud while the spoken conversation goes on, in writing where it was written. Once a spoken
+conversation is over, or when it was asked from the admin, it is written where the person reads;
+someone with nowhere to write is found as below. It is never followed up.
+
+What Nestor brings by itself (an alert, a message passed on) goes where the **courier** decides,
+from [Home Assistant](/docs/home/) presence, and journals why.
 
 | The person                    | Nestor                                                        |
 | ----------------------------- | ------------------------------------------------------------- |
@@ -70,7 +80,7 @@ The **courier** decides, from [Home Assistant](/docs/home/) presence, and journa
 
 | Case            | Then                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------- |
-| no reaction     | a spoken message follows in writing after `initiative.follow_up_after_s` (180 s)       |
+| no reaction     | what it said by itself follows in writing after `initiative.follow_up_after_s` (180 s) |
 | a question      | the satellite listens for the answer when the person is in that room or a spoken conversation goes on there, unless "may wait for an answer here" is off on it; otherwise anyone can wake the satellite and answer before the written follow-up |
 | quiet hours     | `initiative.quiet_hours` (`"22:30-07:30"`): nothing is spoken, it is written            |
 | private content | the room hears that something came; the content is written                            |

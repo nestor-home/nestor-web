@@ -38,9 +38,13 @@ Réglez-le sur la page de chaque satellite, sous **Voir et appeler**
 
 ## L’assistant regarde aussi
 
-Interrogé par écrit depuis le compte d’une personne (« la lumière du salon est allumée ? »),
-l’assistant prend une image avec `look`, si cette personne peut voir la pièce et que son modèle voit
-les images. À voix haute, il demande d’écrire : une voix ne prouve pas qui parle.
+Qui parle à un satellite peut demander ce que voit la caméra de cette pièce (« qu’est-ce que tu vois
+devant toi ? », « regarde ce que je tiens ») : la personne y est déjà. Une autre pièce est réservée à
+qui peut la voir, par écrit depuis son compte (« la lumière du salon est allumée ? ») ; à voix haute,
+l’assistant demande d’écrire, car une voix ne prouve pas qui parle. Ce que l’assistant apporte de
+lui-même (une alerte, le résultat d’une tâche) n’ouvre jamais une caméra. Dans les deux cas, il prend
+une image avec `look` seulement si le modèle qui répond, à l’oral ou à l’écrit, voit les images, et
+les règles de confidentialité de la caméra s’appliquent.
 
 ## Confidentialité
 

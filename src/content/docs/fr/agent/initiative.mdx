@@ -24,6 +24,10 @@ Chacun a un titre, affiché dans l’administration, et arrive à qui l’a dema
 - **Message** : passé pour quelqu’un, il est seulement dit ; ce que l’autre répond revient à qui a
   demandé. `may_message` limite à qui une personne peut écrire (`"*"` par défaut, toujours elle-même).
 
+« Envoie-moi ça sur mon téléphone » n’est pas une initiative : `send_to` l’écrit tout de suite sur
+l’un des canaux de qui le demande, par son nom ou son type. Chaque tour dit à l’agent où il répond
+(la pièce d’un satellite ou un canal) et où la personne le lit.
+
 ## Alertes
 
 Une alerte, c’est quelque chose à faire plus tard, régulièrement, ou quand un événement arrive.
@@ -59,8 +63,13 @@ journal et l’administration gardent la raison de chaque sonnerie : son heure
 
 ## Où il arrive
 
-Le **coursier** décide, d’après la présence de [Home Assistant](/fr/docs/home/), et journalise
-pourquoi.
+Une réponse qui revient (le résultat d’un outil lent, d’une tâche, d’une confirmation) va là où elle
+a été demandée : à voix haute tant que la conversation orale dure, par écrit là où on a écrit. Une
+fois la conversation orale finie, ou demandée depuis l’administration, elle part par écrit là où la
+personne lit ; qui n’a nulle part où lire est trouvé comme ci-dessous. Elle n’est jamais relancée.
+
+Ce que Nestor apporte de lui-même (une alerte, un message transmis) va là où le **coursier** décide,
+d’après la présence de [Home Assistant](/fr/docs/home/), et il journalise pourquoi.
 
 | La personne                          | Nestor                                                      |
 | ------------------------------------ | ----------------------------------------------------------- |
@@ -72,7 +81,7 @@ pourquoi.
 
 | Cas              | Alors                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------- |
-| pas de réaction  | un message dit suit par écrit après `initiative.follow_up_after_s` (180 s)            |
+| pas de réaction  | ce qu’il a dit de lui-même suit par écrit après `initiative.follow_up_after_s` (180 s) |
 | une question     | le satellite écoute la réponse quand la personne est dans cette pièce ou qu’une conversation orale y est en cours, sauf si « peut attendre une réponse ici » y est désactivé ; sinon, n’importe qui peut réveiller le satellite et répondre avant la relance écrite |
 | heures calmes    | `initiative.quiet_hours` (`"22:30-07:30"`) : rien n’est dit, tout part par écrit       |
 | contenu privé    | la pièce entend que quelque chose est arrivé ; le contenu part par écrit              |
