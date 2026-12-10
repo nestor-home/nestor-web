@@ -118,7 +118,9 @@ The manifest lists body and sensors (`EXPRESSION`, `IDENTIFY`, `HEAD_MOTION`, `P
 - `satellite.send_text("…")` sends 1 to 4,000 characters; `False` while the link is down,
   `CapabilityNotAllowed` if `text.input` was not allowed.
 - `final` marks an answer's last message.
-- `ice_servers=` (STUN or TURN URLs): only beyond the local network.
+- STUN and TURN servers come from Nestor, with credentials made for the device (R1): there is no
+  option for them. aiortc uses only the first STUN and the first TURN URL it can use, and ignores
+  `stuns:` ([Reaching Nestor live](/docs/satellites/reach-live/)).
 
 ## Pairing options
 

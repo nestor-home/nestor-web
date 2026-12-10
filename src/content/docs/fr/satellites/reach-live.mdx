@@ -1,0 +1,167 @@
+---
+title: Joindre Nestor en direct
+description: Quand la voix, les caméras et les appels joignent Nestor directement, et comment un relais TURN comme coturn les porte quand ils n’y arrivent pas.
+---
+
+import Steps from "@/components/docs/Steps.astro";
+
+La voix d’un satellite, la vue et les appels passent par WebRTC : de l’UDP direct entre chaque
+appareil ou navigateur et Nestor. Cette page dit quand cela marche sans rien régler, et comment
+ajouter un relais (TURN) quand ce n’est pas le cas. Le texte, les photos et l’admin elle-même
+passent par le lien et HTTP, et marchent partout où l’admin s’ouvre.
+
+## Quand il faut un relais
+
+| Nestor tourne                                                 | Vous êtes                               | Connexions en direct                                                                      |
+| ------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| installé avec uv ou pip, ou dans Docker avec `--network host` | sur le même réseau                      | directes, rien à régler                                                                   |
+| installé avec uv ou pip, ou dans Docker avec `--network host` | par un VPN comme Tailscale              | directes : le VPN porte l’UDP jusqu’à l’hôte                                              |
+| dans le réseau par défaut de Docker (bridge)                  | sur le même réseau, ou par un VPN       | incertaines : Nestor ne propose que l’adresse de son conteneur ; un relais les rend sûres |
+| n’importe où                                                  | hors de la maison, sur un réseau mobile | un relais joignable depuis Internet                                                       |
+
+Un serveur STUN ne fait que donner à chaque pair son adresse publique. Il ne sert à rien derrière
+un NAT strict, ni quand un seul côté peut joindre l’autre.
+
+Nestor n’embarque pas de relais : prenez n’importe quel serveur TURN standard. L’exemple ci-dessous
+est [coturn](https://github.com/coturn/coturn).
+
+## Ce que vous voyez quand ça ne passe pas
+
+Une connexion qui n’est pas établie 15 s après la réponse à son offre se termine en `unreachable`.
+
+| Où                              | Ce qui est dit                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| vue ou appel, dans l’admin      | votre navigateur, ou l’appareil, ne joint pas Nestor en direct depuis son réseau, avec un lien ici |
+| journal, une session            | terminée : aucun chemin direct jusqu’à Nestor (il faut un relais)                                  |
+| journal, la voix d’un satellite | son audio ne trouve aucun chemin direct jusqu’à Nestor, il faut un relais                          |
+| Réglages, Système               | Connexions en direct : direct seulement, ou relais configuré                                       |
+
+## Installer coturn
+
+<Steps>
+
+1. **Choisir sa machine et son nom.** Chaque pair doit le joindre : les appareils, les navigateurs,
+   et Nestor lui-même (depuis son conteneur, s’il en a un). À la maison, la machine qui fait
+   tourner Nestor convient. Depuis l’extérieur, il lui faut en plus une adresse publique, des ports
+   redirigés par la box, ou une adresse sur votre VPN. Les exemples l’appellent `turn.example.org`.
+
+2. **Créer un secret** que Nestor et coturn partagent, et le mettre dans le `.env` de Nestor :
+
+   ```bash
+   echo "TURN_SECRET=$(openssl rand -hex 32)" >> .env
+   ```
+
+3. **Écrire `turnserver.conf`** avec le même secret :
+
+   ```ini
+   # UDP and TCP, then TLS for networks that let only TCP through
+   listening-port=3478
+   tls-listening-port=5349
+   # the relayed ports: each peer holds one per TURN URL it uses, for as long as its connection lasts
+   min-port=49160
+   max-port=49660
+   # short-lived credentials, made by Nestor from the shared secret
+   use-auth-secret
+   static-auth-secret=<the value of TURN_SECRET>
+   realm=turn.example.org
+   fingerprint
+   cert=/etc/coturn/certs/fullchain.pem
+   pkey=/etc/coturn/certs/privkey.pem
+   no-multicast-peers
+   # behind a NAT, as reached from outside: its public address, then its address on the network
+   # external-ip=203.0.113.7/192.168.1.20
+   ```
+
+   `cert` et `pkey` sont un certificat pour `turn.example.org`, par exemple de Let’s Encrypt.
+   L’image de coturn tourne en `nobody` (uid 65534) : rendez le fichier et le certificat lisibles
+   par lui seul, avec `sudo chown 65534 turnserver.conf certs/*` et `chmod 600 turnserver.conf certs/*`.
+   Derrière un NAT, réglez `external-ip` et redirigez vers la machine les ports d’écoute et la
+   plage relayée, avec le même port dehors et dedans.
+
+4. **Le lancer.** L’image de coturn recommande le réseau de l’hôte : Docker gère mal une grande
+   plage de ports.
+
+   ```yaml
+   services:
+     turn:
+       image: coturn/coturn:4.19
+       network_mode: host
+       restart: unless-stopped
+       # without this, the image announces the public address it detects, even to peers at home
+       command: ["--log-file=stdout"]
+       volumes:
+         - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+         - ./certs:/etc/coturn/certs:ro
+   ```
+
+   Ouvrez dans le pare-feu de la machine l’UDP et le TCP 3478, le TCP 5349 et l’UDP 49160 à 49660.
+
+5. **Le donner à Nestor** dans `nestor.yaml`, ou dans l’admin, Réglages, Configuration, Connexions
+   en direct (le secret va alors dans le coffre) :
+
+   ```yaml
+   ice:
+     stun: stun:turn.example.org:3478
+     turn:
+       - turn:turn.example.org:3478?transport=udp
+       - turn:turn.example.org:3478?transport=tcp
+       - turns:turn.example.org:5349?transport=tcp
+     secret: ${TURN_SECRET}
+   ```
+
+6. **Vérifier, puis redémarrer** : `nestor check`, puis `nestor restart`. Réglages, Système dit
+   alors qu’un relais est configuré.
+
+</Steps>
+
+## La section `ice`
+
+| Clé                      | Défaut  | Rôle                                                                                                                   |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `stun`                   |         | un serveur STUN, `stun:hôte` ou `stun:hôte:port` (Nestor et le SDK Python n’utilisent pas `stuns:`)                    |
+| `turn`                   |         | un serveur TURN, par 7 URL au plus : `turn:` ou `turns:`, un nom d’hôte ou une adresse IPv4, `?transport=udp` ou `tcp` |
+| `secret`                 |         | le secret partagé avec le serveur TURN (`static-auth-secret` de coturn)                                                |
+| `username`, `credential` |         | des identifiants fixes, pour un serveur TURN sans secret partagé                                                       |
+| `ttl_s`                  | `86400` | la durée des identifiants tirés de `secret`, de 600 s à 30 jours                                                       |
+
+Un serveur TURN prend `secret`, ou `username` et `credential`, l’un ou l’autre. Sans la section,
+appareils et navigateurs doivent joindre Nestor directement. Mettez l’URL UDP en premier : Nestor
+et le SDK Python prennent la première URL TURN qu’ils savent utiliser.
+
+## Les identifiants
+
+Avec `secret`, aucun appareil ni navigateur ne détient de secret durable. Nestor fait pour chaque
+pair des identifiants (`<expiration>:<pair>`, signés avec le secret, schéma `use-auth-secret` de
+coturn) qui durent `ttl_s`.
+
+- Un satellite les reçoit à l’ouverture de son lien, puis de nouveaux à la moitié de leur durée.
+  Chaque nouvelle connexion prend les derniers. Sa voix, toujours connectée, est reconnectée avec
+  les nouveaux dès que l’appareil est endormi et que rien ne l’occupe, jamais pendant une
+  conversation : une voix relayée ne tombe pas quand ses identifiants expirent. Une vue ou un appel
+  est court et garde les siens.
+- Un navigateur de l’admin demande les siens juste avant chaque vue ou appel.
+- Le côté Nestor de chaque connexion a ses propres identifiants.
+
+Des identifiants fixes (`username` et `credential`, `lt-cred-mech` de coturn avec un `user=`) sont
+les mêmes pour tous les pairs et n’expirent pas : chaque appareil les détient. Ne les prenez que
+pour un serveur TURN qui ne connaît pas d’autre schéma.
+
+## Sans relais
+
+Sur un seul réseau, ou par un VPN qui joint l’hôte, faites tourner Nestor sur le réseau de l’hôte
+plutôt que sur le bridge de Docker : remplacez `-p 8470:8470 -p 8471:8471` par `--network host`,
+ou mettez `network_mode: host` dans Compose. Les appareils et navigateurs de ce réseau le joignent
+alors directement. Regarder depuis l’extérieur sans VPN demande toujours un relais.
+
+## Limites de chaque SDK
+
+Chaque pair reçoit les mêmes serveurs ([protocole, R1](/fr/docs/satellites/protocol/#93-serveurs-ice)) ;
+chaque bibliothèque WebRTC en prend ce qu’elle sait utiliser.
+
+| Pair                                                               | Prend                                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Nestor, et le [SDK Python](/fr/docs/sdks/python/) (aiortc)         | la première URL STUN et la première URL TURN qu’il sait utiliser : UDP, TCP ou TLS sur TCP ; pas de `stuns:` |
+| les navigateurs, et le [SDK TypeScript](/fr/docs/sdks/typescript/) | toutes les URL                                                                                               |
+| le [SDK Rust](/fr/docs/sdks/rust/) (webrtc-rs)                     | l’UDP seulement : il ignore les URL `stuns:`, `turns:` et `?transport=tcp`                                   |
+
+Un satellite Rust sur un réseau qui bloque l’UDP ne joint pas Nestor en direct, même par un relais.

@@ -62,7 +62,6 @@ deux.
 | Modèle de mots-clés | `--keywords-model`                   | le dossier d’un autre modèle de détection de mots-clés sherpa-onnx (par défaut : un modèle anglais, récupéré une fois) |
 | Entrée pour parler | `--enter-to-talk`                      | une ligne vide le réveille, une autre le coupe                           |
 | Sans carte son    | `--test-audio`                          | un son continu en guise de micro ; ignore la voix du cœur                |
-| STUN ou TURN      | `--ice-server`                          | un serveur, répétable ; ne sert qu’au-delà du réseau local               |
 | Caméra            | `--camera`                              | filme quand une personne ouvre une session : `/dev/video0` (Linux) ou `test-pattern` |
 | Langue            | `--language`                            | la langue parlée : `en` ou `fr` (par défaut : d’après `LANG`)            |
 
@@ -123,7 +122,9 @@ Le reste découle du builder ; le déclarer dans le manifeste sans lui fait é
 - `satellite.observer().input_text(…)` envoie de 1 à 4 000 caractères ; `Ok(false)` quand le lien
   est coupé, `Error::CapabilityNotAllowed` si `text.input` n’est pas autorisé.
 - `last` marque le dernier message d’une réponse.
-- `.ice_servers(…)` : seulement au-delà du réseau local.
+- Les serveurs STUN et TURN viennent de Nestor, avec des identifiants faits pour l’appareil (R1) :
+  aucune option ne les règle. webrtc-rs ne les joint qu’en UDP : il ignore les URL `stuns:`,
+  `turns:` et `?transport=tcp`, et le dit une fois ([Joindre Nestor en direct](/fr/docs/satellites/reach-live/)).
 
 ## Options d’appairage
 

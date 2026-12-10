@@ -18,12 +18,13 @@ Open a room in **Today** or **The house**: each satellite has **View**, **Pictur
 
 ## Requirements
 
-| Needs                                | Why                                                                     |
-| ------------------------------------ | ----------------------------------------------------------------------- |
-| the `media` extra                    | `pip install 'nestor-home[media]'` on the server                        |
-| TLS (`wss`)                          | a satellite films only over TLS, unless it runs on the server’s machine |
-| `video.capture`                      | to watch and take pictures                                              |
-| `audio.capture` and `audio.playback` | to call                                                                 |
+| Needs                                | Why                                                                                                  |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| the `media` extra                    | `pip install 'nestor-home[media]'` on the server                                                     |
+| TLS (`wss`)                          | a satellite films only over TLS, unless it runs on the server’s machine                              |
+| `video.capture`                      | to watch and take pictures                                                                           |
+| `audio.capture` and `audio.playback` | to call                                                                                              |
+| a live path to Nestor                | WebRTC reaches it directly, or through a relay: [Reaching Nestor live](/docs/satellites/reach-live/) |
 
 ## Who may watch and call
 

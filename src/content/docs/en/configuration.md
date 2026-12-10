@@ -21,25 +21,26 @@ Nestor reads the current folder, or `nestor -c <file>`. The environment wins ove
 
 Only `persona`, `household`, `models` and `channels` are required.
 
-| Section      | Sets                                                                        | Page                                               |
-| ------------ | --------------------------------------------------------------------------- | -------------------------------------------------- |
-| `persona`    | the assistant’s name and character, the household’s language and time zone  | [Language and time](#language-and-time)            |
-| `household`  | the people, and the accounts channels recognise them by                     | [The household](#the-household)                    |
-| `models`     | every model, under names you choose                                         | [Models](/docs/models/)                            |
-| `agent`      | which model holds each role                                                 | [Roles](/docs/models/#roles)                       |
-| `memory`     | how much each turn recalls, search by meaning                               | [Memory](/docs/agent/memory/)                      |
-| `channels`   | the admin’s chat, messaging apps, satellites                                | [Channels](/docs/channels/), [Voice](/docs/voice/) |
-| `home`       | Home Assistant: who is home, in which room, its actions                     | [Home](/docs/home/)                                |
-| `tools`      | web search, weather, maps, MCP servers                                      | [Tools](/docs/tools/)                              |
-| `executors`  | agents that take on longer tasks                                            | [Executors](/docs/executors/)                      |
-| `initiative` | quiet hours, and where to speak when it only knows someone is home          | [Initiative](/docs/agent/initiative/)              |
-| `voices`     | the speaker model that recognises who speaks to a satellite                 | [Speakers](/docs/agent/speakers/)                  |
-| `alerts`     | the model that sorts incoming items for the alerts                          | [Initiative](/docs/agent/initiative/#alerts)       |
-| `connectors` | the services the admin connects accounts to; every installed one by default | [Accounts](/docs/accounts/)                        |
-| `inbound`    | news feeds, web pages and webhooks that ring alerts                         | [Tools](/docs/tools/)                              |
-| `admin`      | the admin’s address and port; without it, there is no admin                 | [The admin](#the-admin)                            |
-| `updates`    | whether the admin says when a newer release is out                          | [Updates](/docs/updates/)                          |
-| `prices`     | where a call’s price comes from when the provider does not say              | [Costs](/docs/costs/)                              |
+| Section      | Sets                                                                        | Page                                                 |
+| ------------ | --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `persona`    | the assistant’s name and character, the household’s language and time zone  | [Language and time](#language-and-time)              |
+| `household`  | the people, and the accounts channels recognise them by                     | [The household](#the-household)                      |
+| `models`     | every model, under names you choose                                         | [Models](/docs/models/)                              |
+| `agent`      | which model holds each role                                                 | [Roles](/docs/models/#roles)                         |
+| `memory`     | how much each turn recalls, search by meaning                               | [Memory](/docs/agent/memory/)                        |
+| `channels`   | the admin’s chat, messaging apps, satellites                                | [Channels](/docs/channels/), [Voice](/docs/voice/)   |
+| `home`       | Home Assistant: who is home, in which room, its actions                     | [Home](/docs/home/)                                  |
+| `tools`      | web search, weather, maps, MCP servers                                      | [Tools](/docs/tools/)                                |
+| `executors`  | agents that take on longer tasks                                            | [Executors](/docs/executors/)                        |
+| `initiative` | quiet hours, and where to speak when it only knows someone is home          | [Initiative](/docs/agent/initiative/)                |
+| `voices`     | the speaker model that recognises who speaks to a satellite                 | [Speakers](/docs/agent/speakers/)                    |
+| `alerts`     | the model that sorts incoming items for the alerts                          | [Initiative](/docs/agent/initiative/#alerts)         |
+| `connectors` | the services the admin connects accounts to; every installed one by default | [Accounts](/docs/accounts/)                          |
+| `inbound`    | news feeds, web pages and webhooks that ring alerts                         | [Tools](/docs/tools/)                                |
+| `admin`      | the admin’s address and port; without it, there is no admin                 | [The admin](#the-admin)                              |
+| `updates`    | whether the admin says when a newer release is out                          | [Updates](/docs/updates/)                            |
+| `prices`     | where a call’s price comes from when the provider does not say              | [Costs](/docs/costs/)                                |
+| `ice`        | the STUN and TURN servers voice, cameras and calls reach Nestor through     | [Reaching Nestor live](/docs/satellites/reach-live/) |
 
 ## The household
 

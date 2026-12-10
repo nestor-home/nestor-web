@@ -274,8 +274,9 @@ observations et exécuter des intentions.
 - **L1.** Avec son jeton, l’appareil ouvre un WebSocket sur `/satellites/{device_id}/link`, sous
   l’URL de base du cœur (`ws://` pour `http`, `wss://` pour `https`). Son premier message DOIT être
   `hello` : son manifeste, avec l’identifiant appairé, et son jeton. Le cœur répond `welcome` : la
-  pièce appairée, les capacités autorisées, `voice`, qui dit si le cœur parle avec l’appareil (A1), et
-  `wake`, le mot de réveil du foyer, pour un appareil autorisé à `audio.capture` (W7).
+  pièce appairée, les capacités autorisées, `voice`, qui dit si le cœur parle avec l’appareil (A1),
+  `wake`, le mot de réveil du foyer, pour un appareil autorisé à `audio.capture` (W7), et `ice`, les
+  serveurs STUN et TURN avec lesquels ses connexions WebRTC collectent leurs candidats (R1).
 - **L2.** Le cœur ferme le lien sans `welcome` quand `hello` tarde (10 s), sort du contrat ou vise un
   autre appareil (`4400`), ou quand le jeton est refusé (`4401`). Sur `4401`, l’appareil DOIT
   oublier son jeton et s’appairer à nouveau (P8).
@@ -305,7 +306,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `type`                        | De       | `payload`                                                                                         | Capacité                  |
 | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------- | ------------------------- |
 | `hello`                       | appareil | `manifest`, `token`                                                                               |                           |
-| `welcome`                     | cœur     | `device_id`, `room`, `capabilities`, `voice` (`true` par défaut), `wake` (W7)                     |                           |
+| `welcome`                     | cœur     | `device_id`, `room`, `capabilities`, `voice` (`true` par défaut), `wake` (W7), `ice` (R1)         |                           |
 | `ack`                         | appareil | `of` : l’`id` de l’intention                                                                      |                           |
 | `input.text`                  | appareil | `text` (1 à 4 000 caractères)                                                                     | `text.input`              |
 | `observation.speech.activity` | appareil | `active` : commencé (`true`) ou arrêté                                                            | `audio.speech_activity`   |
@@ -321,6 +322,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `intent.media.open`           | cœur     | `session`, `video`, `audio`, `max_s` (1 à 3 600)                                                  | M1                        |
 | `intent.media.close`          | cœur     | `session`                                                                                         |                           |
 | `intent.media.snapshot`       | cœur     | rien                                                                                              | `video.capture`           |
+| `intent.ice`                  | cœur     | `servers` : 0 à 4 serveurs ICE, à utiliser désormais (section 9.3)                               | R1                        |
 | `observation.wake`            | appareil | `by` : `word`, `manual` ou `listen` (W5) ; avec `word` seulement, `word` (1 à 64 caractères) et `score` (0 à 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
@@ -420,7 +422,8 @@ envoie à la place `intent.acknowledge`.
   `welcome` indique `voice`, propose une connexion WebRTC une fois accueilli : `POST /satellites/{device_id}/audio` avec
   `Authorization: Bearer <jeton>` et `{"sdp", "type"}` ; le cœur répond `{"sdp", "type", "pc_id"}`.
   Les candidats ICE suivent en `PATCH` sur le même chemin. Un mauvais jeton reçoit `401` ; un
-  appareil sans lien ou non autorisé à l’audio, `403` ; le `pc_id` d’un autre appareil, `403`.
+  appareil sans lien ou non autorisé à l’audio, `403` ; le `pc_id` d’un autre appareil, `403`. La
+  connexion collecte ses candidats avec les serveurs de R1.
 - **A2.** La connexion ne porte que de l’audio Opus : la voix du cœur vers l’appareil
   (`audio.playback`), le micro vers le cœur (`audio.capture`), et seulement quand l’appareil est
   éveillé (section 9.2). Les messages ne passent jamais par WebRTC.
@@ -440,7 +443,8 @@ jamais l’appareil.
   max_s}` reçu par son lien, et seulement pour ce qu’on lui a accordé : la vidéo avec
   `video.capture`, un appel avec `audio.capture` et `audio.playback`. Il propose alors aussitôt une
   connexion WebRTC : `POST /satellites/{device_id}/media` avec `Authorization: Bearer <jeton>` et
-  `{"session", "sdp", "type"}`, ses candidats déjà rassemblés (pas de `PATCH`) ; le cœur répond
+  `{"session", "sdp", "type"}`, ses candidats déjà collectés avec les serveurs de R1 (pas de
+  `PATCH`) ; le cœur répond
   `{"sdp", "type"}`. Il envoie la vidéo de sa caméra si `video` ; pour un appel (`audio`), il
   envoie son micro et joue ce que le cœur envoie. Une session que personne n’a ouverte reçoit `403`.
 - **M2.** Il termine la connexion sur `intent.media.close {session}`, à `max_s` selon sa propre
@@ -562,6 +566,53 @@ Le cœur tient ces règles, vérifiées par ses tests :
   le mot le retire. Il journalise comment chaque appareil écoute quand cela change
   (`satellite.wake_word`).
 
+### 9.3 Serveurs ICE
+
+Seul le cœur dit comment on le joint en direct : il donne ses serveurs STUN et TURN à chaque pair
+WebRTC, et s’en sert lui-même. Un serveur TURN relaie une connexion quand les pairs n’ont pas de
+chemin direct (le cœur dans un conteneur, derrière un NAT, regardé depuis un autre réseau). Sans
+serveur, les pairs joignent le cœur directement, sur son réseau
+([Joindre Nestor en direct](/fr/docs/satellites/reach-live/)).
+
+Un serveur a les champs du `RTCIceServer` de WebRTC :
+
+| Champ                    | Contient                                                                   |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `urls`                   | 1 à 8 URL commençant par `stun:`, `stuns:`, `turn:` ou `turns:`            |
+| `username`, `credential` | les identifiants d’un serveur TURN, les deux ou aucun ; absents pour STUN  |
+
+```json
+{"type": "intent.ice", "id": "…", "at": "…",
+ "payload": {"servers": [
+   {"urls": ["stun:turn.example.org:3478"]},
+   {"urls": ["turn:turn.example.org:3478?transport=udp", "turns:turn.example.org:5349?transport=tcp"],
+    "username": "1765400000:enceinte-salon", "credential": "…"}]}}
+```
+
+- **R1.** Un appareil autorisé à `audio.capture`, `audio.playback` ou `video.capture` reçoit les
+  serveurs dans `welcome.ice` (0 à 4 ; absent quand le cœur n’en a pas, jamais `null`), puis dans
+  `intent.ice {servers}` quand ils changent et à la moitié de la durée de leurs identifiants. Toute
+  nouvelle connexion WebRTC qu’il ouvre, sa voix (A1) ou une session (M1), DOIT collecter ses
+  candidats avec exactement les derniers serveurs reçus, identifiants compris, et aucun autre :
+  aucun serveur à lui, aucun serveur par défaut de sa bibliothèque WebRTC. Une connexion déjà
+  établie garde ses serveurs et n’est pas renégociée, sauf sa voix : une fois de nouveaux serveurs
+  reçus, l’appareil DOIT reconnecter sa voix avec eux dès qu’il est endormi et que rien ne l’occupe
+  (ni voix, ni appel, ni session, ni outil), jamais pendant une conversation. Une session est
+  courte (`max_s`) et n’est pas refaite. Une URL que sa bibliothèque ne sait pas utiliser PEUT être
+  ignorée.
+- **R2.** Les connexions du cœur (les deux tronçons d’une session, la voix) collectent leurs
+  candidats avec les mêmes serveurs, et chaque pair reçoit ses propres identifiants : chaque
+  appareil, chaque navigateur de l’admin (`GET /api/v1/media/ice`, juste avant chaque offre) et le
+  cœur. Une connexion qui n’est pas établie 15 s après la réponse à son offre se termine en
+  `unreachable` : une session dans `media.session.closed`, la voix dans
+  `satellite.audio.disconnected`, après quoi l’appareil propose à nouveau (A3).
+
+Les identifiants faits à partir d’un secret partagé avec le serveur TURN suivent le schéma TURN REST
+(`use-auth-secret` de coturn) : `username` vaut `<expiration, secondes unix>:<pair>`,
+`credential` vaut `base64(HMAC-SHA1(secret, username))`. Ils durent `ttl_s`, un jour par défaut.
+Des identifiants fixes, pour un serveur TURN qui ne connaît pas d’autre schéma, sont les mêmes pour
+tous les pairs et n’expirent pas : aucun `intent.ice` ne les renouvelle.
+
 ## 10. Mises à jour
 
 Un appareil autorisé à `device.update` installe une version plus récente de son propre logiciel
@@ -630,6 +681,10 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
   son lien (M1) : il n’existe pas d’adresse de flux à trouver, et un jeton volé ne permet que
   d’envoyer au cœur le média de cet appareil. Chaque session est journalisée et se termine à sa
   durée maximale.
+- **Relais.** Aucun pair ne détient le secret du serveur TURN : avec des identifiants tirés de
+  lui, chacun reçoit les siens, qui expirent (R2) ; des identifiants fixes sont les mêmes sur
+  chaque pair et durent. Un appareil ne collecte ses candidats qu’avec les serveurs du
+  cœur (R1) : son média n’atteint que le cœur, directement ou par le relais du foyer.
 - **Outils.** Les outils d’un appareil n’arrivent au modèle que dans la conversation de sa pièce,
   avec le risque que l’appareil déclare ; les règles du cœur sur qui peut agir s’appliquent
   toujours, et chaque appel est journalisé (D3).
@@ -665,6 +720,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | n’ouvre aucune connexion média sans qu’on la demande (s’il filme ou peut être appelé)           | M1     |
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
 | termine la session quand on le lui dit, et de lui-même à son heure                              | M2     |
+| collecte ses candidats WebRTC avec les derniers serveurs donnés par le cœur, avec ses propres identifiants (s’il échange de l’audio, filme ou peut être appelé) | R1 |
 | accuse réception d’`intent.acknowledge` en 1 s (s’il déclare `device.acknowledge`)             | K1     |
 | répond à un appel de son premier outil par un résultat pour cet appel en 10 s au plus (s’il déclare `device.tools`) | D1 |
 | répond par une erreur à l’appel d’un outil qu’il n’a pas déclaré                                | D2     |
@@ -673,7 +729,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | ne présente qu’une fois un code d’enrôlement refusé (faux, expiré, utilisé)                     | P5     |
 | attend Retry-After quand il est limité ; s’appaire une fois la limite levée                     | P6     |
 
-Les règles propres au cœur (C1 à C10, D3, K2, la course de P4, I3, U4, les limites) sont vérifiées par ses
+Les règles propres au cœur (C1 à C10, D3, K2, R2, la course de P4, I3, U4, les limites) sont vérifiées par ses
 tests :
 [`tests/modules/satellites/`](https://github.com/nestor-home/nestor/tree/main/tests/modules/satellites),
 [`test_gateway.py`](https://github.com/nestor-home/nestor/blob/main/tests/adapters/channels/satellites/test_gateway.py).
@@ -681,4 +737,5 @@ tests :
 ## 13. Historique
 
 - **1.** Première version, avec les sessions média de la section 9.1, le réveil de la section 9.2,
-  les outils de la section 7.2 et l’acquittement de la section 7.3.
+  les serveurs ICE de la section 9.3, les outils de la section 7.2 et l’acquittement de la
+  section 7.3.
