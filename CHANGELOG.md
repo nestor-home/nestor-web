@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.7](https://github.com/nestor-home/nestor-web/compare/v0.8.6...v0.8.7) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nestor-home to v0.22.0 ([#218](https://github.com/nestor-home/nestor-web/issues/218)) ([f7273ab](https://github.com/nestor-home/nestor-web/commit/f7273ab2f37c91452cb1b10075c683a2d55e1829))
+
+
+### Documentation
+
+* reaching Nestor live through the core's ICE servers ([#217](https://github.com/nestor-home/nestor-web/issues/217)) ([1248306](https://github.com/nestor-home/nestor-web/commit/12483066880db849a5a4655971f9e4bb36e27f05))
+
 ## [0.8.6](https://github.com/nestor-home/nestor-web/compare/v0.8.5...v0.8.6) (2026-12-09)
 
 
