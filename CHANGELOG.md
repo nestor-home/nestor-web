@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.8](https://github.com/nestor-home/nestor-web/compare/v0.8.7...v0.8.8) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update astro monorepo ([#224](https://github.com/nestor-home/nestor-web/issues/224)) ([be69f3e](https://github.com/nestor-home/nestor-web/commit/be69f3e53089b4a5896fb1ae3c238d65836918b7))
+* **deps:** update dependency lucide-react to v1.90.0 ([#226](https://github.com/nestor-home/nestor-web/issues/226)) ([6fc0649](https://github.com/nestor-home/nestor-web/commit/6fc06496ac1fa10c6f8af4a6ea8ba91e1fcaea34))
+* **deps:** update dependency nestor-home to v0.22.3 ([#220](https://github.com/nestor-home/nestor-web/issues/220)) ([0234446](https://github.com/nestor-home/nestor-web/commit/02344460ccf5cb517c477b0255eb16b61f4cfdf5))
+
 ## [0.8.7](https://github.com/nestor-home/nestor-web/compare/v0.8.6...v0.8.7) (2026-12-10)
 
 
