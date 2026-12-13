@@ -248,7 +248,8 @@ agent:
 
 Quand un modèle échoue avant de répondre, son `fallback` répond, dans tous ses rôles, et le journal
 le dit. Un modèle de secours peut avoir le sien, et ne reçoit pas les images ni les documents qu’il
-ne sait pas lire.
+ne sait pas lire. Quand le dernier échoue aussi, le tour montre qu’il a échoué
+([Une seule voix](/fr/docs/agent/#une-seule-voix)).
 
 ```yaml
 models:

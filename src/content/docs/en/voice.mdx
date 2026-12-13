@@ -143,7 +143,6 @@ channels:
 | `transcription`  |         | the `transcription` model that hears people                                   |
 | `speech`         |         | the `speech` model that speaks                                                |
 | `style`          |         | how the assistant writes for this voice, such as its expression tags          |
-| `fallback_clips` |         | a folder with `stt.wav` and `tts.wav`, in the same voice, played when the speech model is down |
 | `quiet_s`        | `0.5`   | the silence, in seconds, before a message Nestor brings by itself is spoken   |
 | `listen_s`       | `5`     | the seconds a satellite waits for speech after a wake, from its first audio, before it sleeps again |
 | `question_s`     | `8`     | the seconds a conversation stays open, with nothing said to Nestor, after an answer that asks the person something |
@@ -164,7 +163,10 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
   does not: a pause to find a word does not cut it. What is said before the answer is heard joins
   the same turn.
 - A request Home Assistant understands goes to it first ([Assist first](/docs/home/#assist-first)).
+- The satellite shows it heard (a thinking cue), and again if the first words take more than 4 s.
 - Nestor speaks while the model writes: give `agent.spoken` a fast model.
+- When no model answers, or transcription or speech fails, the satellite shows a short error sign:
+  nothing is said in another voice ([One voice](/docs/agent/#one-voice)).
 - A satellite with a screen shows the words as they are said.
 - The conversation stays open after the answer: say something else without the wake word. It ends
   when the person is done ("thanks, that's all", "be quiet"), when the link drops, or with nothing

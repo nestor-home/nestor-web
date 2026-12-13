@@ -232,7 +232,7 @@ it, and a device that updates itself (section 10) installs newer versions of thi
 | `video.capture`           | films, in the sessions a person opens (section 9.1) |
 | `media.indicator`         | shows when a session is open (a light, a screen) (M3) |
 | `device.tools`            | offers the model tools of its own (section 7.2) |
-| `device.acknowledge`      | shows that a quick action was done, without a word (section 7.3) |
+| `device.acknowledge`      | shows the signals of a turn without a word: heard, done, failed (section 7.3) |
 
 A device with neither `text.*` nor `audio.*` is a sensor or a body: it only reports observations and
 carries out intents.
@@ -307,7 +307,7 @@ to, a device allowed it.
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
 | `intent.sleep`                | core   | `reason`: `ended` or `no_speech` (C8)                                                       | `audio.capture`           |
-| `intent.acknowledge`          | core   | none: a quick action succeeded (section 7.3)                                                | `device.acknowledge`      |
+| `intent.acknowledge`          | core   | `meaning`: `heard`, `done` or `failed` (section 7.3)                                        | `device.acknowledge`      |
 | `intent.tool.call`            | core   | `call_id`, `name`, `arguments` (section 7.2)                                                | `device.tools`            |
 | `observation.tool.result`     | device | `call_id`, then `output` or `error` (section 7.2)                                           | `device.tools`            |
 | `intent.wake_word`            | core   | `word`, `variants`, `sensitivity`, `model`: the household’s wake word changed (W7)          | `audio.capture`           |
@@ -367,17 +367,30 @@ the core it is one tool among them ([Python](/docs/sdks/python/#tools-engagement
 
 ### 7.3 Acknowledge
 
-When a quick action a person asked aloud succeeds (a light turned on), the core says nothing and
-sends `intent.acknowledge` instead.
+Every word a device plays or shows is the assistant's. When no word is needed, or none can come, the
+core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledge.json)), and its
+`meaning`, always present, says what to show:
+
+| `meaning` | Sent when                                                                                  | The device shows                                     |
+| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `heard`   | a turn reached the assistant, which works on it; again when its first words are slow       | a thinking cue: a tilt of the head, a soft light     |
+| `done`    | a quick action asked aloud was done (a light turned on), and nothing is said of it         | a nod, a short chime                                 |
+| `failed`  | the assistant could not answer: no model answered, or the core could not hear or speak     | a short error tone, a shake of the head              |
+
+```json
+{"type": "intent.acknowledge", "id": "…", "at": "2026-10-30T12:00:00+00:00",
+ "payload": {"meaning": "done"}}
+```
 
 - **K1.** A device declares `device.acknowledge` only when it can show it: it plays audio
   (`audio.playback`) or declares `expression.emotion`. The SDKs declare it themselves from what the
   device provides, never by hand; a text-only device never declares it. The device acknowledges
-  `intent.acknowledge` within a second like any intent and shows it briefly: a robot nods, a speaker
-  plays a short chime. Never text, never speech.
-- **K2.** The core allows `device.acknowledge` only when it serves a voice, and sends
-  `intent.acknowledge` only to a device allowed it. To any other device, it says the action is done
-  in a few words.
+  `intent.acknowledge` within a second like any intent and shows each meaning briefly, as the table
+  says, the three told apart. Never text, never speech.
+- **K2.** The core sends `intent.acknowledge` only to a device allowed `device.acknowledge`, and only
+  to the device the turn came from. A quick action goes through the home without a word only in a
+  room where every linked device was allowed it; elsewhere the assistant answers in words. A device
+  not allowed it gets no signal.
 
 ## 8. Text
 
@@ -680,7 +693,7 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | opens one when asked, with its video or its microphone as asked; sends a picture           | M1, M6 |
 | ends the session when told, and by itself at its time                                      | M2     |
 | gathers its WebRTC candidates with the servers the core gave it last, with its own credentials (when it exchanges audio, films or can be called) | R1 |
-| acknowledges `intent.acknowledge` within 1 s (when it declares `device.acknowledge`)       | K1     |
+| acknowledges `intent.acknowledge` of each meaning within 1 s (when it declares `device.acknowledge`) | K1 |
 | answers a call of its first tool with a result for that call within 10 s (when it declares `device.tools`) | D1 |
 | answers a call of a tool it never declared with an error                                   | D2     |
 | pairs with the enrollment code of `NESTOR_PAIRING_URI`, no code typed                      | P3, P4 |

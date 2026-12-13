@@ -49,9 +49,10 @@ Per turn on one CPU thread. `voices.threshold` overrides the model's threshold.
 
 ## Enrolling a voice
 
-- **In the admin**: a person's page, **Record my voice**, read five sentences. Needs https or
-  localhost. An owner can enrol someone without an account.
-- **On a satellite**: say "learn to recognise my voice", confirm in writing, repeat five sentences.
+A voice is recorded from the person's own account, in the admin: their page, **Record my voice**,
+then five sentences read into the browser's microphone, on a computer or a phone. Needs https or
+localhost. An owner can enrol someone without an account. Never on a satellite: asked aloud, Nestor
+says where to do it.
 
 Nestor keeps a voiceprint, never the audio, outside the journal: deleting it is final.
 

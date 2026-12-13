@@ -81,29 +81,35 @@ classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments, a
 
 ## Assist d’abord
 
-Une demande dite passe d’abord par l’agent de conversation de Home Assistant, celui qu’Assist utilise
+Une action dite passe d’abord par l’agent de conversation de Home Assistant, celui qu’Assist utilise
 sans modèle de langage : ses phrases dans toutes les langues qu’il parle, les appareils exposés, leurs
-alias et leurs pièces. Ce qu’il fait est fait tout de suite, sans appel à un modèle ; ce qu’il ne
-comprend pas passe au modèle de Nestor, comme toujours.
+alias et leurs pièces. Ce qu’il fait est fait tout de suite, sans appel à un modèle.
 
-Nestor demande à Home Assistant ce que reconnaissent les mots avant que rien ne soit fait. Une demande
-qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé à Assist, ou
-passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) va au modèle,
-qui demande l’accord comme pour toute action. Ce qui ne s’adresse pas à Nestor ne va jamais à Assist.
+Nestor demande dans la langue du foyer (`persona.locale`, `fr` pour `fr-FR`), quelle que soit celle
+de Home Assistant. Il apprend ce que reconnaissent les mots avant que rien ne soit fait. Seule une
+action passe, et seulement sur une surface qui sait montrer qu’elle est faite : un satellite qui a
+reçu [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), tous les appareils de la
+pièce. Le reste va au modèle de Nestor :
 
-- Une action rapide réussie (« allume la lumière du salon ») n’est pas dite sur un satellite qui sait
-  la montrer d’un hochement de tête ou d’un son ([`device.acknowledge`](/fr/docs/satellites/protocol/)) ;
-  ailleurs, la courte réponse de Home Assistant est dite. La conversation reste ouverte.
-- Une réponse (« quelle température dans la cuisine ? ») ou un échec est dit.
-- Le journal le dit : fait, répondu ou raté par la maison, ou laissé au modèle et pourquoi. Le modèle
-  voit ce que la maison a fait au tour suivant.
+- une question (« quelle température dans la cuisine ? ») : sa réponse demande des mots, et tout mot
+  vient de l’agent ([Une seule voix](/fr/docs/agent/#une-seule-voix)) ;
+- ce que Home Assistant ne comprend pas ;
+- une demande qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé
+  à Assist, ou passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) :
+  le modèle demande l’accord comme pour toute action ;
+- partout ailleurs : une messagerie, le chat de l’admin, un satellite qui ne montre aucun signal.
+
+Ce qui ne s’adresse pas à Nestor ne va jamais à Assist. Une action rapide réussie (« allume la lumière
+du salon ») n’est pas dite : le satellite hoche la tête ou sonne, et la conversation reste ouverte.
+Une action ratée va au modèle, qui voit ce que Home Assistant a tenté et répond. Le journal le dit :
+fait ou raté par la maison, ou laissé au modèle et pourquoi.
 
 ```yaml
 home:
   kind: home-assistant
   # …
   assist:
-    written: true          # les demandes écrites aussi
+    written: true          # aussi ce qui est tapé sur un satellite
     channels: [satellites] # seulement ces canaux ; tous par défaut
 ```
 
@@ -145,5 +151,7 @@ n’est pas exposé reste inconnu de Nestor. Au-delà de 8 000 caractères, la
 détail de chaque appareil, puis les appareils qui ne tiennent plus.
 
 Un message nomme un appareil avec `@`, comme une pièce. Dans l’administration, chaque pièce de **La
-maison** montre ce que Nestor y connaît. Qui est là n’est dit à Nestor que lorsqu’une personne du
-foyer parle, depuis son compte ou reconnue à sa voix.
+maison** montre ce que Nestor y connaît. Qui est là fait partie de la
+[situation](/fr/docs/agent/#la-situation) de chaque tour : une personne connectée ou reconnue à sa
+voix apprend la pièce de chacun, et son lieu quand il est partagé ; les autres apprennent seulement
+qui est à la maison ou dehors.

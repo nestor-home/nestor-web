@@ -23,10 +23,42 @@ Une **conversation** regroupe les tours proches dans le temps. Finie, le modèle
 leurs réponses dans l’ordre.
 
 À l’oral, Nestor parle pendant que le modèle écrit encore. Tout mot l’arrête, ou 1,2 s de parole,
-sauf un acquiescement (« ouais », « mmh », « yeah », « ok », en français ou en anglais). Quand le modèle ou un service de voix tombe,
-Nestor le dit (`conversation.fallback`). Sur un satellite, ce que les personnes se disent entre elles
-n’a pas de réponse : le modèle se tait (`conversation.turn.withheld`, avec sa raison). Ce qui est dit
-avant que la réponse soit entendue rejoint le tour en cours.
+sauf un acquiescement (« ouais », « mmh », « yeah », « ok », en français ou en anglais). Sur un
+satellite, ce que les personnes se disent entre elles n’a pas de réponse : le modèle se tait
+(`conversation.turn.withheld`, avec sa raison). Ce qui est dit avant que la réponse soit entendue
+rejoint le tour en cours.
+
+## La situation
+
+Chaque tour dit au modèle où il se trouve, une seule fois, dans la couche du tour de ses
+[consignes](#les-consignes) :
+
+| Partie         | Ce que lit le modèle                                                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| où             | la surface par laquelle il parle : un satellite par son nom et sa pièce, ce qu’il peut y faire (parler, afficher du texte, bouger la tête), ses propres outils, s’il écoute ; un canal par son nom et ce qu’il peut envoyer |
+| qui parle      | la personne et avec quelle certitude : connectée, reconnue à sa voix, ou un nom donné que rien ne confirme ; sinon inconnue. Un satellite dit la pièce, jamais la personne |
+| qui est là     | d’après [Home Assistant](/fr/docs/home/), comme chacun le permet (`household[].location`). Une voix inconnue apprend seulement qui est à la maison ou dehors                  |
+| ailleurs       | ses autres conversations ouvertes, cinq au plus : où, depuis quand, et avec qui. Les noms ne sont donnés qu’à une personne connectée ou reconnue à sa voix                     |
+
+Quand Nestor parle de lui-même (une alerte, le résultat d’une tâche), la situation le dit, et pour
+qui. Sur un satellite, toute la pièce l’entend : le locuteur est inconnu et rien de privé n’entre dans
+le tour.
+
+## Une seule voix
+
+Tout mot qu’une personne entend ou lit de Nestor vient de l’agent. Quand aucun mot n’est utile, ou
+qu’aucun ne peut venir, la surface montre un signal à la place :
+
+| Signal   | Quand                                                                                       | Satellite                                     | Messagerie               | Chat de l’admin, API OpenAI   |
+| -------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ | ----------------------------- |
+| `heard`  | le tour est arrivé à l’agent ; de nouveau quand les premiers mots tardent plus de 4 s        | un signe de réflexion                         | « en train d’écrire… »   |                               |
+| `done`   | Home Assistant a fait une action rapide ([Assist d’abord](/fr/docs/home/#assist-dabord))    | un hochement de tête ou un court carillon     |                          |                               |
+| `failed` | aucun modèle n’a répondu, secours compris (`conversation.turn.failed`), ou un service de voix est tombé | un court son d’erreur ou un signe de tête négatif | l’`apology` du canal | le chat le marque ; l’API répond une erreur |
+
+Un satellite ne les montre que s’il a reçu `device.acknowledge`
+([protocole](/fr/docs/satellites/protocol/#73-acquittement)) ; les autres ne montrent rien, et un
+tour sans réponse d’aucun modèle est journalisé tout de même. Ce qui a été dit pendant que la conversation restait ouverte, peut-être pas à
+Nestor, ne reçoit aucun signal.
 
 ## Les outils
 
@@ -40,6 +72,10 @@ plus tard. Un long résultat est mis de côté, lu avec `read_result` et `search
 | `agent.written_tool_wait_s`            | 20                            | secondes d’attente d’un outil à l’écrit |
 | `agent.tool_result_chars`              | 8000                          | au-delà, le résultat est mis de côté    |
 | `conversation_ends_after_s`, par canal | 5 min à l’oral, 4 h à l’écrit | silence qui termine une conversation    |
+
+Les outils d’un [serveur MCP de `tools`](/fr/docs/tools/#un-serveur-dans-la-configuration) sont mis
+de côté : le modèle voit le nom du serveur et appelle `find_tools` avec quelques mots quand aucun de
+ses outils ne convient. Huit au plus lui sont proposés pour le reste de la conversation.
 
 ## Ce que Nestor sait de lui-même
 
@@ -61,9 +97,11 @@ lue en ligne ; hors ligne, d’après la carte seule.
 
 <PromptLayers locale="fr" n={3} />
 
-La couche du foyer dit aussi comment l’agent fonctionne en ce moment (une recherche web sur offres
-gratuites, par exemple), d’après les `notes()` de chaque composant. L’agent le mentionne quand cela
-touche à la demande.
+La couche stable nomme l’assistant et la version de Nestor qui le fait tourner. La couche du foyer
+dit aussi comment l’agent fonctionne en ce moment (une recherche web sur offres gratuites, par
+exemple), d’après les `notes()` de chaque composant ; l’agent le mentionne quand cela touche à la
+demande. La couche du tour s’ouvre sur la [situation](#la-situation). La taille de chaque couche,
+appel par appel, figure sur la fiche de l’appel dans [Coûts](/fr/docs/costs/#lire-la-dépense).
 
 ## Les modèles par rôle
 

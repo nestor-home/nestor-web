@@ -252,6 +252,28 @@ comptes de même nom se distinguent par leur adresse : `@calendar-alex`, `@cal
 - Un nom qui ne correspond à rien, ou une adresse e-mail, reste un mot.
 - Chacun ne nomme que ce qu’il a le droit d’utiliser.
 
+## Pendant que Nestor répond
+
+Seul l’agent écrit au nom de Nestor ([Une seule voix](/fr/docs/agent/#une-seule-voix)). Autour de
+ses mots, chaque canal montre ce qu’il peut :
+
+| Canal                           | Pendant que l’agent travaille                                | Quand aucun modèle ne répond                    |
+| ------------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
+| Telegram, Discord, Matrix       | « en train d’écrire… », dès que le message arrive à l’agent  | l’`apology` du canal                            |
+| Slack, Signal, WhatsApp, e-mail | rien                                                         | l’`apology` du canal                            |
+| le chat de l’admin              | le message attend sa réponse                                 | le chat dit que l’assistant n’a pas pu répondre |
+| API OpenAI                      | rien                                                         | une erreur, `assistant_failed` (503, ou un événement `error` en streaming) |
+
+L’excuse est un avis de l’application, pas des mots de l’assistant. Par défaut, c’est « Désolé, ça
+n’a pas marché. Tu peux réessayer ? » dans la langue du foyer ; elle part aussi quand aucun des
+fichiers d’un message n’a pu être récupéré. Mettez la vôtre, ou `""` pour aucune :
+
+```yaml
+channels:
+  - kind: telegram
+    apology: "Nestor n’a pas pu répondre. Réessayez dans un instant."
+```
+
 ## Quand une conversation se termine
 
 Après un silence, le message suivant ouvre une nouvelle conversation.

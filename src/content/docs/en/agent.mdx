@@ -23,10 +23,41 @@ A **conversation** groups turns close in time. Once it ends, the model no longer
 memories stay. Messages sent together are answered in order.
 
 Aloud, Nestor speaks while the model still writes. Any word stops it, or 1.2 s of speech, except an
-acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). When the model or a voice service fails, Nestor says so
-(`conversation.fallback`). On a satellite, what people say to each other gets no answer: the model
-keeps silent (`conversation.turn.withheld`, with its reason). Words said before the answer was heard
-join the turn in progress.
+acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). On a satellite, what people
+say to each other gets no answer: the model keeps silent (`conversation.turn.withheld`, with its
+reason). Words said before the answer was heard join the turn in progress.
+
+## The situation
+
+Every turn tells the model where it is, once, in the turn layer of its
+[instructions](#the-instructions):
+
+| Part        | What the model reads                                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| where       | the surface it speaks through: a satellite by its name and room, what it can do there (speak aloud, show text, move its head), its own tools, whether it listens; a channel by its name and what it can send |
+| who speaks  | the person and how sure: signed in, recognised by their voice, or a name they gave that nothing confirms; otherwise unknown. A satellite tells the room, never the person |
+| who is home | from [Home Assistant](/docs/home/), as each person allows (`household[].location`). An unknown voice learns only who is home or away                         |
+| elsewhere   | its other open conversations, up to five: where, how long ago, and with whom. Names are given only to someone signed in or recognised by their voice             |
+
+When Nestor speaks by itself (an alert, a task's result), the situation says so and for whom. On a
+satellite, anyone in the room hears it: the speaker is unknown and nothing private comes into the
+turn.
+
+## One voice
+
+Every word a person hears or reads from Nestor comes from the agent. When no word is needed, or none
+can come, the surface shows a signal instead:
+
+| Signal   | When                                                                                     | Satellite                                | Messaging app            | Admin chat, OpenAI API     |
+| -------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------ | -------------------------- |
+| `heard`  | the turn reached the agent; again when the first words take more than 4 s                | a thinking cue                           | "typing…"                |                            |
+| `done`   | Home Assistant did a quick action ([Assist first](/docs/home/#assist-first))             | a nod or a short chime                   |                          |                            |
+| `failed` | no model answered, fallbacks included (`conversation.turn.failed`), or a voice service failed | a short error tone or a shake of the head | the channel's `apology` | the chat marks it; the API answers an error |
+
+A satellite shows them only when it was allowed `device.acknowledge`
+([protocol](/docs/satellites/protocol/#73-acknowledge)); the others show nothing, and a turn no model
+answered is journaled all the same. What was said while the conversation stayed open, perhaps not to Nestor,
+gets no signal.
 
 ## Tools
 
@@ -39,6 +70,10 @@ long result is stored aside, read with `read_result` and `search_result`. Work o
 | `agent.written_tool_wait_s`              | 20                          | seconds a written turn waits for a tool |
 | `agent.tool_result_chars`                | 8000                        | longer results are stored aside         |
 | `conversation_ends_after_s`, per channel | 5 min aloud, 4 h in writing | silence that ends a conversation        |
+
+The tools of an [MCP server in `tools`](/docs/tools/#a-server-in-the-configuration) are kept aside:
+the model sees the server's name, and calls `find_tools` with a few words when none of its own tools
+fits. Up to eight matches are offered for the rest of the conversation.
 
 ## What Nestor knows of itself
 
@@ -60,8 +95,11 @@ map alone.
 
 <PromptLayers locale="en" n={3} />
 
-The household layer also says how the agent runs right now (a web search on free tiers, say), from
-each component's `notes()`. The agent mentions it when it bears on the request.
+The stable layer names the assistant and the version of Nestor it runs on. The household layer
+also says how the agent runs right now (a web search on free tiers, say), from each component's
+`notes()`; the agent mentions it when it bears on the request. The turn layer opens with the
+[situation](#the-situation). The size of each layer, call by call, is on the call's sheet in
+[Costs](/docs/costs/#read-the-spending).
 
 ## Models by role
 
