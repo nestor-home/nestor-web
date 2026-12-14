@@ -412,9 +412,10 @@ quoi montrer :
   brièvement chaque `meaning` comme le dit le tableau, les trois distincts. Jamais de texte, jamais
   de parole.
 - **K2.** Le cœur n’envoie `intent.acknowledge` qu’à un appareil autorisé à `device.acknowledge`, et
-  seulement à celui d’où vient le tour. Une action rapide passe par la maison sans un mot seulement
-  dans une pièce dont chaque appareil relié y est autorisé ; ailleurs, l’assistant répond par des
-  mots. Un appareil qui n’y est pas autorisé ne reçoit aucun signal.
+  seulement à celui d’où vient le tour ; la réponse va toujours à la conversation de la pièce. Une
+  action rapide passe par la maison sans un mot seulement si cet appareil y est autorisé, quels que
+  soient les autres appareils de la pièce ; sinon, l’assistant répond par des mots. Un appareil qui
+  n’y est pas autorisé ne reçoit aucun signal.
 
 ## 8. Texte
 

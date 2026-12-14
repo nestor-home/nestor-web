@@ -35,13 +35,13 @@ Chaque tour dit au modèle où il se trouve, une seule fois, dans la couche du t
 
 | Partie         | Ce que lit le modèle                                                                                                                                                         |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| où             | la surface par laquelle il parle : un satellite par son nom et sa pièce, ce qu’il peut y faire (parler, afficher du texte, bouger la tête), ses propres outils, s’il écoute ; un canal par son nom et ce qu’il peut envoyer |
+| où             | la surface par laquelle il parle : sur un satellite, l’appareil qui a entendu le tour, par son nom et sa pièce, ce qu’il peut faire (parler, afficher du texte, bouger la tête), s’il écoute, et les outils des appareils de la pièce ; un canal par son nom et ce qu’il peut envoyer |
 | qui parle      | la personne et avec quelle certitude : connectée, reconnue à sa voix, ou un nom donné que rien ne confirme ; sinon inconnue. Un satellite dit la pièce, jamais la personne |
 | qui est là     | d’après [Home Assistant](/fr/docs/home/) : une personne connectée ou reconnue à sa voix apprend la pièce de chacun, et son lieu quand il le partage (`household[].location`) ; les autres, seulement qui est à la maison ou dehors                  |
 | ailleurs       | ses autres conversations ouvertes, cinq au plus : où, depuis quand, et avec qui. Les noms ne sont donnés qu’à une personne connectée ou reconnue à sa voix                     |
 
 Quand Nestor parle de lui-même (une alerte, le résultat d’une tâche), la situation le dit, et pour
-qui. Sur un satellite, toute la pièce l’entend : le locuteur est inconnu et rien de privé n’entre dans
+qui. Sur un satellite, la surface est la pièce entière et tous ceux qui y sont l’entendent : le locuteur est inconnu et rien de privé n’entre dans
 le tour.
 
 ## Une seule voix
@@ -55,7 +55,8 @@ qu’aucun ne peut venir, la surface montre un signal à la place :
 | `done`   | Home Assistant a fait une action rapide ([Assist d’abord](/fr/docs/home/#assist-dabord))    | un hochement de tête ou un court carillon     |                          |                               |
 | `failed` | aucun modèle n’a répondu, secours compris (`conversation.turn.failed`), ou un service de voix est tombé | un court son d’erreur ou un signe de tête négatif | l’`apology` du canal | le chat le marque ; l’API répond une erreur |
 
-Un satellite ne les montre que s’il a reçu `device.acknowledge`
+Les signaux d’un tour vont à l’appareil qui l’a entendu, et sa réponse à la conversation de la
+pièce. Un satellite ne les montre que s’il a reçu `device.acknowledge`
 ([protocole](/fr/docs/satellites/protocol/#73-acquittement)) ; les autres ne montrent rien, et un
 tour sans réponse d’aucun modèle est journalisé tout de même. Ce qui est dit pendant que la
 conversation reste ouverte, peut-être pas à Nestor, ne reçoit aucun signal.
@@ -71,7 +72,7 @@ plus tard. Un long résultat est mis de côté, lu avec `read_result` et `search
 | `agent.spoken_tool_wait_s`             | 3                             | secondes d’attente d’un outil à l’oral  |
 | `agent.written_tool_wait_s`            | 20                            | secondes d’attente d’un outil à l’écrit |
 | `agent.tool_result_chars`              | 8000                          | au-delà, le résultat est mis de côté    |
-| `conversation_ends_after_s`, par canal | 5 min à l’oral, 4 h à l’écrit | silence qui termine une conversation    |
+| `conversation_ends_after_s`, par canal | 5 min à l’oral, 4 h à l’écrit | silence qui termine une conversation, une semaine au plus |
 
 Les outils d’un [serveur MCP de `tools`](/fr/docs/tools/#un-serveur-dans-la-configuration) sont mis
 de côté : le modèle voit le nom du serveur et appelle `find_tools` avec quelques mots quand aucun de

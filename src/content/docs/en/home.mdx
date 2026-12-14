@@ -79,16 +79,17 @@ name. When its tools take other arguments, add its own `sensitive` calls.
 
 ## Assist first
 
-A quick action said to a satellite ("turn on the living room light") goes first to Home Assistant's
+A quick action asked of a satellite ("turn on the living room light") goes first to Home Assistant's
 own conversation agent, the one Assist uses without a language model: its sentences in every language
 it speaks, the exposed devices, their aliases and areas. It is done at once, with no call to a model,
 and not said: the satellite nods or chimes, and the conversation stays open.
 
 Nestor asks in the household's language (`persona.locale`: `fr` for `fr-FR`), whatever language Home
-Assistant itself uses, and learns what the words match before anything is done. Assist acts only in a
-room where every satellite was allowed
+Assistant itself uses, and learns what the words match before anything is done. Assist acts only when
+the device that heard the request, or had it typed on, was allowed
 [`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
-shows it was done. Nestor's model takes the rest:
+shows it was done. Said or typed, the rule is the same; other devices in the room do not change it.
+Nestor's model takes the rest:
 
 - a question ("what's the temperature in the kitchen?"): its answer takes words, and every word is
   the agent's ([One voice](/docs/agent/#one-voice));
@@ -96,7 +97,7 @@ shows it was done. Nestor's model takes the rest:
 - a request that would act on a [sensitive action](#sensitive-actions) target, on a device not exposed
   to Assist, or through an `intent_script` or a sentence trigger (they may do anything): the model
   asks the go-ahead as for any action;
-- a request from a messaging app, the admin's chat or a room whose satellites show no signal.
+- a request from a messaging app, the admin's chat or a device that shows no signal.
 
 Talk not meant for Nestor never reaches Assist. The journal says what became of each request: done or
 failed by the home, or left to the model and why.
@@ -106,8 +107,7 @@ home:
   kind: home-assistant
   # …
   assist:
-    written: true          # typed on a satellite too
-    channels: [satellites] # only these channels; all by default
+    timeout_s: 3 # past it, the model answers
 ```
 
 `assist: false` sends every request to the model. Assist first needs Home Assistant's own actions:

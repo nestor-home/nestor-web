@@ -81,7 +81,7 @@ classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments, a
 
 ## Assist d’abord
 
-Une action rapide dite à un satellite (« allume la lumière du salon ») passe d’abord par l’agent de
+Une action rapide demandée à un satellite (« allume la lumière du salon ») passe d’abord par l’agent de
 conversation de Home Assistant, celui qu’Assist utilise sans modèle de langage : ses phrases dans
 toutes les langues qu’il parle, les appareils exposés, leurs alias et leurs pièces. Elle est faite
 tout de suite, sans appel à un modèle, et n’est pas dite : le satellite hoche la tête ou sonne, et
@@ -89,9 +89,10 @@ la conversation reste ouverte.
 
 Nestor demande dans la langue du foyer (`persona.locale` : `fr` pour `fr-FR`), quelle que soit celle
 de Home Assistant, et apprend ce que reconnaissent les mots avant que rien ne soit fait. Assist n’agit
-que dans une pièce dont chaque satellite a reçu
+que si l’appareil qui a entendu la demande, ou sur lequel elle a été tapée, a reçu
 [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), car c’est ainsi qu’une action
-rapide montre qu’elle est faite. Le modèle de Nestor prend le reste :
+rapide montre qu’elle est faite. Dite ou tapée, la règle est la même ; les autres appareils de la
+pièce n’y changent rien. Le modèle de Nestor prend le reste :
 
 - une question (« quelle température dans la cuisine ? ») : sa réponse demande des mots, et tout mot
   vient de l’agent ([Une seule voix](/fr/docs/agent/#une-seule-voix)) ;
@@ -99,8 +100,8 @@ rapide montre qu’elle est faite. Le modèle de Nestor prend le reste :
 - une demande qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé
   à Assist, ou passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) :
   le modèle demande l’accord comme pour toute action ;
-- une demande venue d’une messagerie, du chat de l’admin ou d’une pièce dont les satellites ne
-  montrent aucun signal.
+- une demande venue d’une messagerie, du chat de l’admin ou d’un appareil qui ne montre aucun
+  signal.
 
 Ce qui ne s’adresse pas à Nestor ne va jamais à Assist. Le journal dit ce que devient chaque demande :
 faite ou ratée par la maison, ou laissée au modèle et pourquoi.
@@ -110,8 +111,7 @@ home:
   kind: home-assistant
   # …
   assist:
-    written: true          # aussi ce qui est tapé sur un satellite
-    channels: [satellites] # seulement ces canaux ; tous par défaut
+    timeout_s: 3 # au-delà, le modèle répond
 ```
 
 `assist: false` envoie toutes les demandes au modèle. Assist d’abord demande les actions de Home

@@ -388,9 +388,10 @@ core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledg
   `intent.acknowledge` within a second like any intent and shows each meaning briefly, as the table
   says, the three told apart. Never text, never speech.
 - **K2.** The core sends `intent.acknowledge` only to a device allowed `device.acknowledge`, and only
-  to the device the turn came from. A quick action goes through the home without a word only in a
-  room where every linked device was allowed it; elsewhere the assistant answers in words. A device
-  not allowed it gets no signal.
+  to the device the turn came from; the answer still goes to the room's conversation. A quick action
+  goes through the home without a word only when that device was allowed it, whatever the other
+  devices of the room; otherwise the assistant answers in words. A device not allowed it gets no
+  signal.
 
 ## 8. Text
 
