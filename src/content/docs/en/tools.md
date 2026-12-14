@@ -92,8 +92,8 @@ Without `risks` or `sensitive`, no tool of the server asks for a confirmation.
 Its tools are kept aside, so that each request stays small: the model knows the server's name and
 calls `find_tools` with a few words when none of the tools it has fits. Up to eight matches come with
 their description and stay offered for the rest of the conversation; the next conversation starts
-without them. `always: true` suits a server used in most conversations. Home Assistant's server and
-those connected in the admin are always offered.
+without them. `always: true` suits a server used in most conversations. The home's
+[actions server](/docs/home/#the-actions-server) and those connected in the admin are always offered.
 
 ## Feeds, pages and webhooks
 

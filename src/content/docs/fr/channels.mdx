@@ -265,8 +265,8 @@ ses mots, chaque canal montre ce qu’il peut :
 | API OpenAI                      | rien                                                         | une erreur, `assistant_failed` (503, ou un événement `error` en streaming) |
 
 L’excuse est un avis de l’application, pas des mots de l’assistant. Par défaut, c’est « Désolé, ça
-n’a pas marché. Tu peux réessayer ? » dans la langue du foyer ; elle part aussi quand aucun des
-fichiers d’un message n’a pu être récupéré. Mettez la vôtre, ou `""` pour aucune :
+n’a pas marché. Tu peux réessayer ? » dans la langue du foyer ; elle part aussi pour un message
+sans texte dont les fichiers n’ont pas pu être récupérés. Mettez la vôtre, ou `""` pour aucune :
 
 ```yaml
 channels:

@@ -81,28 +81,29 @@ classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments, a
 
 ## Assist d’abord
 
-Une action dite passe d’abord par l’agent de conversation de Home Assistant, celui qu’Assist utilise
-sans modèle de langage : ses phrases dans toutes les langues qu’il parle, les appareils exposés, leurs
-alias et leurs pièces. Ce qu’il fait est fait tout de suite, sans appel à un modèle.
+Une action rapide dite à un satellite (« allume la lumière du salon ») passe d’abord par l’agent de
+conversation de Home Assistant, celui qu’Assist utilise sans modèle de langage : ses phrases dans
+toutes les langues qu’il parle, les appareils exposés, leurs alias et leurs pièces. Elle est faite
+tout de suite, sans appel à un modèle, et n’est pas dite : le satellite hoche la tête ou sonne, et
+la conversation reste ouverte.
 
-Nestor demande dans la langue du foyer (`persona.locale`, `fr` pour `fr-FR`), quelle que soit celle
-de Home Assistant. Il apprend ce que reconnaissent les mots avant que rien ne soit fait. Seule une
-action passe, et seulement sur une surface qui sait montrer qu’elle est faite : un satellite qui a
-reçu [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), tous les appareils de la
-pièce. Le reste va au modèle de Nestor :
+Nestor demande dans la langue du foyer (`persona.locale` : `fr` pour `fr-FR`), quelle que soit celle
+de Home Assistant, et apprend ce que reconnaissent les mots avant que rien ne soit fait. Assist n’agit
+que dans une pièce dont chaque satellite a reçu
+[`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), car c’est ainsi qu’une action
+rapide montre qu’elle est faite. Le modèle de Nestor prend le reste :
 
 - une question (« quelle température dans la cuisine ? ») : sa réponse demande des mots, et tout mot
   vient de l’agent ([Une seule voix](/fr/docs/agent/#une-seule-voix)) ;
-- ce que Home Assistant ne comprend pas ;
+- ce que Home Assistant ne comprend pas, ou a tenté sans y arriver : le modèle voit la tentative ;
 - une demande qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé
   à Assist, ou passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) :
   le modèle demande l’accord comme pour toute action ;
-- partout ailleurs : une messagerie, le chat de l’admin, un satellite qui ne montre aucun signal.
+- une demande venue d’une messagerie, du chat de l’admin ou d’une pièce dont les satellites ne
+  montrent aucun signal.
 
-Ce qui ne s’adresse pas à Nestor ne va jamais à Assist. Une action rapide réussie (« allume la lumière
-du salon ») n’est pas dite : le satellite hoche la tête ou sonne, et la conversation reste ouverte.
-Une action ratée va au modèle, qui voit ce que Home Assistant a tenté et répond. Le journal le dit :
-fait ou raté par la maison, ou laissé au modèle et pourquoi.
+Ce qui ne s’adresse pas à Nestor ne va jamais à Assist. Le journal dit ce que devient chaque demande :
+faite ou ratée par la maison, ou laissée au modèle et pourquoi.
 
 ```yaml
 home:

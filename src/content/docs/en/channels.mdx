@@ -261,8 +261,8 @@ channel shows what it can:
 | OpenAI API                     | nothing                                                  | an error, `assistant_failed` (503, or an `error` event when streamed) |
 
 The apology is a notice of the app, not words of the assistant. By default it is "Sorry, something
-went wrong. Can you try again?" in the household's language; it is also sent when none of a
-message's files could be fetched. Set your own, or `""` for none:
+went wrong. Can you try again?" in the household's language; it is also sent for a message
+without text whose files could not be fetched. Set your own, or `""` for none:
 
 ```yaml
 channels:

@@ -79,27 +79,26 @@ name. When its tools take other arguments, add its own `sensitive` calls.
 
 ## Assist first
 
-A spoken action goes first to Home Assistant's own conversation agent, the one Assist uses without a
-language model: its sentences in every language it speaks, the exposed devices, their aliases and
-areas. What it does is done at once, with no call to a model.
+A quick action said to a satellite ("turn on the living room light") goes first to Home Assistant's
+own conversation agent, the one Assist uses without a language model: its sentences in every language
+it speaks, the exposed devices, their aliases and areas. It is done at once, with no call to a model,
+and not said: the satellite nods or chimes, and the conversation stays open.
 
-Nestor asks in the household's language (`persona.locale`, `fr` for `fr-FR`), whatever language Home
-Assistant itself uses. It learns what the words match before anything is done. Only an action goes
-through, and only on a surface that can show it was done: a satellite allowed
-[`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), every device of the room. The
-rest goes to Nestor's model:
+Nestor asks in the household's language (`persona.locale`: `fr` for `fr-FR`), whatever language Home
+Assistant itself uses, and learns what the words match before anything is done. Assist acts only in a
+room where every satellite was allowed
+[`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
+shows it was done. Nestor's model takes the rest:
 
 - a question ("what's the temperature in the kitchen?"): its answer takes words, and every word is
   the agent's ([One voice](/docs/agent/#one-voice));
-- what Home Assistant does not understand;
+- what Home Assistant does not understand, or tried and failed: the model sees the attempt;
 - a request that would act on a [sensitive action](#sensitive-actions) target, on a device not exposed
   to Assist, or through an `intent_script` or a sentence trigger (they may do anything): the model
   asks the go-ahead as for any action;
-- anywhere else: a messaging app, the admin's chat, a satellite that shows no signal.
+- a request from a messaging app, the admin's chat or a room whose satellites show no signal.
 
-Talk not meant for Nestor never reaches Assist. A quick action that worked ("turn on the living room
-light") is not said: the satellite nods or chimes, and the conversation stays open. One that failed
-goes to the model, which sees what Home Assistant tried and answers. The journal says which: done or
+Talk not meant for Nestor never reaches Assist. The journal says what became of each request: done or
 failed by the home, or left to the model and why.
 
 ```yaml

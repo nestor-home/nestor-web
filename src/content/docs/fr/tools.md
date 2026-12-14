@@ -95,7 +95,8 @@ Ses outils sont mis de côté, pour que chaque requête reste petite : le mod�
 serveur et appelle `find_tools` avec quelques mots quand aucun de ses outils ne convient. Huit au plus
 arrivent avec leur description et restent proposés pour le reste de la conversation ; la suivante
 repart sans eux. `always: true` convient à un serveur utile dans la plupart des conversations. Le
-serveur de Home Assistant et ceux connectés dans l’administration sont toujours proposés.
+[serveur d’actions](/fr/docs/home/#le-serveur-dactions) de la maison et ceux connectés dans
+l’administration sont toujours proposés.
 
 ## Flux, pages et webhooks
 

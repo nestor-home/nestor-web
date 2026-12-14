@@ -37,7 +37,7 @@ Chaque tour dit au modèle où il se trouve, une seule fois, dans la couche du t
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | où             | la surface par laquelle il parle : un satellite par son nom et sa pièce, ce qu’il peut y faire (parler, afficher du texte, bouger la tête), ses propres outils, s’il écoute ; un canal par son nom et ce qu’il peut envoyer |
 | qui parle      | la personne et avec quelle certitude : connectée, reconnue à sa voix, ou un nom donné que rien ne confirme ; sinon inconnue. Un satellite dit la pièce, jamais la personne |
-| qui est là     | d’après [Home Assistant](/fr/docs/home/), comme chacun le permet (`household[].location`). Une voix inconnue apprend seulement qui est à la maison ou dehors                  |
+| qui est là     | d’après [Home Assistant](/fr/docs/home/) : une personne connectée ou reconnue à sa voix apprend la pièce de chacun, et son lieu quand il le partage (`household[].location`) ; les autres, seulement qui est à la maison ou dehors                  |
 | ailleurs       | ses autres conversations ouvertes, cinq au plus : où, depuis quand, et avec qui. Les noms ne sont donnés qu’à une personne connectée ou reconnue à sa voix                     |
 
 Quand Nestor parle de lui-même (une alerte, le résultat d’une tâche), la situation le dit, et pour
@@ -51,14 +51,14 @@ qu’aucun ne peut venir, la surface montre un signal à la place :
 
 | Signal   | Quand                                                                                       | Satellite                                     | Messagerie               | Chat de l’admin, API OpenAI   |
 | -------- | ------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------ | ----------------------------- |
-| `heard`  | le tour est arrivé à l’agent ; de nouveau quand les premiers mots tardent plus de 4 s        | un signe de réflexion                         | « en train d’écrire… »   |                               |
+| `heard`  | le tour est arrivé à l’agent ; de nouveau quand les premiers mots tardent plus de 4 s        | un signe de réflexion                         | « en train d’écrire… », là où l’application le montre |                               |
 | `done`   | Home Assistant a fait une action rapide ([Assist d’abord](/fr/docs/home/#assist-dabord))    | un hochement de tête ou un court carillon     |                          |                               |
 | `failed` | aucun modèle n’a répondu, secours compris (`conversation.turn.failed`), ou un service de voix est tombé | un court son d’erreur ou un signe de tête négatif | l’`apology` du canal | le chat le marque ; l’API répond une erreur |
 
 Un satellite ne les montre que s’il a reçu `device.acknowledge`
 ([protocole](/fr/docs/satellites/protocol/#73-acquittement)) ; les autres ne montrent rien, et un
-tour sans réponse d’aucun modèle est journalisé tout de même. Ce qui a été dit pendant que la conversation restait ouverte, peut-être pas à
-Nestor, ne reçoit aucun signal.
+tour sans réponse d’aucun modèle est journalisé tout de même. Ce qui est dit pendant que la
+conversation reste ouverte, peut-être pas à Nestor, ne reçoit aucun signal.
 
 ## Les outils
 

@@ -162,10 +162,11 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
   does not: a pause to find a word does not cut it. What is said before the answer is heard joins
   the same turn.
-- A request Home Assistant understands goes to it first ([Assist first](/docs/home/#assist-first)).
-- The satellite shows it heard (a thinking cue), and again if the first words take more than 4 s.
+- A satellite allowed `device.acknowledge` shows it heard (a thinking cue), and again if the first
+  words take more than 4 s.
+- A quick action Home Assistant understands goes to it first ([Assist first](/docs/home/#assist-first)).
 - Nestor speaks while the model writes: give `agent.spoken` a fast model.
-- When no model answers, or transcription or speech fails, the satellite shows a short error sign:
+- When no model answers, or transcription or speech fails, that satellite shows a short error sign:
   nothing is said in another voice ([One voice](/docs/agent/#one-voice)).
 - A satellite with a screen shows the words as they are said.
 - The conversation stays open after the answer: say something else without the wake word. It ends
@@ -174,4 +175,4 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
   other. The time stops while someone speaks, so an "um" or a pause to think does not use it up. Talk
   not meant for Nestor gets no answer and does not keep it open. Once closed, the wake word opens it
   again.
-- Interruptions, failures and the rest: [A turn](/docs/agent/#a-turn).
+- Interruptions and the rest: [A turn](/docs/agent/#a-turn).
