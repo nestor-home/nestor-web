@@ -23,7 +23,7 @@ Only `persona`, `household`, `models` and `channels` are required.
 
 | Section      | Sets                                                                        | Page                                                 |
 | ------------ | --------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `persona`    | the assistant’s name and character, the household’s language and time zone  | [Language and time](#language-and-time)              |
+| `persona`    | the assistant’s name and character, the household’s languages and time zone | [Languages and time](#languages-and-time)            |
 | `household`  | the people, and the accounts channels recognise them by                     | [The household](#the-household)                      |
 | `models`     | every model, under names you choose                                         | [Models](/docs/models/)                              |
 | `agent`      | which model holds each role                                                 | [Roles](/docs/models/#roles)                         |
@@ -64,19 +64,25 @@ household:
 
 Satellites have no account ([Speakers](/docs/agent/speakers/)).
 
-## Language and time
+## Languages and time
 
-English and UTC by default. In French:
+English and UTC by default. For a household that speaks French, and English now and then:
 
 ```yaml
 persona:
-  locale: fr # its fixed phrases, and the admin's default language
-  language: French # the language it answers in by default
+  languages: [fr-FR, en-GB] # the most spoken first
   timezone: Europe/Paris # quiet hours, alerts, dates in memories
 ```
 
-The assistant answers in the language it is spoken or written to, `language` otherwise. The voice
-hears what its [transcription model](/docs/voice/) recognises.
+`languages` lists BCP 47 tags, one per language. The first is the household's language: the admin's
+by default, its fixed texts, and the answers when nothing says otherwise.
+
+- Transcription listens for these languages only, as far as its provider can
+  ([Voice](/docs/voice/#choose-providers)).
+- In writing, the assistant answers in the language it is written to.
+- A spoken conversation starts in the first language. It moves to another of the list once someone
+  says a whole turn in it, three words or more, and stays there: a few words heard as another language
+  change nothing. The answers follow it, and so does [Home Assistant](/docs/home/#assist-first).
 
 ## Keys and secrets
 

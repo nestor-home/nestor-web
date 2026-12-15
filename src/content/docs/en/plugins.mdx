@@ -148,9 +148,11 @@ The admin's **System** page lists each part, its health and its package.
 - **Settings**: a Pydantic model. `SecretStr` takes a key (`${NAME}` or `${secret:name}`,
   [Keys and secrets](/docs/configuration/#keys-and-secrets)); `RequiredSecret` (`nestor.runtime`)
   also refuses an empty one.
-- **`Services`**: the data folder, the household's language, models by name (`services.model(...)`).
-- **Tool risk**: `read`, `write` or `sensitive` (confirmed first,
-  [Sensitive actions](/docs/agent/speakers/#sensitive-actions)). A slow tool goes on in the
+- **`Services`**: the data folder, the household's languages (`services.languages`, its own first:
+  what a transcription model listens for), models by name (`services.model(...)`).
+- **Tool risk**: `read`, `write`, `sensitive` (done at once on a satellite, confirmed first elsewhere)
+  or `restricted` (never from a satellite), [Sensitive actions](/docs/agent/speakers/#sensitive-actions).
+  A slow tool goes on in the
   background ([Tools](/docs/agent/#tools)).
 - **Lifecycle**: `start`, `close`, `health`, and `notes` (how it runs now, in English, for the model).
 - **Optional dependencies**: import them in `build`; `Plugin(..., requires="my-package[extra]")`

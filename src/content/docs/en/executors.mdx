@@ -25,7 +25,8 @@ Under `executors` in `nestor.yaml`:
 | `kind`        | `hermes`, `codex` or `claude-code`; also the executor's name                                   |
 | `name`        | needed only to tell apart two executors of the same kind                                       |
 | `description` | what the agent may hand over: write what this executor can really do                           |
-| `sensitive`   | `true` for an executor with real power (a server, a network): a task started or redirected from a shared device is confirmed in writing first |
+| `sensitive`   | `true` for an executor with real power (a server, a network): a task started or redirected by an alert is confirmed in writing first |
+| `never_from_satellites` | `true`: its tasks are started or redirected from one's own account only, never from a satellite |
 | `archive_after_days` | `30`: a finished task left alone that long is archived; empty, never                      |
 
 ## A task, turn by turn
