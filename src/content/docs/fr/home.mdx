@@ -133,8 +133,10 @@ valeurs, casse ignorée :
 
 Demandée sur un satellite, elle est faite tout de suite, quelle que soit la personne qui parle : le
 satellite répond de la pièce. Demandée depuis le compte de quelqu’un, par une alerte, ou entendue par
-un satellite après une réponse sans le mot de réveil, la personne la confirme d’abord
-([Locuteurs](/fr/docs/agent/speakers/#actions-sensibles)). Lire un état n’est jamais sensible. Une liste donnée remplace son défaut ; ajoutez les noms dans votre langue :
+un satellite après une réponse sans le mot de réveil, la personne la confirme d’abord, sauf si le
+[filtre d’écoute](/fr/docs/voice/#le-filtre-découte) dit qu’elle était adressée à Nestor
+([Locuteurs](/fr/docs/agent/speakers/#actions-sensibles)). Lire un état n’est jamais sensible. Une
+liste donnée remplace son défaut ; ajoutez les noms dans votre langue :
 
 ```yaml
 home:

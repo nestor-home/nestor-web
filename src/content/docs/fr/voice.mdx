@@ -204,7 +204,10 @@ agent:
 | `agent.addressed`        |        | le modèle qui décide si ce qu’un satellite a entendu était dit à Nestor             |
 | `agent.addressed_wait_s` | `1`    | les secondes que la réponse l’attend ; au-delà, les mots comptent comme dits à Nestor |
 
-Un « non » net et à temps garde Nestor silencieux, et le journal dit que le filtre n’a entendu personne
-lui parler. Un échec, un retard ou toute autre réponse laisse partir la réponse : rater une demande
-coûte plus cher qu’une réponse dont personne ne voulait. Ses appels apparaissent sous
+Un « non » net et à temps garde Nestor silencieux, et le journal dit que le filtre n’a entendu
+personne lui parler. Un « oui » net et à temps vaut le mot de réveil : une
+[action sensible](/fr/docs/agent/speakers/#actions-sensibles) demandée alors est faite tout de suite.
+Un échec, un retard ou toute autre réponse laisse partir la réponse, car rater une demande coûte plus
+cher qu’une réponse dont personne ne voulait, mais une action sensible est alors confirmée par écrit,
+comme sans filtre. Ses appels apparaissent sous
 **filtre d’écoute** dans [Coûts](/fr/docs/costs/).

@@ -71,16 +71,17 @@ l’enregistrement ou plus tard sur la page de la personne, qui propose aussi
 Une voix ou un prénom ne prouvent jamais qui parle, et un satellite répond de sa pièce, jamais d’une
 personne. C’est donc l’endroit où une action est demandée qui décide de ce qu’elle demande :
 
-| Demandée                                                               | `sensitive`                                      | `restricted`                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
-| sur un satellite                                                       | faite tout de suite, quelle que soit la personne | refusée : à demander depuis son compte    |
-| sur un satellite, après une réponse, sans le mot de réveil             | la personne confirme sur son compte              | refusée                                   |
-| sur un satellite, sur les données de quelqu’un (ses mails, son agenda) | la personne confirme sur son compte              | refusée                                   |
-| depuis son propre compte (une messagerie, le chat de l’admin)          | la personne confirme dans la conversation        | la personne confirme dans la conversation |
-| par une alerte                                                         | la personne confirme par écrit                   | la personne confirme par écrit            |
+| Demandée                                                               | `sensitive`                                                                                                         | `restricted`                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| sur un satellite                                                       | faite tout de suite, quelle que soit la personne                                                                    | refusée : à demander depuis son compte    |
+| sur un satellite, après une réponse, sans le mot de réveil             | la personne confirme sur son compte ; faite tout de suite si le filtre d’écoute dit qu’elle était adressée à Nestor | refusée                                   |
+| sur un satellite, sur les données de quelqu’un (ses mails, son agenda) | la personne confirme sur son compte                                                                                 | refusée                                   |
+| depuis son propre compte (une messagerie, le chat de l’admin)          | la personne confirme dans la conversation                                                                           | la personne confirme dans la conversation |
+| par une alerte                                                         | la personne confirme par écrit                                                                                      | la personne confirme par écrit            |
 
 Une fois que le satellite a répondu, la conversation reste ouverte : ce qu’il entend ensuite peut être
-une discussion entre personnes, il n’en répond donc pas.
+une discussion entre personnes, il n’en répond donc que si le
+[filtre d’écoute](/fr/docs/voice/#le-filtre-découte) dit nettement que c’était adressé à Nestor.
 
 Pour confirmer, la personne répond sur son compte, par écrit ou sous **En cours** dans
 l’administration. Demandée dans une conversation sur son compte, Nestor pose la question sur place, et

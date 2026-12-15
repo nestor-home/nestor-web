@@ -205,5 +205,7 @@ agent:
 | `agent.addressed_wait_s` | `1`     | the seconds the answer waits for it; past them, the words count as said to Nestor |
 
 A clear "no" in time keeps Nestor silent, and the journal says the filter heard nobody speak to it. A
-failure, a delay or any other answer lets the answer out: missing a request costs more than an answer
-nobody wanted. Its calls show under **listening filter** in [Costs](/docs/costs/).
+clear "yes" in time counts as the wake word: a [sensitive action](/docs/agent/speakers/#sensitive-actions)
+asked then is done at once. A failure, a delay or any other answer lets the answer out, since missing
+a request costs more than an answer nobody wanted, but a sensitive action is then confirmed in
+writing, as without a filter. Its calls show under **listening filter** in [Costs](/docs/costs/).

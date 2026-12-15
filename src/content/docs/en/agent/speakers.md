@@ -67,16 +67,17 @@ than they help. Turn it on when recording or later on the person's page, which a
 A voice or a name never proves who speaks, and a satellite stands for its room, never for a person.
 So where an action is asked decides what it needs:
 
-| Asked                                                              | `sensitive`                             | `restricted`                            |
-| ------------------------------------------------------------------ | --------------------------------------- | --------------------------------------- |
-| on a satellite                                                     | done at once, whoever speaks            | refused: ask for it from your account   |
-| on a satellite, after an answer, without the wake word             | the person confirms on their account    | refused                                 |
-| on a satellite, on someone's own data (their mail, their calendar) | the person confirms on their account    | refused                                 |
-| on one's own account (a messaging app, the admin's chat)           | the person confirms in the conversation | the person confirms in the conversation |
-| by an alert                                                        | the person confirms in writing          | the person confirms in writing          |
+| Asked                                                              | `sensitive`                                                                                           | `restricted`                            |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| on a satellite                                                     | done at once, whoever speaks                                                                          | refused: ask for it from your account   |
+| on a satellite, after an answer, without the wake word             | the person confirms on their account; done at once if the listening filter says it was said to Nestor | refused                                 |
+| on a satellite, on someone's own data (their mail, their calendar) | the person confirms on their account                                                                  | refused                                 |
+| on one's own account (a messaging app, the admin's chat)           | the person confirms in the conversation                                                               | the person confirms in the conversation |
+| by an alert                                                        | the person confirms in writing                                                                        | the person confirms in writing          |
 
 Once a satellite has answered, the conversation stays open: what it hears next may be people talking
-to each other, so it does not vouch for that.
+to each other, so it vouches for it only when the [listening filter](/docs/voice/#the-listening-filter)
+clearly says it was said to Nestor.
 
 To confirm, the person answers on their account, in writing or under **Ongoing** in the admin. Asked
 in a conversation on their account, Nestor asks right there, and only their next message can confirm
