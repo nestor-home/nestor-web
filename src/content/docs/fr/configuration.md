@@ -23,7 +23,7 @@ Seules `persona`, `household`, `models` et `channels` sont obligatoires.
 
 | Section      | Règle                                                                                     | Page                                                        |
 | ------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `persona`    | le nom et le caractère de l’assistant, la langue et le fuseau du foyer                    | [Langue et heure](#langue-et-heure)                         |
+| `persona`    | le nom et le caractère de l’assistant, les langues et le fuseau du foyer                  | [Langues et heure](#langues-et-heure)                       |
 | `household`  | les personnes, et comment chaque canal les reconnaît                                      | [Le foyer](#le-foyer)                                       |
 | `models`     | tous les modèles, sous des noms que vous choisissez                                       | [Modèles](/fr/docs/models/)                                 |
 | `agent`      | quel modèle tient chaque rôle                                                             | [Rôles](/fr/docs/models/#rôles)                             |
@@ -64,19 +64,26 @@ household:
 
 Les satellites n’ont pas de compte ([Locuteurs](/fr/docs/agent/speakers/)).
 
-## Langue et heure
+## Langues et heure
 
-Anglais et UTC par défaut. En français :
+Anglais et UTC par défaut. Pour un foyer qui parle français, et anglais de temps en temps :
 
 ```yaml
 persona:
-  locale: fr # ses phrases fixes, et la langue par défaut de l'administration
-  language: French # la langue de ses réponses par défaut
+  languages: [fr-FR, en-GB] # la plus parlée d'abord
   timezone: Europe/Paris # heures calmes, alertes, dates des souvenirs
 ```
 
-L’assistant répond dans la langue qu’on lui parle ou écrit, sinon dans `language`. La voix entend ce
-que reconnaît son [modèle de transcription](/fr/docs/voice/).
+`languages` liste des étiquettes BCP 47, une par langue. La première est la langue du foyer : celle de
+l’administration par défaut, de ses textes fixes, et des réponses quand rien ne dit le contraire.
+
+- La transcription écoute ces langues seulement, autant que son fournisseur le permet
+  ([Voix](/fr/docs/voice/#choisir-les-fournisseurs)).
+- À l’écrit, l’assistant répond dans la langue qu’on lui écrit.
+- Une conversation parlée commence dans la première langue. Elle passe à une autre de la liste dès que
+  quelqu’un y dit un tour entier, trois mots ou plus, et y reste : quelques mots entendus dans une autre
+  langue n’y changent rien. Les réponses la suivent, et [Home Assistant](/fr/docs/home/#assist-dabord)
+  aussi.
 
 ## Clés et secrets
 

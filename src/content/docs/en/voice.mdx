@@ -46,10 +46,10 @@ channels:
       speech: voice
 ```
 
-`voice_id` is any voice of your library, and speaks every language. Transcription recognises the
-language of each turn; `languages` (`[fr, en]`) names those to expect, the most heard first. Voice
-messages go through `file_model` (`scribe_v2`), in the language listed when there is only one, else
-in the one found.
+`voice_id` is any voice of your library, and speaks every language. Transcription listens for the
+household's [languages](/docs/configuration/#languages-and-time), the first one first, and says which
+one each turn was said in. Voice messages go through `file_model` (`scribe_v2`), in the household's
+language when it speaks only one, else in the one found.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="openai">
@@ -74,14 +74,17 @@ models:
     voice: alloy
 ```
 
-A voice message is heard in the language found, or in `language` when set. The live voice hears
-`language`, else the household's. It hears a turn once it ends, which delays the first words.
+These APIs take one language or none. The live voice hears every turn in the household's first
+[language](/docs/configuration/#languages-and-time), and only once the turn ends, which delays the
+first words. A voice message is heard in the household's language when it speaks only one, else in the
+one the API finds.
 
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="nvidia">
 
 Parakeet TDT v3 hears 25 European languages locally, no key. Needs `nestor-home[voice,voice-id]`, a
-0.5 GB download and about 1 GB of memory.
+0.5 GB download and about 1 GB of memory. It finds the language by itself and does not say which, so a
+spoken conversation stays in the household's first language.
 
 ```yaml
 models:
@@ -111,7 +114,8 @@ models:
 </ProviderSetup>
 <ProviderSetup kind="speech" brand="whisper">
 
-Whisper hears locally through an OpenAI-compatible server (speaches, whisper.cpp), no key.
+Whisper hears locally through an OpenAI-compatible server (speaches, whisper.cpp), no key, with the
+languages of any OpenAI-compatible API.
 
 ```yaml
 models:
@@ -162,6 +166,12 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
   does not: a pause to find a word does not cut it. What is said before the answer is heard joins
   the same turn.
+- The answer starts at the first pause, before Nestor knows the sentence is over, and Home Assistant
+  looks at the words at the same time. Nothing is heard or done until the turn ends on the same words.
+  If the person goes on, that answer is dropped and only what its model cost remains
+  ([Costs](/docs/costs/)).
+- Transcription listens for the household's languages, and the conversation keeps its language
+  ([Languages](/docs/configuration/#languages-and-time)).
 - A satellite allowed `device.acknowledge` shows it heard (a thinking cue), and again if the first
   words take more than 4 s.
 - A quick action Home Assistant understands goes to it first when the satellite can show it was done
@@ -174,6 +184,28 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
   when the person is done ("thanks, that's all", "be quiet"), when the link drops, or with nothing
   said to Nestor for `question_s` (8 s) after an answer that asks something, `idle_s` (4 s) after any
   other. The time stops while someone speaks, so an "um" or a pause to think does not use it up. Talk
-  not meant for Nestor gets no answer and does not keep it open. Once closed, the wake word opens it
-  again.
+  not meant for Nestor gets no answer and does not keep it open ([The listening
+  filter](#the-listening-filter)). Once closed, the wake word opens it again.
 - Interruptions and the rest: [A turn](/docs/agent/#a-turn).
+
+## The listening filter
+
+Once a satellite has answered, it keeps listening without the wake word, and may hear the TV or
+people talking to each other. The model then keeps silent when the words were not for it. A small,
+fast language model can decide that first, while the answer is written:
+
+```yaml
+agent:
+  addressed: quick # a language model of `models`
+```
+
+| Key                      | Default | What it does                                                                  |
+| ------------------------ | ------- | ----------------------------------------------------------------------------- |
+| `agent.addressed`        |         | the model that decides whether what a satellite heard was said to Nestor      |
+| `agent.addressed_wait_s` | `1`     | the seconds the answer waits for it; past them, the words count as said to Nestor |
+
+A clear "no" in time keeps Nestor silent, and the journal says the filter heard nobody speak to it. A
+clear "yes" in time counts as the wake word: a [sensitive action](/docs/agent/speakers/#sensitive-actions)
+asked then is done at once. A failure, a delay or any other answer lets the answer out, since missing
+a request costs more than an answer nobody wanted, but a sensitive action is then confirmed in
+writing, as without a filter. Its calls show under **listening filter** in [Costs](/docs/costs/).

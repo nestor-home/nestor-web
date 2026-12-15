@@ -149,10 +149,11 @@ La page **Système** de l’admin liste chaque partie, son état et son paquet.
 - **Réglages** : un modèle Pydantic. `SecretStr` reçoit une clé (`${NAME}` ou `${secret:name}`,
   [Clés et secrets](/fr/docs/configuration/#clés-et-secrets)) ; `RequiredSecret` (`nestor.runtime`)
   refuse en plus une clé vide.
-- **`Services`** : le dossier des données, la langue du foyer, les modèles par nom
-  (`services.model(...)`).
-- **Risque d’un outil** : `read`, `write` ou `sensitive` (confirmé d’abord,
-  [Actions sensibles](/fr/docs/agent/speakers/#actions-sensibles)). Un outil lent continue en
+- **`Services`** : le dossier des données, les langues du foyer (`services.languages`, la sienne
+  d’abord : ce qu’un modèle de transcription écoute), les modèles par nom (`services.model(...)`).
+- **Risque d’un outil** : `read`, `write`, `sensitive` (fait tout de suite sur un satellite, confirmé
+  d’abord ailleurs) ou `restricted` (jamais depuis un satellite),
+  [Actions sensibles](/fr/docs/agent/speakers/#actions-sensibles). Un outil lent continue en
   arrière-plan ([Les outils](/fr/docs/agent/#les-outils)).
 - **Cycle de vie** : `start`, `close`, `health`, et `notes` (comment elle tourne, en anglais, pour le
   modèle).

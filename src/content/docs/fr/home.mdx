@@ -75,9 +75,9 @@ Le serveur de Home Assistant n’est alors jamais sollicité et l’intégration
 Avec `mcp: false`, Home Assistant ne donne que la présence : Nestor n’ouvre aucune connexion MCP, et
 les appareils peuvent venir d’un serveur dans `tools`.
 
-Les actions sensibles ci-dessous valent pour tout serveur, sur les appels qui donnent un domaine, une
-classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments, ajoutez ses propres appels
-`sensitive`.
+Les [actions sensibles](#actions-sensibles) ci-dessous valent pour tout serveur, sur les appels qui
+donnent un domaine, une classe d’appareil ou un nom. Quand ses outils prennent d’autres arguments,
+ajoutez ses propres appels `sensitive` et `never_from_satellites`.
 
 ## Assist d’abord
 
@@ -87,8 +87,11 @@ toutes les langues qu’il parle, les appareils exposés, leurs alias et leurs p
 tout de suite, sans appel à un modèle, et n’est pas dite : le satellite hoche la tête ou sonne, et
 la conversation reste ouverte.
 
-Nestor demande dans la langue du foyer (`persona.locale` : `fr` pour `fr-FR`), quelle que soit celle
-de Home Assistant, et apprend ce que reconnaissent les mots avant que rien ne soit fait. Assist n’agit
+Nestor demande dans la langue de la conversation ([Langues](/fr/docs/configuration/#langues-et-heure) :
+`fr` pour `fr-FR`), quelle que soit celle de Home Assistant, et apprend ce que reconnaissent les mots
+avant que rien ne soit fait. Sur un satellite, il demande dès la première pause, pendant que le modèle
+commence sur les mêmes mots. Quand Home Assistant reconnaît une action, le modèle s’arrête, et Home
+Assistant la fait une fois le tour fini sur ces mots. Assist n’agit
 que si l’appareil qui a entendu la demande, ou sur lequel elle a été tapée, a reçu
 [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), car c’est ainsi qu’une action
 rapide montre qu’elle est faite. Dite ou tapée, la règle est la même ; les autres appareils de la
@@ -99,7 +102,7 @@ pièce n’y changent rien. Le modèle de Nestor prend le reste :
 - ce que Home Assistant ne comprend pas, ou a tenté sans y arriver : le modèle voit la tentative ;
 - une demande qui toucherait une cible d’[action sensible](#actions-sensibles), un appareil non exposé
   à Assist, ou passerait par un `intent_script` ou un déclencheur de phrase (ils peuvent tout faire) :
-  le modèle demande l’accord comme pour toute action ;
+  le modèle la prend, avec les mêmes règles que pour toute action ;
 - une demande venue d’une messagerie, du chat de l’admin ou d’un appareil qui ne montre aucun
   signal.
 
@@ -111,7 +114,7 @@ home:
   kind: home-assistant
   # …
   assist:
-    timeout_s: 3 # au-delà, le modèle répond
+    timeout_s: 3 # pour reconnaître puis agir, au-delà le modèle répond
 ```
 
 `assist: false` envoie toutes les demandes au modèle. Assist d’abord demande les actions de Home
@@ -119,8 +122,8 @@ Assistant lui-même : avec `mcp` réglé sur un autre serveur ou sur `false`, il
 
 ## Actions sensibles
 
-Une action sensible attend l’accord de la personne ([Locuteurs](/fr/docs/agent/speakers/)) : son
-domaine, sa classe d’appareil ou son nom contient l’une de ces valeurs, casse ignorée :
+Une action est sensible quand son domaine, sa classe d’appareil ou son nom contient l’une de ces
+valeurs, casse ignorée :
 
 | Clé              | Défaut                                    |
 | ---------------- | ----------------------------------------- |
@@ -128,7 +131,12 @@ domaine, sa classe d’appareil ou son nom contient l’une de ces valeurs, cass
 | `device_classes` | `garage`, `gate`, `door`                  |
 | `names`          | `lock`, `alarm`, `garage`, `gate`, `door` |
 
-Lire un état ne l’est jamais. Une liste donnée remplace son défaut ; ajoutez les noms dans votre langue :
+Demandée sur un satellite, elle est faite tout de suite, quelle que soit la personne qui parle : le
+satellite répond de la pièce. Demandée depuis le compte de quelqu’un, par une alerte, ou entendue par
+un satellite après une réponse sans le mot de réveil, la personne la confirme d’abord, sauf si le
+[filtre d’écoute](/fr/docs/voice/#le-filtre-découte) dit qu’elle était adressée à Nestor
+([Locuteurs](/fr/docs/agent/speakers/#actions-sensibles)). Lire un état n’est jamais sensible. Une
+liste donnée remplace son défaut ; ajoutez les noms dans votre langue :
 
 ```yaml
 home:
@@ -136,6 +144,17 @@ home:
   # …
   sensitive:
     names: [lock, garage, door, porte, portail]
+```
+
+`never_from_satellites` prend les mêmes clés, vide par défaut. Ce qu’il désigne n’est jamais fait
+depuis un satellite : la personne le demande depuis son propre compte et l’y confirme.
+
+```yaml
+home:
+  kind: home-assistant
+  # …
+  never_from_satellites:
+    domains: [alarm_control_panel]
 ```
 
 ## La carte de la maison
