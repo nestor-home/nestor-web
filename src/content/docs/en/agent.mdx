@@ -22,6 +22,21 @@ rebuilds open conversations, tasks, alerts and undelivered messages from the
 A **conversation** groups turns close in time. Once it ends, the model no longer rereads it;
 memories stay. Messages sent together are answered in order.
 
+A turn reads the latest 60 events of its conversation. A long one is summarized as it goes: once 40
+events have piled up since the last summary, the consolidation model sums up its start in the
+background, folding the earlier summary in, and the last 16 events or so stay word for word. The
+model then reads the summary, then the turns after it (`conversation.compacted`). No turn waits for
+it: until a summary is written, a turn reads the latest events.
+
+The three numbers are set under `agent`, each lower than the next:
+
+```yaml
+agent:
+  history_events: 60
+  compact_after_events: 40
+  compact_keeps_events: 16
+```
+
 Aloud, Nestor speaks while the model still writes. Any word stops it, or 1.2 s of speech, except an
 acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). When the model or a voice service fails, Nestor says so
 (`conversation.fallback`). On a satellite, what people say to each other gets no answer: the model
@@ -91,8 +106,7 @@ agent:
 | ---------------------- | ---------------------------------------- | --------------- |
 | `agent.spoken`         | answers aloud                            | `agent.written` |
 | `agent.written`        | answers in writing                       | `agent.spoken`  |
-| `agent.titles`         | titles each chat                         | `agent.written` |
 | `alerts.model`         | sorts incoming items for the alerts      | `agent.written` |
-| `memory.consolidation` | summarises each finished conversation    | `agent.written` |
+| `memory.consolidation` | summarises each finished conversation, and the start of a long one | `agent.written` |
 
 All roles: [Models](/docs/models/).
