@@ -22,6 +22,13 @@ conversations ouvertes, les tâches, les alertes et les messages non livrés.
 Une **conversation** regroupe les tours proches dans le temps. Finie, le modèle ne la relit plus ; les souvenirs restent. Des messages envoyés ensemble reçoivent
 leurs réponses dans l’ordre.
 
+Un tour lit les 60 derniers événements de sa conversation. Une conversation longue est résumée au
+fil de l’eau : dès que 40 événements se sont accumulés depuis le dernier résumé, le modèle de
+consolidation résume son début en arrière-plan, en y reprenant le résumé précédent, et les 16 derniers
+événements environ restent mot pour mot. Le modèle lit ensuite le résumé, puis les tours qui le
+suivent (`conversation.compacted`). Aucun tour ne l’attend : tant qu’aucun résumé n’est écrit, un tour
+lit les derniers événements.
+
 À l’oral, Nestor parle pendant que le modèle écrit encore. Tout mot l’arrête, ou 1,2 s de parole,
 sauf un acquiescement (« ouais », « mmh », « yeah », « ok », en français ou en anglais). Quand le modèle ou un service de voix tombe,
 Nestor le dit (`conversation.fallback`). Sur un satellite, ce que les personnes se disent entre elles
@@ -93,8 +100,7 @@ agent:
 | ---------------------- | ------------------------------------- | --------------- |
 | `agent.spoken`         | répondre à l’oral                     | `agent.written` |
 | `agent.written`        | répondre à l’écrit                    | `agent.spoken`  |
-| `agent.titles`         | titrer chaque discussion              | `agent.written` |
 | `alerts.model`         | trier ce qui arrive pour les alertes  | `agent.written` |
-| `memory.consolidation` | résumer chaque conversation finie     | `agent.written` |
+| `memory.consolidation` | résumer chaque conversation finie, et le début d’une longue | `agent.written` |
 
 Tous les rôles : [Modèles](/fr/docs/models/).

@@ -1,30 +1,29 @@
 ---
 title: Channels
-description: How people reach Nestor, from the admin’s chat, a messaging app or satellites, what they can send, and what they can name with @.
+description: How people reach Nestor, from their thread in the admin, a messaging app or satellites, what they can send, and what they can name with @.
 ---
 
-import AdminShot from "@/components/docs/AdminShot.astro";
 import ProviderSetup from "@/components/docs/ProviderSetup.astro";
 import Providers from "@/components/docs/Providers.astro";
+import Steps from "@/components/docs/Steps.astro";
 
 All `channels` share one agent and one memory. To talk aloud, see [Voice](/docs/voice/).
-
-<AdminShot name="talk" locale="en" alt="Talk, the admin's chat: one thread per discussion" />
 
 ## Choose channels
 
 <Providers kind="channel" locale="en">
 <ProviderSetup kind="channel" brand="chat">
 
-The admin's **Chat**, added by `nestor init`:
+The web: one thread with Nestor in the admin for each person with an account. Added by
+`nestor init`:
 
 ```yaml
 channels:
   - kind: web
 ```
 
-Each chat has its own [title](/docs/models/#roles). **Stop** ends an answer; leaving the page does
-not. A task's result lands in the chat that asked. Open to admin accounts linked to a person.
+Nestor also writes there to whoever has no `reach`. **Stop** ends an answer; leaving the page does
+not. Unread messages, notifications and the app: [your thread with Nestor](#your-thread-with-nestor).
 
 </ProviderSetup>
 <ProviderSetup kind="channel" brand="telegram">
@@ -198,6 +197,79 @@ Body: `{"to", "text", "attachments"}`, each attachment with `kind` (`image`, `vo
 </ProviderSetup>
 </Providers>
 
+## Your thread with Nestor
+
+Each account linked to someone of the household has one thread with Nestor, for good. It is the
+first entry of the admin's menu, under the assistant's name. Conversations follow one another in it:
+each ends after 4 hours without a message (`conversation_ends_after_s`), as on any channel.
+
+| In the thread                                                        | When                                                     |
+| -------------------------------------------------------------------- | -------------------------------------------------------- |
+| the answers to what you write there                                  | always                                                   |
+| what Nestor writes to you: an alert, a message passed on, a result asked for aloud once the conversation is over | you have no `reach`, and it is [written](/docs/agent/initiative/#where-it-arrives) |
+
+With a `reach`, Nestor writes there instead, and the thread does not show it. Someone with neither
+a `reach` nor an account has nowhere to be written to: Nestor speaks to them on a satellite when
+presence allows, otherwise the message is journaled as not passed on (`initiative.undeliverable`,
+reason `nowhere`) and never brought back.
+
+The menu counts Nestor's messages you have not seen yet, for each account. A **New messages** line
+shows where you left off, and older messages load as you scroll up.
+
+### Notifications
+
+Messages Nestor writes in your thread ring on your phone or computer, even with the admin closed.
+
+<Steps>
+
+1. Open the account menu, then **Notifications**.
+2. Choose **Turn on for this device**, and allow notifications when the browser asks.
+
+</Steps>
+
+| Needs                    | Why                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `NESTOR_SECRET_KEY`      | the vault keeps the key every notification is signed with                                       |
+| the admin on https       | browsers allow notifications only on https pages and on `localhost`; from a phone, open the admin at its https [`public_url`](/docs/configuration/#the-admin) |
+| iPhone or iPad           | iOS 16.4 or later, with the admin added to the home screen (**Share**, **Add to Home Screen**) and opened from there |
+
+| Case                                 | Then                                                        |
+| ------------------------------------ | ----------------------------------------------------------- |
+| private content, such as a mail      | the notification shows only its subject                     |
+| the thread is in front of you        | nothing rings                                               |
+| your own messages                    | never ring                                                  |
+| quiet hours                          | change nothing: the device's settings decide how it rings   |
+| a disabled account                   | its devices are removed                                     |
+| a device its push service forgot     | removed too                                                 |
+
+The same dialog lists your devices and turns any of them off. Each notification is encrypted for
+its device (RFC 8291): the browser's push service cannot read it. The journal records
+`push.subscribed`, `push.unsubscribed`, `push.expired` and `push.sent`.
+
+### As an app
+
+The admin installs as an app named after the assistant: from the browser's install option on a
+computer or Android, from **Share**, **Add to Home Screen** on an iPhone. It opens in its own window,
+and a notification opens the thread.
+
+### API
+
+Scope `agent.chat`, for an account linked to a person (`403` otherwise); `404` without a `web`
+channel.
+
+| Route                                  | Does                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /api/v1/chat`                     | the thread a page at a time from the newest (`before`, `limit` up to 200), and what is unread |
+| `GET /api/v1/chat/unread`              | how far it was read, and how many of Nestor's messages came since                      |
+| `POST /api/v1/chat/seen`               | marks it read up to `position`; never moves back                                       |
+| `POST /api/v1/chat/messages`           | writes in it and streams the answer as NDJSON; `409` while the last answer is still being written |
+| `GET /api/v1/chat/answer`              | follows the answer being written, from its start; `204` when there is none             |
+| `POST /api/v1/chat/stop`               | stops it; what was written stays                                                       |
+| `POST /api/v1/chat/viewing`            | the thread is in front of the person: nothing rings for 45 s                           |
+| `GET /api/v1/chat/mentions`            | what `@` can name                                                                      |
+| `GET`, `POST /api/v1/push/devices`     | the caller's devices that take notifications; adding one turns them on                  |
+| `DELETE /api/v1/push/devices/{id}`     | turns one off                                                                          |
+
 ## Who is who
 
 Each person's [`accounts`](/docs/configuration/#the-household); send-only channels take a `reach`.
@@ -218,8 +290,8 @@ Each person's [`accounts`](/docs/configuration/#the-household); send-only channe
 
 ## Photos and voice messages
 
-Messaging channels and the admin's chat pass files on; the admin shows them in the journal. The
-chat takes 10 files of 20 MB per message.
+Messaging channels and the thread in the admin pass files on; the admin shows them in the journal.
+The thread takes 10 files of 20 MB per message.
 
 | Received        | What Nestor does                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
