@@ -29,6 +29,15 @@ consolidation résume son début en arrière-plan, en y reprenant le résumé pr
 suivent (`conversation.compacted`). Aucun tour ne l’attend : tant qu’aucun résumé n’est écrit, un tour
 lit les derniers événements.
 
+Les trois nombres se règlent sous `agent`, chacun plus petit que le suivant :
+
+```yaml
+agent:
+  history_events: 60
+  compact_after_events: 40
+  compact_keeps_events: 16
+```
+
 À l’oral, Nestor parle pendant que le modèle écrit encore. Tout mot l’arrête, ou 1,2 s de parole,
 sauf un acquiescement (« ouais », « mmh », « yeah », « ok », en français ou en anglais). Quand le modèle ou un service de voix tombe,
 Nestor le dit (`conversation.fallback`). Sur un satellite, ce que les personnes se disent entre elles
