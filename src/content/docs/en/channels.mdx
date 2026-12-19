@@ -320,6 +320,28 @@ with one name are told apart by their address: `@calendar-alex`, `@calendar-alex
 - A name that matches nothing, or an e-mail address, stays a word.
 - Each person names only what they may use.
 
+## While Nestor answers
+
+Only the agent writes in Nestor's name ([One voice](/docs/agent/#one-voice)). Around its words, each
+channel shows what it can:
+
+| Channel                        | While the agent works                                    | When no model answers                        |
+| ------------------------------ | -------------------------------------------------------- | -------------------------------------------- |
+| Telegram, Discord, Matrix      | "typing…", from the moment the message reaches the agent | the channel's `apology`                      |
+| Slack, Signal, WhatsApp, Email | nothing                                                  | the channel's `apology`                      |
+| the admin's chat               | the message waits for its answer                         | the chat says the assistant could not answer |
+| OpenAI API                     | nothing                                                  | an error, `assistant_failed` (503, or an `error` event when streamed) |
+
+The apology is a notice of the app, not words of the assistant. By default it is "Sorry, something
+went wrong. Can you try again?" in the household's language; it is also sent for a message
+without text whose files could not be fetched. Set your own, or `""` for none:
+
+```yaml
+channels:
+  - kind: telegram
+    apology: "Nestor could not answer. Try again in a moment."
+```
+
 ## When a conversation ends
 
 After a silence, the next message starts a new conversation.
@@ -329,4 +351,4 @@ After a silence, the next message starts a new conversation.
 | aloud   | 5 minutes |
 | written | 4 hours   |
 
-Change it with `conversation_ends_after_s` on the channel.
+Change it with `conversation_ends_after_s` on the channel, up to one week.

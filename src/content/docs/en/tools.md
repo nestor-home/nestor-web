@@ -85,8 +85,15 @@ tools:
 | `risks`              | sets a tool's risk: `read`, `write` or `sensitive`                                                                    |
 | `sensitive`          | asks for a confirmation when an argument holds a given value: `{tool: delete_issue, arguments: {project: [billing]}}` |
 | `headers`            | adds HTTP headers, kept secret like the token                                                                         |
+| `always`             | `true` offers its tools in every request to the model                                                                 |
 
 Without `risks` or `sensitive`, no tool of the server asks for a confirmation.
+
+Its tools are kept aside, so that each request stays small: the model knows the server's name and
+calls `find_tools` with a few words when none of the tools it has fits. Up to eight matches come with
+their description and stay offered for the rest of the conversation; the next conversation starts
+without them. `always: true` suits a server used in most conversations. The home's
+[actions server](/docs/home/#the-actions-server) and those connected in the admin are always offered.
 
 ## Feeds, pages and webhooks
 

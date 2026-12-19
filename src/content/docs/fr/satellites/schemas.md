@@ -49,11 +49,11 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | appareil   | la personne l’a coupé                              |
 | [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | cœur       | écouter la réponse à ce qui vient d’être dit       |
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | cœur       | se rendormir                                       |
-| `intent.wake_word`                                                                     | cœur       | guetter le nouveau mot de réveil du foyer          |
-| `observation.wake_word`                                                                | appareil   | comment il guette le mot de réveil                 |
-| `intent.acknowledge`                                                                   | cœur       | une action rapide a réussi : hochement ou carillon |
-| `intent.tool.call`                                                                     | cœur       | lancer un de ses outils                            |
-| `observation.tool.result`                                                              | appareil   | ce qu’a donné l’outil, ou pourquoi il a échoué     |
+| [`intent.wake_word`](/schemas/satellite/1/intent.wake_word.json)                       | cœur       | guetter le nouveau mot de réveil du foyer          |
+| [`observation.wake_word`](/schemas/satellite/1/observation.wake_word.json)             | appareil   | comment il guette le mot de réveil                 |
+| [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | cœur       | un signal du tour : entendu, fait ou échoué        |
+| [`intent.tool.call`](/schemas/satellite/1/intent.tool.call.json)                       | cœur       | lancer un de ses outils                            |
+| [`observation.tool.result`](/schemas/satellite/1/observation.tool.result.json)         | appareil   | ce qu’a donné l’outil, ou pourquoi il a échoué     |
 
 ## Une copie dans un SDK
 

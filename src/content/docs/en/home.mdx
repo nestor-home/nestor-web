@@ -79,30 +79,35 @@ name. When its tools take other arguments, add its own `sensitive` calls.
 
 ## Assist first
 
-A spoken request goes first to Home Assistant's own conversation agent, the one Assist uses without a
-language model: its sentences in every language it speaks, the exposed devices, their aliases and
-areas. What it does is done at once, with no call to a model; what it does not understand goes on to
-Nestor's model, as always.
+A quick action asked of a satellite ("turn on the living room light") goes first to Home Assistant's
+own conversation agent, the one Assist uses without a language model: its sentences in every language
+it speaks, the exposed devices, their aliases and areas. It is done at once, with no call to a model,
+and not said: the satellite nods or chimes, and the conversation stays open.
 
-Nestor asks Home Assistant what the words match before anything is done. A request that would act on
-a [sensitive action](#sensitive-actions) target, on a device not exposed to Assist, or through an
-`intent_script` or a sentence trigger (they may do anything) goes to the model instead, which asks
-the go-ahead as for any action. Talk not meant for Nestor never reaches Assist.
+Nestor asks in the household's language (`persona.locale`: `fr` for `fr-FR`), whatever language Home
+Assistant itself uses, and learns what the words match before anything is done. Assist acts only when
+the device that heard the request, or had it typed on, was allowed
+[`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
+shows it was done. Said or typed, the rule is the same; other devices in the room do not change it.
+Nestor's model takes the rest:
 
-- A quick action that worked ("turn on the living room light") is not said on a satellite that can
-  show it with a nod or a chime ([`device.acknowledge`](/docs/satellites/protocol/)); elsewhere,
-  Home Assistant's short answer is spoken. The conversation stays open.
-- An answer ("what's the temperature in the kitchen?") or a failure is spoken.
-- The journal says which: done, answered or failed by the home, or left to the model and why. The
-  model sees what the home did on the next turn.
+- a question ("what's the temperature in the kitchen?"): its answer takes words, and every word is
+  the agent's ([One voice](/docs/agent/#one-voice));
+- what Home Assistant does not understand, or tried and failed: the model sees the attempt;
+- a request that would act on a [sensitive action](#sensitive-actions) target, on a device not exposed
+  to Assist, or through an `intent_script` or a sentence trigger (they may do anything): the model
+  asks the go-ahead as for any action;
+- a request from a messaging app, the admin's chat or a device that shows no signal.
+
+Talk not meant for Nestor never reaches Assist. The journal says what became of each request: done or
+failed by the home, or left to the model and why.
 
 ```yaml
 home:
   kind: home-assistant
   # …
   assist:
-    written: true          # typed requests too
-    channels: [satellites] # only these channels; all by default
+    timeout_s: 3 # past it, the model answers
 ```
 
 `assist: false` sends every request to the model. Assist first needs Home Assistant's own actions:
@@ -143,5 +148,6 @@ unknown to Nestor. Past 8,000 characters, the map leaves out the parts of each d
 devices that do not fit.
 
 A message names a device with `@`, like a room. In the admin, each room under **The house** shows
-what Nestor knows there. Who is home is told to Nestor only when someone of the household speaks, on
-their account or by their recognised voice.
+what Nestor knows there. Who is home is part of each turn's [situation](/docs/agent/#the-situation):
+someone signed in or recognised by their voice learns each person's room, and their place when it is
+shared; anyone else learns only who is home or away.

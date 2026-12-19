@@ -245,7 +245,8 @@ agent:
 ## Fallback
 
 When a model fails before answering, its `fallback` answers, in every role, and the journal says
-so. A fallback may have its own, and gets no pictures or documents it cannot take.
+so. A fallback may have its own, and gets no pictures or documents it cannot take. When the last
+one fails too, the turn shows it failed ([One voice](/docs/agent/#one-voice)).
 
 ```yaml
 models:

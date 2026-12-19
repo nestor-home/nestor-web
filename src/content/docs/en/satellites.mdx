@@ -174,7 +174,9 @@ library have no build.
 
 [`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) makes a Reachy Mini a satellite, on
 the Python SDK. It wakes on the household’s [wake word](#wake-word) (`--enter-to-talk` for Enter):
-its head rises and its antennas flick up. Asleep, its head is lowered.
+its head rises and its antennas flick up. Asleep, its head is lowered. It tilts its head when Nestor
+works on a request, nods when a quick action is done and shakes its head when no answer comes
+([signals](/docs/agent/#one-voice)).
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"

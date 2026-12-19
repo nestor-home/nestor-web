@@ -52,10 +52,10 @@ quelqu’un d’autre est plus grave, d’où CAM++ par défaut. Par tour, sur u
 
 ## Enregistrer une voix
 
-- **Dans l’administration** : page d’une personne, **Enregistrer ma voix**, lire cinq phrases. Exige
-  https ou localhost. Un propriétaire peut enregistrer quelqu’un sans compte.
-- **Sur un satellite** : dites « apprends à reconnaître ma voix », confirmez par écrit, répétez cinq
-  phrases.
+Une personne enregistre sa voix dans l’administration, connectée à son compte : sa page,
+**Enregistrer ma voix**, puis cinq phrases lues au micro du navigateur, d’un ordinateur ou d’un
+téléphone. Exige https ou localhost. Un propriétaire l’enregistre pour quelqu’un sans compte. Jamais
+sur un satellite : demandé à voix haute, Nestor dit où le faire.
 
 Nestor garde une empreinte vocale, jamais l’audio, hors du journal : la supprimer est définitif.
 
