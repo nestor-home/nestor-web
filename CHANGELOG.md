@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.8.8](https://github.com/nestor-home/nestor-web/compare/v0.8.7...v0.8.8) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update astro monorepo ([#224](https://github.com/nestor-home/nestor-web/issues/224)) ([be69f3e](https://github.com/nestor-home/nestor-web/commit/be69f3e53089b4a5896fb1ae3c238d65836918b7))
+* **deps:** update astro monorepo ([#227](https://github.com/nestor-home/nestor-web/issues/227)) ([9cae337](https://github.com/nestor-home/nestor-web/commit/9cae33794e740d34f1848a57dfa197dddc5d096d))
+* **deps:** update dependency astro to v7.5.2 ([#240](https://github.com/nestor-home/nestor-web/issues/240)) ([1247f9b](https://github.com/nestor-home/nestor-web/commit/1247f9b79a8893eadf220455495bf26e115e3f4a))
+* **deps:** update dependency lucide-react to v1.90.0 ([#226](https://github.com/nestor-home/nestor-web/issues/226)) ([6fc0649](https://github.com/nestor-home/nestor-web/commit/6fc06496ac1fa10c6f8af4a6ea8ba91e1fcaea34))
+* **deps:** update dependency lucide-react to v1.91.0 ([#228](https://github.com/nestor-home/nestor-web/issues/228)) ([c1d1b25](https://github.com/nestor-home/nestor-web/commit/c1d1b25c10ef9bbb3366ea2870eb9cba6a293d87))
+* **deps:** update dependency lucide-react to v1.92.0 ([#239](https://github.com/nestor-home/nestor-web/issues/239)) ([01c1880](https://github.com/nestor-home/nestor-web/commit/01c18801e6cf0accf4424f870ca4be48a6841fc3))
+* **deps:** update dependency lucide-react to v1.93.0 ([#241](https://github.com/nestor-home/nestor-web/issues/241)) ([350b7fb](https://github.com/nestor-home/nestor-web/commit/350b7fbe0a6e1dd84606add9ce4af819ff9ea717))
+* **deps:** update dependency lucide-react to v1.94.0 ([#244](https://github.com/nestor-home/nestor-web/issues/244)) ([707a28b](https://github.com/nestor-home/nestor-web/commit/707a28b278b52966a7c2ea9b79eaadcf3780482d))
+* **deps:** update dependency nestor-home to v0.22.3 ([#220](https://github.com/nestor-home/nestor-web/issues/220)) ([0234446](https://github.com/nestor-home/nestor-web/commit/02344460ccf5cb517c477b0255eb16b61f4cfdf5))
+* **deps:** update dependency simple-icons to v16.41.0 ([#232](https://github.com/nestor-home/nestor-web/issues/232)) ([ddf271f](https://github.com/nestor-home/nestor-web/commit/ddf271fc3c6c5500eccd0f6b2823794ed5410825))
+* **deps:** update fontsource monorepo to v5.3.2 ([#230](https://github.com/nestor-home/nestor-web/issues/230)) ([9d8a419](https://github.com/nestor-home/nestor-web/commit/9d8a41969f34cd153505295d664f3126b1c12ece))
+
+
+### Documentation
+
+* one thread with nestor on the web, compaction and notifications ([#238](https://github.com/nestor-home/nestor-web/issues/238)) ([e1573d1](https://github.com/nestor-home/nestor-web/commit/e1573d157a753b645ecf4e9475591493b98ae653))
+* the Rust SDK and its template need Rust 1.95 ([#234](https://github.com/nestor-home/nestor-web/issues/234)) ([88687df](https://github.com/nestor-home/nestor-web/commit/88687dfb27618d394e63a00135258cb26bd7330b))
+
 ## [0.8.7](https://github.com/nestor-home/nestor-web/compare/v0.8.6...v0.8.7) (2026-12-10)
 
 
