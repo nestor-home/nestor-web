@@ -81,15 +81,26 @@ tools:
     include: [search_issues, create_issue]
 ```
 
-| Clé                  | Ce qu’elle fait                                                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `include`, `exclude` | filtre ses outils                                                                                                               |
-| `risks`              | fixe le risque d’un outil : `read`, `write` ou `sensitive`                                                                      |
-| `sensitive`          | demande une confirmation quand un argument contient une valeur donnée : `{tool: delete_issue, arguments: {project: [billing]}}` |
-| `headers`            | ajoute des en-têtes HTTP, gardés secrets comme le jeton                                                                         |
-| `always`             | `true` propose ses outils dans chaque requête au modèle                                                                         |
+| Clé                     | Ce qu’elle fait                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `include`, `exclude`    | filtre ses outils                                                                                                             |
+| `risks`                 | fixe le risque d’un outil : `read`, `write`, `sensitive` ou `restricted`                                                      |
+| `sensitive`             | rend un appel sensible quand un argument contient une valeur donnée : `{tool: delete_issue, arguments: {project: [billing]}}` |
+| `never_from_satellites` | de même, pour les appels jamais faits depuis un satellite (`restricted`) ; aucun par défaut                                   |
+| `headers`               | ajoute des en-têtes HTTP, gardés secrets comme le jeton                                                                       |
+| `always`                | `true` propose ses outils dans chaque requête au modèle                                                                       |
 
-Sans `risks` ni `sensitive`, aucun outil du serveur ne demande de confirmation.
+Sans `risks`, `sensitive` ni `never_from_satellites`, aucun outil du serveur ne demande de
+confirmation. Un appel sensible demandé sur un satellite s’exécute tout de suite ; demandé depuis un
+compte ou par une alerte, la personne le confirme d’abord
+([Actions sensibles](/fr/docs/agent/speakers/#actions-sensibles)).
+
+Ses outils sont mis de côté, pour que chaque requête reste petite : le modèle connaît le nom du
+serveur et appelle `find_tools` avec quelques mots quand aucun de ses outils ne convient. Huit au plus
+arrivent avec leur description et restent proposés pour le reste de la conversation ; la suivante
+repart sans eux. `always: true` convient à un serveur utile dans la plupart des conversations. Le
+[serveur d’actions](/fr/docs/home/#le-serveur-dactions) de la maison et ceux connectés dans
+l’administration sont toujours proposés.
 
 Ses outils sont mis de côté, pour que chaque requête reste petite : le modèle connaît le nom du
 serveur et appelle `find_tools` avec quelques mots quand aucun de ses outils ne convient. Huit au plus

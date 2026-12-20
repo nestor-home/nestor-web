@@ -38,9 +38,12 @@ agent:
 ```
 
 Aloud, Nestor speaks while the model still writes. Any word stops it, or 1.2 s of speech, except an
-acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). On a satellite, what people
-say to each other gets no answer: the model keeps silent (`conversation.turn.withheld`, with its
-reason). Words said before the answer was heard join the turn in progress.
+acknowledgement ("mm-hmm", "yeah", "ouais", "ok", in English or French). On a satellite, the answer
+starts at the first pause and goes out once the turn ends on the same words
+([How a spoken turn goes](/docs/voice/#how-a-spoken-turn-goes)). What people say to each other gets no
+answer: the model, or the [listening filter](/docs/voice/#the-listening-filter), keeps it silent
+(`conversation.turn.withheld`, with its reason). Words said before the answer was heard join the turn
+in progress.
 
 ## The situation
 

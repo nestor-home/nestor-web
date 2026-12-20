@@ -74,8 +74,9 @@ Home Assistant's own server is then never asked, and needs no integration.
 With `mcp: false`, Home Assistant gives presence only: Nestor opens no MCP connection, and the
 devices can come from a server in `tools`.
 
-The sensitive actions below apply to any server, on the calls that give a domain, device class or
-name. When its tools take other arguments, add its own `sensitive` calls.
+The [sensitive actions](#sensitive-actions) below apply to any server, on the calls that give a
+domain, device class or name. When its tools take other arguments, add its own `sensitive` and
+`never_from_satellites` calls.
 
 ## Assist first
 
@@ -84,8 +85,11 @@ own conversation agent, the one Assist uses without a language model: its senten
 it speaks, the exposed devices, their aliases and areas. It is done at once, with no call to a model,
 and not said: the satellite nods or chimes, and the conversation stays open.
 
-Nestor asks in the household's language (`persona.locale`: `fr` for `fr-FR`), whatever language Home
-Assistant itself uses, and learns what the words match before anything is done. Assist acts only when
+Nestor asks in the conversation's language ([Languages](/docs/configuration/#languages-and-time):
+`fr` for `fr-FR`), whatever language Home Assistant itself uses, and learns what the words match
+before anything is done. On a satellite, it asks at the first pause, while the model starts on the
+same words. When Home Assistant recognises an action, the model stops, and Home Assistant does it once
+the turn ends on those words. Assist acts only when
 the device that heard the request, or had it typed on, was allowed
 [`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
 shows it was done. Said or typed, the rule is the same; other devices in the room do not change it.
@@ -96,7 +100,7 @@ Nestor's model takes the rest:
 - what Home Assistant does not understand, or tried and failed: the model sees the attempt;
 - a request that would act on a [sensitive action](#sensitive-actions) target, on a device not exposed
   to Assist, or through an `intent_script` or a sentence trigger (they may do anything): the model
-  asks the go-ahead as for any action;
+  takes it, under the same rules as any action;
 - a request from a messaging app, the admin's chat or a device that shows no signal.
 
 Talk not meant for Nestor never reaches Assist. The journal says what became of each request: done or
@@ -107,7 +111,7 @@ home:
   kind: home-assistant
   # …
   assist:
-    timeout_s: 3 # past it, the model answers
+    timeout_s: 3 # to recognise and act; past it, the model answers
 ```
 
 `assist: false` sends every request to the model. Assist first needs Home Assistant's own actions:
@@ -115,8 +119,8 @@ with `mcp` set to another server or to `false`, it is off.
 
 ## Sensitive actions
 
-A sensitive action waits for the person's go-ahead ([Speakers](/docs/agent/speakers/)): its
-domain, device class or name contains one of these values, ignoring case:
+An action is sensitive when its domain, device class or name contains one of these values, ignoring
+case:
 
 | Key              | Default                                   |
 | ---------------- | ----------------------------------------- |
@@ -124,7 +128,11 @@ domain, device class or name contains one of these values, ignoring case:
 | `device_classes` | `garage`, `gate`, `door`                  |
 | `names`          | `lock`, `alarm`, `garage`, `gate`, `door` |
 
-Reading a state never is. A list you set replaces its default; add names in your language:
+Asked on a satellite, it is done at once, whoever speaks: the satellite stands for the room. Asked
+from someone's account, by an alert, or heard by a satellite after an answer without the wake word,
+the person confirms it first, unless the [listening filter](/docs/voice/#the-listening-filter) says
+it was said to Nestor ([Speakers](/docs/agent/speakers/#sensitive-actions)). Reading a state never is
+sensitive. A list you set replaces its default; add names in your language:
 
 ```yaml
 home:
@@ -132,6 +140,17 @@ home:
   # …
   sensitive:
     names: [lock, garage, door, porte, portail]
+```
+
+`never_from_satellites` takes the same keys, empty by default. What it matches is never done from a
+satellite: the person asks for it from their own account and confirms it there.
+
+```yaml
+home:
+  kind: home-assistant
+  # …
+  never_from_satellites:
+    domains: [alarm_control_panel]
 ```
 
 ## The map of the house

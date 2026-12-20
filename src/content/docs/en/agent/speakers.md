@@ -64,10 +64,27 @@ than they help. Turn it on when recording or later on the person's page, which a
 
 ## Sensitive actions
 
-A voice or a name never authorises anything: the person confirms on their account, in writing or
-under **Ongoing** in the admin. Asked in a conversation on their account, Nestor asks right there,
-and only their next message can confirm it, never the model by itself. It then runs where it was
-asked; after five minutes without an answer, nothing happens.
+A voice or a name never proves who speaks, and a satellite stands for its room, never for a person.
+So where an action is asked decides what it needs:
 
-By default, locks, the alarm, garages, gates and doors need it; lights, heating, messages and
-alerts do not ([Home Assistant](/docs/home/#sensitive-actions)).
+| Asked                                                              | `sensitive`                                                                                           | `restricted`                            |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| on a satellite                                                     | done at once, whoever speaks                                                                          | refused: ask for it from your account   |
+| on a satellite, after an answer, without the wake word             | the person confirms on their account; done at once if the listening filter says it was said to Nestor | refused                                 |
+| on a satellite, on someone's own data (their mail, their calendar) | the person confirms on their account                                                                  | refused                                 |
+| on one's own account (a messaging app, the admin's chat)           | the person confirms in the conversation                                                               | the person confirms in the conversation |
+| by an alert                                                        | the person confirms in writing                                                                        | the person confirms in writing          |
+
+Once a satellite has answered, the conversation stays open: what it hears next may be people talking
+to each other, so it vouches for it only when the [listening filter](/docs/voice/#the-listening-filter)
+clearly says it was said to Nestor.
+
+To confirm, the person answers on their account, in writing or under **Ongoing** in the admin. Asked
+in a conversation on their account, Nestor asks right there, and only their next message can confirm
+it, never the model by itself. It then runs where it was asked; after five minutes without an answer,
+nothing happens.
+
+By default, locks, the alarm, garages, gates and doors are sensitive; lights, heating, messages and
+alerts are not. Nothing is restricted until you list it under `never_from_satellites`, for
+[Home Assistant](/docs/home/#sensitive-actions), an [MCP server](/docs/tools/#a-server-in-the-configuration)
+or an [executor](/docs/executors/#common-settings).

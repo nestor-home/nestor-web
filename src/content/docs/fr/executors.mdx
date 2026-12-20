@@ -25,7 +25,8 @@ Sous `executors` dans `nestor.yaml` :
 | `kind`        | `hermes`, `codex` ou `claude-code` ; c’est aussi le nom de l’exécutant              |
 | `name`        | seulement pour distinguer deux exécutants du même type                              |
 | `description` | ce que l’agent peut lui confier : écrivez ce que cet exécutant sait vraiment faire  |
-| `sensitive`   | `true` pour un exécutant aux vrais pouvoirs (un serveur, un réseau) : une tâche lancée ou réorientée depuis un appareil partagé est d’abord confirmée par écrit |
+| `sensitive`   | `true` pour un exécutant aux vrais pouvoirs (un serveur, un réseau) : une tâche lancée ou réorientée par une alerte est d’abord confirmée par écrit |
+| `never_from_satellites` | `true` : ses tâches se lancent ou se réorientent depuis son propre compte seulement, jamais depuis un satellite |
 | `archive_after_days` | `30` : une tâche finie laissée de côté aussi longtemps est archivée ; vide, jamais |
 
 ## Une tâche, tour après tour
