@@ -3,6 +3,7 @@ title: Channels
 description: How people reach Nestor, from their thread in the admin, a messaging app or satellites, what they can send, and what they can name with @.
 ---
 
+import AdminShot from "@/components/docs/AdminShot.astro";
 import ProviderSetup from "@/components/docs/ProviderSetup.astro";
 import Providers from "@/components/docs/Providers.astro";
 import Steps from "@/components/docs/Steps.astro";
@@ -202,6 +203,8 @@ Body: `{"to", "text", "attachments"}`, each attachment with `kind` (`image`, `vo
 Each account linked to someone of the household has one thread with Nestor, for good. It is the
 first entry of the admin's menu, under the assistant's name. Conversations follow one another in it:
 each ends after 4 hours without a message (`conversation_ends_after_s`), as on any channel.
+
+<AdminShot name="talk" locale="en" alt="Your thread with Nestor in the admin" />
 
 | In the thread                                                        | When                                                     |
 | -------------------------------------------------------------------- | -------------------------------------------------------- |
