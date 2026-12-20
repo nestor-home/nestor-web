@@ -1,32 +1,31 @@
 ---
 title: Canaux
-description: Comment on joint Nestor, depuis la discussion de l’admin, une messagerie ou des satellites, ce qu’on peut lui envoyer, et ce qu’on peut nommer avec @.
+description: Comment on joint Nestor, depuis le fil de l’admin, une messagerie ou des satellites, ce qu’on peut lui envoyer, et ce qu’on peut nommer avec @.
 ---
 
 import AdminShot from "@/components/docs/AdminShot.astro";
 import ProviderSetup from "@/components/docs/ProviderSetup.astro";
 import Providers from "@/components/docs/Providers.astro";
+import Steps from "@/components/docs/Steps.astro";
 
 Tous les `channels` partagent un même agent et une même mémoire. Pour parler à voix haute, voir
 [Voix](/fr/docs/voice/).
-
-<AdminShot name="talk" locale="fr" alt="Parler, le chat de l’admin : un fil par discussion" />
 
 ## Choisir les canaux
 
 <Providers kind="channel" locale="fr">
 <ProviderSetup kind="channel" brand="chat">
 
-La **Discussion** de l’admin, ajoutée par `nestor init` :
+Le web : un fil avec Nestor dans l’admin pour chaque personne qui a un compte. Ajouté par
+`nestor init` :
 
 ```yaml
 channels:
   - kind: web
 ```
 
-Chaque discussion a son [titre](/fr/docs/models/#rôles). **Arrêter** interrompt une réponse ;
-quitter la page, non. Le résultat d’une tâche arrive dans la discussion qui l’a demandée. Ouverte
-aux comptes de l’admin liés à une personne.
+Nestor y écrit aussi à qui n’a pas de `reach`. **Arrêter** interrompt une réponse ; quitter la page,
+non. Non-lus, notifications et application : [votre fil avec Nestor](#votre-fil-avec-nestor).
 
 </ProviderSetup>
 <ProviderSetup kind="channel" brand="telegram">
@@ -201,6 +200,83 @@ chez GitHub.
 </ProviderSetup>
 </Providers>
 
+## Votre fil avec Nestor
+
+Chaque compte lié à une personne du foyer a un seul fil avec Nestor, pour de bon. C’est la première
+entrée du menu de l’admin, au nom de l’assistant. Les conversations s’y suivent : chacune se termine
+après 4 heures sans message (`conversation_ends_after_s`), comme sur tout canal.
+
+<AdminShot name="talk" locale="fr" alt="Votre fil avec Nestor dans l’admin" />
+
+| Dans le fil                                                          | Quand                                                    |
+| -------------------------------------------------------------------- | -------------------------------------------------------- |
+| les réponses à ce que vous y écrivez                                 | toujours                                                 |
+| ce que Nestor vous écrit : une alerte, un message transmis, un résultat demandé à voix haute une fois la conversation finie | vous n’avez pas de `reach`, et il part [par écrit](/fr/docs/agent/initiative/#où-il-arrive) |
+
+Avec un `reach`, Nestor écrit là, et le fil ne le montre pas. Qui n’a ni `reach` ni compte n’a
+nulle part où lire : Nestor lui parle sur un satellite quand la présence le permet, sinon le message
+est journalisé comme non transmis (`initiative.undeliverable`, raison `nowhere`) et n’est jamais
+reproposé.
+
+Le menu compte les messages de Nestor que vous n’avez pas encore vus, pour chaque compte. Une ligne
+**Nouveaux messages** marque où vous en étiez, et les messages plus anciens se chargent quand vous
+remontez.
+
+### Notifications
+
+Les messages que Nestor écrit dans votre fil sonnent sur votre téléphone ou votre ordinateur, même
+admin fermée.
+
+<Steps>
+
+1. Ouvrez le menu du compte, puis **Notifications**.
+2. Choisissez **Activer sur cet appareil**, et autorisez les notifications quand le navigateur le
+   demande.
+
+</Steps>
+
+| Il faut                  | Pourquoi                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `NESTOR_SECRET_KEY`      | le coffre garde la clé qui signe chaque notification                                            |
+| l’admin en https         | les navigateurs n’autorisent les notifications que sur une page https et sur `localhost` ; depuis un téléphone, ouvrez l’admin à sa [`public_url`](/fr/docs/configuration/#administration) en https |
+| iPhone ou iPad           | iOS 16.4 ou plus récent, l’admin ajoutée à l’écran d’accueil (**Partager**, **Sur l’écran d’accueil**) et ouverte depuis là |
+
+| Cas                                          | Alors                                                |
+| -------------------------------------------- | ---------------------------------------------------- |
+| contenu privé, comme un mail                 | la notification ne montre que son sujet              |
+| le fil est devant vous                       | rien ne sonne                                        |
+| vos propres messages                         | ne sonnent jamais                                    |
+| heures calmes                                | rien ne change : les réglages de l’appareil décident |
+| un compte désactivé                          | ses appareils sont retirés                           |
+| un appareil que son service de push a oublié | retiré aussi                                         |
+
+La même fenêtre liste vos appareils et en désactive un. Chaque notification est chiffrée pour son
+appareil (RFC 8291) : le service de push du navigateur ne peut pas la lire. Le journal enregistre
+`push.subscribed`, `push.unsubscribed`, `push.expired` et `push.sent`.
+
+### Comme une application
+
+L’admin s’installe comme une application au nom de l’assistant : par l’option d’installation du
+navigateur sur un ordinateur ou sous Android, par **Partager**, **Sur l’écran d’accueil** sur
+iPhone. Elle s’ouvre dans sa propre fenêtre, et une notification ouvre le fil.
+
+### API
+
+Portée `agent.chat`, pour un compte lié à une personne (`403` sinon) ; `404` sans canal `web`.
+
+| Route                                  | Rôle                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /api/v1/chat`                     | le fil, une page à la fois depuis la fin (`before`, `limit` jusqu’à 200), et ce qui n’est pas lu |
+| `GET /api/v1/chat/unread`              | jusqu’où il a été lu, et combien de messages de Nestor sont arrivés depuis              |
+| `POST /api/v1/chat/seen`               | le marque lu jusqu’à `position` ; ne recule jamais                                     |
+| `POST /api/v1/chat/messages`           | y écrit et diffuse la réponse en NDJSON ; `409` tant que la réponse précédente s’écrit  |
+| `GET /api/v1/chat/answer`              | suit la réponse en cours depuis son début ; `204` quand il n’y en a pas                |
+| `POST /api/v1/chat/stop`               | l’arrête ; ce qui est écrit reste                                                      |
+| `POST /api/v1/chat/viewing`            | le fil est devant la personne : rien ne sonne pendant 45 s                             |
+| `GET /api/v1/chat/mentions`            | ce que `@` peut nommer                                                                 |
+| `GET`, `POST /api/v1/push/devices`     | les appareils de l’appelant qui reçoivent les notifications ; en ajouter un les active  |
+| `DELETE /api/v1/push/devices/{id}`     | en désactive un                                                                        |
+
 ## Qui est qui
 
 Les [`accounts`](/fr/docs/configuration/#le-foyer) de chaque personne ; les canaux qui ne font
@@ -222,8 +298,8 @@ qu’envoyer prennent un `reach`.
 
 ## Photos et messages vocaux
 
-Les messageries et la discussion de l’admin transmettent les fichiers ; l’admin les montre dans le
-journal. La discussion accepte 10 fichiers de 20 Mo par message.
+Les messageries et le fil de l’admin transmettent les fichiers ; l’admin les montre dans le
+journal. Le fil accepte 10 fichiers de 20 Mo par message.
 
 | Reçu               | Ce que fait Nestor                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |

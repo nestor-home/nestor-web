@@ -3,7 +3,7 @@
  * the speech services of the satellites’ voice, and the channels people reach Nestor through.
  * `available` ones have a setup, written in the page's content; `planned` ones show the shared
  * badge and a one-line note. The first of a kind is shown without JavaScript (the one `nestor init`
- * writes; for channels, the admin's chat). The messaging channels are the home page's own list
+ * writes; for channels, the admin's thread). The messaging channels are the home page's own list
  * (`lib/integrations.ts`), so the two pages never disagree.
  */
 import { INTEGRATIONS, type Integration } from "@/lib/integrations";
@@ -14,7 +14,7 @@ export type ProviderKind = "model" | "speech" | "channel";
 export interface Provider extends Integration {
   /** runs on the household's own machine */
   local?: boolean;
-  /** a Fluent message naming the tile, for what is not a brand (the admin's chat, the satellites) */
+  /** a Fluent message naming the tile, for what is not a brand (the admin's thread, the satellites) */
   label?: string;
 }
 

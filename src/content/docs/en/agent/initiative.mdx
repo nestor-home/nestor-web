@@ -64,15 +64,15 @@ the model's summary.
 
 An answer that comes back (a slow tool's result, a task's, a confirmation's) goes where it was asked:
 aloud while the spoken conversation goes on, in writing where it was written. Once a spoken
-conversation is over, or when it was asked from the admin, it is written where the person reads;
-someone with nowhere to write is found as below. It is never followed up.
+conversation is over, or when it was asked from another page of the admin, it is written where the
+person reads; someone with nowhere to write is found as below. It is never followed up.
 
 What Nestor brings by itself (an alert, a message passed on) goes where the **courier** decides,
 from [Home Assistant](/docs/home/) presence, and journals why.
 
 | The person                    | Nestor                                                        |
 | ----------------------------- | ------------------------------------------------------------- |
-| asked for writing, or is away | writes where they read (their `reach`)                        |
+| asked for writing, or is away | writes where they read: their `reach`, else their [thread in the admin](/docs/channels/#your-thread-with-nestor) |
 | is in a room with a satellite | speaks there                                                  |
 | is home, in no known room     | speaks through `initiative.main_room`, without listening      |
 | is in a room without one      | writes                                                        |
@@ -115,6 +115,7 @@ Only the agent's final answer goes out, never "let me check".
 | passed on       | it reached the person                               | it stays in the conversation's history |
 | nothing to tell | a check found nothing new                           | nothing sent, the reason journaled, never retried |
 | not passed on   | no channel took it, or the model could not write it | tried again at the next start          |
+| nowhere to go   | no place to say it nor to write it                  | journaled with reason `nowhere`, never brought back |
 
 Only an alert may end with nothing to tell. A request, a message, a confirmation and
 a failure are always told.
