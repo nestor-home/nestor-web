@@ -65,15 +65,16 @@ journal et l’administration gardent la raison de chaque sonnerie : son heure
 
 Une réponse qui revient (le résultat d’un outil lent, d’une tâche, d’une confirmation) va là où elle
 a été demandée : à voix haute tant que la conversation orale dure, par écrit là où on a écrit. Une
-fois la conversation orale finie, ou demandée depuis l’administration, elle part par écrit là où la
-personne lit ; qui n’a nulle part où lire est trouvé comme ci-dessous. Elle n’est jamais relancée.
+fois la conversation orale finie, ou demandée depuis une autre page de l’administration, elle part
+par écrit là où la personne lit ; qui n’a nulle part où lire est trouvé comme ci-dessous. Elle
+n’est jamais relancée.
 
 Ce que Nestor apporte de lui-même (une alerte, un message transmis) va là où le **coursier** décide,
 d’après la présence de [Home Assistant](/fr/docs/home/), et il journalise pourquoi.
 
 | La personne                          | Nestor                                                      |
 | ------------------------------------ | ----------------------------------------------------------- |
-| a demandé l’écrit, ou est absente    | écrit là où elle lit (son `reach`)                          |
+| a demandé l’écrit, ou est absente    | écrit là où elle lit : son `reach`, sinon son [fil dans l’admin](/fr/docs/channels/#votre-fil-avec-nestor) |
 | est dans une pièce avec un satellite | parle là                                                    |
 | est à la maison, sans pièce connue   | parle par `initiative.main_room`, sans écouter              |
 | est dans une pièce sans satellite    | écrit                                                       |
@@ -117,6 +118,7 @@ Seule la réponse finale de l’agent part, jamais « je regarde ».
 | transmise     | elle est arrivée                                           | elle reste dans l’historique de la conversation |
 | rien à dire   | une vérification n’a rien trouvé de nouveau                | rien n’est envoyé, la raison est journalisée, jamais retentée |
 | non transmise | aucun canal ne l’a prise, ou le modèle n’a pas pu l’écrire | retentée au démarrage suivant               |
+| nulle part    | aucun endroit où la dire ni où l’écrire                    | journalisée avec la raison `nowhere`, jamais reproposée |
 
 Seule une alerte peut finir en « rien à dire ». Une demande, un message, une
 confirmation et un échec sont toujours dits.

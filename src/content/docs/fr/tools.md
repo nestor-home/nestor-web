@@ -102,6 +102,13 @@ repart sans eux. `always: true` convient à un serveur utile dans la plupart des
 [serveur d’actions](/fr/docs/home/#le-serveur-dactions) de la maison et ceux connectés dans
 l’administration sont toujours proposés.
 
+Ses outils sont mis de côté, pour que chaque requête reste petite : le modèle connaît le nom du
+serveur et appelle `find_tools` avec quelques mots quand aucun de ses outils ne convient. Huit au plus
+arrivent avec leur description et restent proposés pour le reste de la conversation ; la suivante
+repart sans eux. `always: true` convient à un serveur utile dans la plupart des conversations. Le
+[serveur d’actions](/fr/docs/home/#le-serveur-dactions) de la maison et ceux connectés dans
+l’administration sont toujours proposés.
+
 ## Flux, pages et webhooks
 
 Les [alertes](/fr/docs/agent/initiative/#alertes) suivent les sources listées sous `inbound` (et le

@@ -28,7 +28,7 @@ Only `persona`, `household`, `models` and `channels` are required.
 | `models`     | every model, under names you choose                                         | [Models](/docs/models/)                              |
 | `agent`      | which model holds each role                                                 | [Roles](/docs/models/#roles)                         |
 | `memory`     | how much each turn recalls, search by meaning                               | [Memory](/docs/agent/memory/)                        |
-| `channels`   | the admin’s chat, messaging apps, satellites                                | [Channels](/docs/channels/), [Voice](/docs/voice/)   |
+| `channels`   | each person’s thread in the admin, messaging apps, satellites               | [Channels](/docs/channels/), [Voice](/docs/voice/)   |
 | `home`       | Home Assistant: who is home, in which room, its actions                     | [Home](/docs/home/)                                  |
 | `tools`      | web search, weather, maps, MCP servers                                      | [Tools](/docs/tools/)                                |
 | `executors`  | agents that take on longer tasks                                            | [Executors](/docs/executors/)                        |
@@ -58,7 +58,7 @@ household:
 | Key           | What it does                                                                                                                                                                            |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `accounts`    | who they are on each channel, such as `telegram:<user id>`; messages from unknown accounts are ignored and their id is logged                                                           |
-| `reach`       | where Nestor writes to them when it does not say it aloud, such as `telegram:123456789`                                                                                                 |
+| `reach`       | where Nestor writes to them when it does not say it aloud, such as `telegram:123456789`; else their [thread](/docs/channels/#your-thread-with-nestor), once they have an account        |
 | `may_message` | the people they may have Nestor write to; `"*"`, everyone, by default. They can always write to themselves                                                                              |
 | `location`    | what others are told of where they are when out: `home`, only whether they are home (default); `place`, also the place the home names, such as a Home Assistant zone. Never coordinates |
 

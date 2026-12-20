@@ -59,7 +59,7 @@ nestor run
 
 **Write to it** in the admin
 
-Open [http://localhost:8470](http://localhost:8470), sign in, open **Talk** and write.
+Open [http://localhost:8470](http://localhost:8470), sign in, open the first entry of the menu, named after the assistant, and write.
 
 </li>
 </ol>

@@ -59,7 +59,7 @@ nestor run
 
 **Lui écrire** dans l’administration
 
-Ouvrez [http://localhost:8470](http://localhost:8470), connectez-vous, ouvrez **Parler** et écrivez.
+Ouvrez [http://localhost:8470](http://localhost:8470), connectez-vous, ouvrez la première entrée du menu, au nom de l’assistant, et écrivez.
 
 </li>
 </ol>

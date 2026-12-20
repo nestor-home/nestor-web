@@ -136,7 +136,7 @@ export const BRANDS = {
   discord: mark("Discord", siDiscord),
   matrix: mark("Matrix", siMatrix),
   slack: monogram("Slack", "S"), // in neither icon set
-  chat: glyph("Chat", MessageCircle), // the admin's chat, not a brand: its name on a page comes from Fluent
+  chat: glyph("Chat", MessageCircle), // the admin's thread, not a brand: its name on a page comes from Fluent
   satellites: glyph("Satellites", RadioTower), // the satellites channel, not a brand: its name on a page comes from Fluent
   api: glyph("API", Braces), // the OpenAI-compatible API, not a brand: its name on a page comes from Fluent
   webhook: glyph("Webhook", Webhook),

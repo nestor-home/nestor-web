@@ -28,7 +28,7 @@ Seules `persona`, `household`, `models` et `channels` sont obligatoires.
 | `models`     | tous les modèles, sous des noms que vous choisissez                                       | [Modèles](/fr/docs/models/)                                 |
 | `agent`      | quel modèle tient chaque rôle                                                             | [Rôles](/fr/docs/models/#rôles)                             |
 | `memory`     | ce que chaque tour retrouve, la recherche par le sens                                     | [Mémoire](/fr/docs/agent/memory/)                           |
-| `channels`   | la discussion de l’admin, les messageries, les satellites                                 | [Canaux](/fr/docs/channels/), [Voix](/fr/docs/voice/)       |
+| `channels`   | le fil de chacun dans l’admin, les messageries, les satellites                            | [Canaux](/fr/docs/channels/), [Voix](/fr/docs/voice/)       |
 | `home`       | Home Assistant : qui est là, dans quelle pièce, ses actions                               | [Maison](/fr/docs/home/)                                    |
 | `tools`      | recherche web, météo, cartes, serveurs MCP                                                | [Outils](/fr/docs/tools/)                                   |
 | `executors`  | des agents qui prennent les tâches longues                                                | [Exécutants](/fr/docs/executors/)                           |
@@ -58,7 +58,7 @@ household:
 | Clé           | Rôle                                                                                                                                                                                                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `accounts`    | qui elle est sur chaque canal, par exemple `telegram:<identifiant>` ; un compte inconnu est ignoré et son identifiant journalisé                                                                                                        |
-| `reach`       | où Nestor lui écrit quand il ne le dit pas à voix haute, par exemple `telegram:123456789`                                                                                                                                               |
+| `reach`       | où Nestor lui écrit quand il ne le dit pas à voix haute, par exemple `telegram:123456789` ; sans lui, son [fil dans l’admin](/fr/docs/channels/#votre-fil-avec-nestor) dès qu’elle a un compte                                          |
 | `may_message` | les personnes à qui elle peut faire écrire Nestor ; `"*"`, tout le monde, par défaut. Elle peut toujours s’écrire à elle-même                                                                                                           |
 | `location`    | ce qui est dit aux autres de l’endroit où elle est quand elle est dehors : `home`, seulement si elle est à la maison (par défaut) ; `place`, aussi le lieu que nomme la maison, comme une zone de Home Assistant. Jamais de coordonnées |
 
