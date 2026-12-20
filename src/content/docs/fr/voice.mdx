@@ -144,7 +144,6 @@ channels:
 | `transcription`  |        | le modèle `transcription` qui entend les gens                                     |
 | `speech`         |        | le modèle `speech` qui parle                                                      |
 | `style`          |        | comment l’assistant écrit pour cette voix, par exemple ses balises d’expression   |
-| `fallback_clips` |        | un dossier avec `stt.wav` et `tts.wav`, dans la même voix, joués quand le modèle de synthèse est en panne |
 | `quiet_s`        | `0.5`  | le silence, en secondes, avant qu’un message apporté par Nestor soit dit          |
 | `listen_s`       | `5`    | les secondes d’attente d’une parole après un réveil, depuis son premier son, avant que le satellite se rendorme |
 | `question_s`     | `8`    | les secondes pendant lesquelles une conversation reste ouverte, sans rien dire à Nestor, après une réponse qui pose une question |
@@ -164,8 +163,13 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
 - Le tour finit après 0,3 s de silence quand la phrase semble complète, ou après 1,5 s sinon : une
   pause pour chercher un mot ne le coupe pas. Ce qui est dit avant que la réponse soit entendue
   rejoint le même tour.
-- Une demande que Home Assistant comprend passe d’abord par lui ([Assist d’abord](/fr/docs/home/#assist-dabord)).
+- Un satellite qui a reçu `device.acknowledge` montre qu’il a entendu (un signe de réflexion), et le
+  remontre si les premiers mots tardent plus de 4 s.
+- Une action rapide que Home Assistant comprend passe d’abord par lui quand le satellite sait montrer
+  qu’elle est faite ([Assist d’abord](/fr/docs/home/#assist-dabord)).
 - Nestor parle pendant que le modèle écrit : donnez à `agent.spoken` un modèle rapide.
+- Quand aucun modèle ne répond, ou que la transcription ou la synthèse tombe, ce satellite montre un
+  court signe d’erreur : rien n’est dit d’une autre voix ([Une seule voix](/fr/docs/agent/#une-seule-voix)).
 - Un satellite avec écran montre les mots à mesure qu’ils sont dits.
 - La conversation reste ouverte après la réponse : on enchaîne sans le mot de réveil. Elle finit
   quand la personne a terminé (« merci, ce sera tout », « tais-toi »), quand le lien tombe, ou sans
@@ -173,4 +177,4 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
   (4 s) après toute autre. Le temps s’arrête tant que quelqu’un parle : un « euh » ou une pause pour
   réfléchir ne l’use pas. Ce qui ne s’adresse pas à Nestor n’a pas de réponse et ne la garde pas
   ouverte. Une fois fermée, le mot de réveil la rouvre.
-- Interruptions, pannes et le reste : [Un tour](/fr/docs/agent/#un-tour).
+- Interruptions et le reste : [Un tour](/fr/docs/agent/#un-tour).

@@ -49,11 +49,11 @@ On the WebSocket `/satellites/{device_id}/link`:
 | [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | device  | the person cut it off                       |
 | [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | core    | listen for the answer to what was just said |
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | core    | go back to sleep                            |
-| `intent.wake_word`                                                                     | core    | listen for the household’s new wake word    |
-| `observation.wake_word`                                                                | device  | how it listens for the wake word            |
-| `intent.acknowledge`                                                                   | core    | a quick action succeeded: nod or chime      |
-| `intent.tool.call`                                                                     | core    | run one of your tools                       |
-| `observation.tool.result`                                                              | device  | what the tool gave, or why it failed        |
+| [`intent.wake_word`](/schemas/satellite/1/intent.wake_word.json)                       | core    | listen for the household’s new wake word    |
+| [`observation.wake_word`](/schemas/satellite/1/observation.wake_word.json)             | device  | how it listens for the wake word            |
+| [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | core    | a signal of the turn: heard, done or failed |
+| [`intent.tool.call`](/schemas/satellite/1/intent.tool.call.json)                       | core    | run one of your tools                       |
+| [`observation.tool.result`](/schemas/satellite/1/observation.tool.result.json)         | device  | what the tool gave, or why it failed        |
 
 ## A copy in an SDK
 

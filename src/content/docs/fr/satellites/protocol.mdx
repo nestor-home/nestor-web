@@ -251,7 +251,7 @@ l’appairage et dans `hello`.
 | `video.capture`           | filme, dans les sessions qu’une personne ouvre (section 9.1) |
 | `media.indicator`         | montre qu’une session est ouverte (un voyant, un écran) (M3) |
 | `device.tools`            | propose au modèle des outils à lui (section 7.2) |
-| `device.acknowledge`      | montre qu’une action rapide est faite, sans un mot (section 7.3) |
+| `device.acknowledge`      | montre les signaux d’un tour sans un mot : entendu, fait, échoué (section 7.3) |
 
 Un appareil sans `text.*` ni `audio.*` est un capteur ou un corps : il ne fait que remonter des
 observations et exécuter des intentions.
@@ -327,7 +327,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `ended` ou `no_speech` (C8)                                                            | `audio.capture`           |
-| `intent.acknowledge`          | cœur     | rien : une action rapide a réussi (section 7.3)                                                   | `device.acknowledge`      |
+| `intent.acknowledge`          | cœur     | `meaning` : `heard`, `done` ou `failed` (section 7.3)                                             | `device.acknowledge`      |
 | `intent.tool.call`            | cœur     | `call_id`, `name`, `arguments` (section 7.2)                                                      | `device.tools`            |
 | `observation.tool.result`     | appareil | `call_id`, puis `output` ou `error` (section 7.2)                                                 | `device.tools`            |
 | `intent.wake_word`            | cœur     | `word`, `variants`, `sensitivity`, `model` : le mot de réveil du foyer a changé (W7)              | `audio.capture`           |
@@ -389,18 +389,33 @@ le cœur, c’est un outil parmi les autres ([Python](/fr/docs/sdks/python/#outi
 
 ### 7.3 Acquittement
 
-Quand une action rapide demandée à voix haute réussit (une lumière allumée), le cœur ne dit rien et
-envoie à la place `intent.acknowledge`.
+Tout mot qu’un appareil joue ou affiche vient de l’assistant. Quand aucun mot n’est utile, ou
+qu’aucun ne peut venir, le cœur envoie `intent.acknowledge`
+([schéma](/schemas/satellite/1/intent.acknowledge.json)), et son `meaning`, toujours présent, dit
+quoi montrer :
+
+| `meaning` | Envoyé quand                                                                                       | L’appareil montre                                  |
+| --------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `heard`   | un tour est arrivé à l’assistant, qui y travaille ; de nouveau quand ses premiers mots tardent     | un signe de réflexion : la tête penchée, une lumière douce |
+| `done`    | une action rapide est faite (une lumière allumée), et rien n’en est dit                            | un hochement de tête, un court carillon            |
+| `failed`  | l’assistant n’a pas pu répondre : aucun modèle n’a répondu, ou le cœur n’a pu ni entendre ni parler | un court son d’erreur, un signe de tête négatif    |
+
+```json
+{"type": "intent.acknowledge", "id": "…", "at": "2026-10-30T12:00:00+00:00",
+ "payload": {"meaning": "done"}}
+```
 
 - **K1.** Un appareil ne déclare `device.acknowledge` que s’il peut le montrer : il joue du son
   (`audio.playback`) ou déclare `expression.emotion`. Les SDK le déclarent eux-mêmes d’après ce que
   fournit l’appareil, jamais à la main ; un appareil seulement texte ne le déclare jamais. L’appareil
-  accuse réception d’`intent.acknowledge` en une seconde comme de toute intention et le montre
-  brièvement : un robot hoche la tête, une enceinte joue un court carillon. Jamais de texte, jamais
+  accuse réception d’`intent.acknowledge` en une seconde comme de toute intention et montre
+  brièvement chaque `meaning` comme le dit le tableau, les trois distincts. Jamais de texte, jamais
   de parole.
-- **K2.** Le cœur n’autorise `device.acknowledge` que s’il sert une voix, et n’envoie
-  `intent.acknowledge` qu’à un appareil qui y est autorisé. À tout autre appareil, il dit en quelques
-  mots que l’action est faite.
+- **K2.** Le cœur n’envoie `intent.acknowledge` qu’à un appareil autorisé à `device.acknowledge`, et
+  seulement à celui d’où vient le tour ; la réponse va toujours à la conversation de la pièce. Une
+  action rapide passe par la maison sans un mot seulement si cet appareil y est autorisé, quels que
+  soient les autres appareils de la pièce ; sinon, l’assistant répond par des mots. Un appareil qui
+  n’y est pas autorisé ne reçoit aucun signal.
 
 ## 8. Texte
 
@@ -721,7 +736,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | en ouvre une quand on la demande, avec sa vidéo ou son micro comme demandé ; envoie une image | M1, M6 |
 | termine la session quand on le lui dit, et de lui-même à son heure                              | M2     |
 | collecte ses candidats WebRTC avec les derniers serveurs donnés par le cœur, avec ses propres identifiants (s’il échange de l’audio, filme ou peut être appelé) | R1 |
-| accuse réception d’`intent.acknowledge` en 1 s (s’il déclare `device.acknowledge`)             | K1     |
+| accuse réception d’`intent.acknowledge` de chaque `meaning` en 1 s (s’il déclare `device.acknowledge`) | K1 |
 | répond à un appel de son premier outil par un résultat pour cet appel en 10 s au plus (s’il déclare `device.tools`) | D1 |
 | répond par une erreur à l’appel d’un outil qu’il n’a pas déclaré                                | D2     |
 | s’appaire avec le code d’enrôlement de `NESTOR_PAIRING_URI`, sans code tapé                     | P3, P4 |
