@@ -49,6 +49,7 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | appareil   | la personne l’a coupé                              |
 | [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | cœur       | écouter la réponse à ce qui vient d’être dit       |
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | cœur       | se rendormir                                       |
+| [`intent.attention`](/schemas/satellite/1/intent.attention.json)                       | cœur       | un coup d’œil, ou toute la conversation            |
 | [`intent.wake_word`](/schemas/satellite/1/intent.wake_word.json)                       | cœur       | guetter le nouveau mot de réveil du foyer          |
 | [`observation.wake_word`](/schemas/satellite/1/observation.wake_word.json)             | appareil   | comment il guette le mot de réveil                 |
 | [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | cœur       | un signal du tour : entendu, fait ou échoué        |

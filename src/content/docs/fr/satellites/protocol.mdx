@@ -326,7 +326,8 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `observation.wake`            | appareil | `by` : `word`, `manual` ou `listen` (W5) ; avec `word` seulement, `word` (1 à 64 caractères) et `score` (0 à 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
-| `intent.sleep`                | cœur     | `reason` : `ended` ou `no_speech` (C8)                                                            | `audio.capture`           |
+| `intent.sleep`                | cœur     | `reason` : `ended`, `no_speech` ou `done` (C8, W8)                                                | `audio.capture`           |
+| `intent.attention`            | cœur     | `attention` : `glance` ou `conversation` (W8)                                                     | `audio.capture`           |
 | `intent.acknowledge`          | cœur     | `meaning` : `heard`, `done` ou `failed` (section 7.3)                                             | `device.acknowledge`      |
 | `intent.tool.call`            | cœur     | `call_id`, `name`, `arguments` (section 7.2)                                                      | `device.tools`            |
 | `observation.tool.result`     | appareil | `call_id`, puis `output` ou `error` (section 7.2)                                                 | `device.tools`            |
@@ -508,6 +509,17 @@ annonce) ; endormi, l’appareil envoie du silence.
   mot et ses variantes par mots-clés et dit pourquoi. Après avoir appliqué un mot, il envoie
   `observation.wake_word`. Un appareil sans moteur répond `engine: none` et ne se réveille que par
   l’action d’une personne.
+- **W8.** Tout réveil commence par un coup d’œil (`glance`) : l’appareil montre qu’il écoute par un
+  signe léger et bref (une lumière, la tête à peine levée), réveillé pour une demande et prêt à se
+  rendormir. `intent.attention {attention: conversation}` le tourne vers la conversation : toute son
+  attention (tête levée, il suit la personne) jusqu’à ce qu’il se rendorme. Le cœur l’envoie au plus
+  une fois par réveil. Après `intent.acknowledge {done}`, `intent.sleep {done}` peut suivre aussitôt :
+  l’appareil finit de montrer le signal, puis se rendort.
+
+```json
+{"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00",
+ "payload": {"attention": "conversation"}}
+```
 
 Le foyer a un seul mot de réveil, pour tous ses appareils : le nom de l’assistant tant qu’une
 personne ne l’a pas changé. `wake` et `intent.wake_word` portent le même contenu ; `model` est absent
@@ -564,9 +576,14 @@ Le cœur tient ces règles, vérifiées par ses tests :
   `intent.sleep {ended}` quand la personne ou l’assistant la ferme (« merci, c’est tout »), et
   `intent.sleep {no_speech}` quand rien n’est dit à l’assistant dans les `voice.listen_s` (5 s) qui
   suivent le premier son de l’appareil après son réveil, ou dans les `voice.idle_s` (10 s) qui
-  suivent une réponse, sans tour ni appel à un modèle. Il n’endort jamais un appareil qui signale de
-  la parole. Ce qui n’est pas dit à l’assistant (des personnes qui se parlent) peut rester sans
-  réponse, et ne garde pas la conversation ouverte.
+  suivent une réponse, sans tour ni appel à un modèle. Quelqu’un qui parle
+  quand la fenêtre se termine (d’après l’appareil, ou d’après ce que le cœur entend une fois qu’il a
+  répondu) la prolonge d’au plus `voice.listen_s`. Ce qui n’est pas dit à l’assistant (des personnes
+  qui se parlent, une télé) peut rester sans réponse, et ne rouvre jamais la fenêtre : seule une
+  réponse le fait. Au coup d’œil, une action rapide faite sans un mot clôt le réveil aussitôt par
+  `intent.sleep {done}`. Il envoie `intent.attention {conversation}` une fois par réveil, quand la
+  première réponse pose une question à la personne ou qu’un deuxième tour reçoit une réponse,
+  jamais pour un tour sur lequel l’assistant s’est tu (W8).
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
   parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
   Passé `send_timeout_s` (30 s), le message part par écrit ; pendant les heures calmes, il ne
@@ -739,6 +756,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | termine la session quand on le lui dit, et de lui-même à son heure                              | M2     |
 | collecte ses candidats WebRTC avec les derniers serveurs donnés par le cœur, avec ses propres identifiants (s’il échange de l’audio, filme ou peut être appelé) | R1 |
 | accuse réception d’`intent.acknowledge` de chaque `meaning` en 1 s (s’il déclare `device.acknowledge`) | K1 |
+| accuse réception d’`intent.attention` de chaque niveau en 1 s (s’il déclare `audio.capture`)  | L3, W8 |
 | répond à un appel de son premier outil par un résultat pour cet appel en 10 s au plus (s’il déclare `device.tools`) | D1 |
 | répond par une erreur à l’appel d’un outil qu’il n’a pas déclaré                                | D2     |
 | s’appaire avec le code d’enrôlement de `NESTOR_PAIRING_URI`, sans code tapé                     | P3, P4 |

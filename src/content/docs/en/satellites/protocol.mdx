@@ -306,7 +306,8 @@ to, a device allowed it.
 | `observation.wake`            | device | `by`: `word`, `manual` or `listen` (W5); with `word` only, `word` (1 to 64 characters) and `score` (0 to 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
-| `intent.sleep`                | core   | `reason`: `ended` or `no_speech` (C8)                                                       | `audio.capture`           |
+| `intent.sleep`                | core   | `reason`: `ended`, `no_speech` or `done` (C8, W8)                                           | `audio.capture`           |
+| `intent.attention`            | core   | `attention`: `glance` or `conversation` (W8)                                                | `audio.capture`           |
 | `intent.acknowledge`          | core   | `meaning`: `heard`, `done` or `failed` (section 7.3)                                        | `device.acknowledge`      |
 | `intent.tool.call`            | core   | `call_id`, `name`, `arguments` (section 7.2)                                                | `device.tools`            |
 | `observation.tool.result`     | device | `call_id`, then `output` or `error` (section 7.2)                                           | `device.tools`            |
@@ -477,6 +478,17 @@ announcement); asleep, the device sends silence.
   verified or loaded, or its format is one it cannot read, it listens for the same word and variants
   as keywords and says why. After applying a word, it sends `observation.wake_word`. A device
   without an engine reports `engine: none` and wakes by a person’s action only.
+- **W8.** Every wake starts at a glance (`glance`): the device shows it listens with a light, quick
+  sign (a light, the head barely raised), woken for one request and ready to sleep again.
+  `intent.attention {attention: conversation}` turns it to the conversation: full attention (head
+  up, following the person) until it sleeps. The core sends it at most once per wake. After
+  `intent.acknowledge {done}`, `intent.sleep {done}` may follow at once: the device finishes showing
+  the acknowledgement, then sleeps.
+
+```json
+{"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00",
+ "payload": {"attention": "conversation"}}
+```
 
 The household has one wake word, for every device: the assistant’s name until a person changes it.
 `wake` and `intent.wake_word` hold the same payload; `model` is absent until a model trained for
@@ -531,9 +543,14 @@ The core keeps to these rules, proven by its tests:
 - **C8.** Once woken, the conversation stays open. It sends `intent.sleep {ended}` when the person
   or the assistant closes it ("thanks, that's all"), and `intent.sleep {no_speech}` when nothing is
   said to the assistant within `voice.listen_s` (5 s) of the device's first sound after its wake, or
-  within `voice.idle_s` (10 s) after an answer, without a turn or a call to a model. It never sleeps
-  a device that reports speech. Speech not addressed to the assistant (people talking to each other)
-  may get no answer, and does not keep the conversation open.
+  within `voice.idle_s` (10 s) after an answer, without a turn or a call to a model. Someone speaking
+  when the window runs out (as the device reports it, or as the core hears it once it answered)
+  holds it at most one more `voice.listen_s`. Speech not addressed to the assistant (people talking
+  to each other, a television) may get no answer, and never opens the window again: only an answer
+  does. At a glance, a quick action done without a word ends the wake at once
+  with `intent.sleep {done}`. It sends `intent.attention {conversation}` once per wake, when the
+  first answer asks the person something or a second turn is answered, never for a turn the
+  assistant kept silent on (W8).
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
   `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and
@@ -696,6 +713,7 @@ The [conformance suite](/docs/satellites/conformance/) checks the device rules:
 | ends the session when told, and by itself at its time                                      | M2     |
 | gathers its WebRTC candidates with the servers the core gave it last, with its own credentials (when it exchanges audio, films or can be called) | R1 |
 | acknowledges `intent.acknowledge` of each meaning within 1 s (when it declares `device.acknowledge`) | K1 |
+| acknowledges `intent.attention` of each level within 1 s (when it declares `audio.capture`)  | L3, W8 |
 | answers a call of its first tool with a result for that call within 10 s (when it declares `device.tools`) | D1 |
 | answers a call of a tool it never declared with an error                                   | D2     |
 | pairs with the enrollment code of `NESTOR_PAIRING_URI`, no code typed                      | P3, P4 |
