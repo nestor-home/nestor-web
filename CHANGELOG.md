@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.9](https://github.com/nestor-home/nestor-web/compare/v0.8.8...v0.8.9) (2026-12-21)
+
+
+### Documentation
+
+* the python sdk runs livekit-v2 wake word models ([#251](https://github.com/nestor-home/nestor-web/issues/251)) ([bccbeb4](https://github.com/nestor-home/nestor-web/commit/bccbeb42086f09cff66148ab957881e5d4a8d9a8))
+
 ## [0.8.8](https://github.com/nestor-home/nestor-web/compare/v0.8.7...v0.8.8) (2026-12-20)
 
 
