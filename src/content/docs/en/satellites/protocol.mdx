@@ -320,8 +320,9 @@ to, a device allowed it.
 
 ### 7.2 Tools
 
-A device allowed `device.tools` offers the model tools of its own: a robot's gestures, a sensor
-only it has. It lists them in its manifest, at most 20:
+A device that declares `device.tools` offers the model tools of its own: a robot's gestures, a
+sensor only it has. It lists them in its manifest, at most 20. The pairing does not grant them: each
+`hello` brings the tools the device offers now, so an update or a new link brings its new ones:
 
 ```json
 "tools": [{
@@ -359,7 +360,7 @@ only it has. It lists them in its manifest, at most 20:
   not know, is ignored.
 - **D4.** A manifest lists `tools` only with the capability `device.tools`, and each tool as the
   table says: otherwise its `hello` is off-contract (`4400`), since a model provider refuses a
-  request with a malformed tool. A device that was not allowed `device.tools` gets no call.
+  request with a malformed tool. A device whose `hello` declared no tools gets no call.
 
 The three SDKs give every device that plays audio a tool of their own, `volume` (`change`: `up`,
 `down` or `set`, with `level` from 0 to 100 for `set`), declared like the device's own tools: for
