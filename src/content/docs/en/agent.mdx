@@ -20,7 +20,12 @@ rebuilds open conversations, tasks, alerts and undelivered messages from the
 <TurnFlow locale="en" n={2} />
 
 A **conversation** groups turns close in time. Once it ends, the model no longer rereads it;
-memories stay. Messages sent together are answered in order.
+memories stay.
+
+In writing, a message that arrives while Nestor answers takes over: the messages already sent stay,
+the one being written is dropped (`conversation.turn.abandoned`), a running tool goes to its end, and
+Nestor answers again with everything in view, knowing it was interrupted. Messages sent together get
+one answer. No written answer is streamed: each message goes out whole.
 
 A turn reads the latest 60 events of its conversation. A long one is summarized as it goes: once 40
 events have piled up since the last summary, the consolidation model sums up its start in the
@@ -89,6 +94,10 @@ long result is stored aside, read with `read_result` and `search_result`. Work o
 | `agent.written_tool_wait_s`              | 20                          | seconds a written turn waits for a tool |
 | `agent.tool_result_chars`                | 8000                        | longer results are stored aside         |
 | `conversation_ends_after_s`, per channel | 5 min aloud, 4 h in writing | silence that ends a conversation, one week at most |
+
+A channel can bring its own tools, offered only in its turns: a satellite's gestures stay out of a
+Telegram conversation. Where reactions show, as in the admin's thread, Nestor gets `react` and puts an
+emoji under the message it answers.
 
 The tools of an [MCP server in `tools`](/docs/tools/#a-server-in-the-configuration) are kept aside:
 the model sees the server's name, and calls `find_tools` with a few words when none of its own tools

@@ -23,8 +23,9 @@ channels:
   - kind: web
 ```
 
-Nestor also writes there to whoever has no `reach`. **Stop** ends an answer; leaving the page does
-not. Unread messages, notifications and the app: [your thread with Nestor](#your-thread-with-nestor).
+Nestor also writes there to whoever has no `reach`. Closing the page stops nothing: the answer
+reaches the thread on every device, and rings when none shows it. Messages, reactions, notifications
+and the app: [your thread with Nestor](#your-thread-with-nestor).
 
 </ProviderSetup>
 <ProviderSetup kind="channel" brand="telegram">
@@ -219,6 +220,32 @@ reason `nowhere`) and never brought back.
 The menu counts Nestor's messages you have not seen yet, for each account. A **New messages** line
 shows where you left off, and older messages load as you scroll up.
 
+### Messages
+
+As on a messaging app, Nestor shows it is typing, then sends each message whole. Every page you have
+open, on your computer and your phone, shows the thread live: a message sent from one appears on the
+others, and so do Nestor's answers and how far you read.
+
+Write while Nestor answers and your message takes over: its messages already sent stay, the one it
+was writing is dropped, and it answers again with your new message in view. **Stop** does the same
+without a new message ([While Nestor answers](#while-nestor-answers)).
+
+| To                 | On a computer                                  | On a touch screen     |
+| ------------------ | ---------------------------------------------- | --------------------- |
+| react to a message | hover it, or right-click it for its actions    | long press it         |
+| reply to a message | hover it, or right-click it for its actions    | pull it to the right  |
+| copy a message     | hover Nestor's, or right-click any             | long press it         |
+
+On a touch screen, pull the thread to the left to see each message's time. A gesture keeps to one
+direction, so scrolling is never taken for one. Every action also works from the keyboard.
+
+A reaction is one of six quick emoji or any other from the picker; one per person and message, a new
+one replaces yours. Nestor reads your reactions in its next turn and does not answer them. It reacts
+too, to the message it answers, with its `react` tool; a turn where it only reacts sends no message.
+
+A reply quotes the message it answers; tap the quote to scroll back to it. Nestor reads the quoted
+message with yours.
+
 ### Notifications
 
 Messages Nestor writes in your thread ring on your phone or computer, even with the admin closed.
@@ -239,7 +266,8 @@ Messages Nestor writes in your thread ring on your phone or computer, even with 
 | Case                                 | Then                                                        |
 | ------------------------------------ | ----------------------------------------------------------- |
 | private content, such as a mail      | the notification shows only its subject                     |
-| the thread is in front of you        | nothing rings                                               |
+| the thread shows on one of your pages | nothing rings, on any of your devices                      |
+| you read the thread on one device    | the notifications on the others close                       |
 | your own messages                    | never ring                                                  |
 | quiet hours                          | change nothing: the device's settings decide how it rings   |
 | a disabled account                   | its devices are removed                                     |
@@ -260,18 +288,40 @@ and a notification opens the thread.
 Scope `agent.chat`, for an account linked to a person (`403` otherwise); `404` without a `web`
 channel.
 
-| Route                                  | Does                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `GET /api/v1/chat`                     | the thread a page at a time from the newest (`before`, `limit` up to 200), and what is unread |
-| `GET /api/v1/chat/unread`              | how far it was read, and how many of Nestor's messages came since                      |
-| `POST /api/v1/chat/seen`               | marks it read up to `position`; never moves back                                       |
-| `POST /api/v1/chat/messages`           | writes in it and streams the answer as NDJSON; `409` while the last answer is still being written |
-| `GET /api/v1/chat/answer`              | follows the answer being written, from its start; `204` when there is none             |
-| `POST /api/v1/chat/stop`               | stops it; what was written stays                                                       |
-| `POST /api/v1/chat/viewing`            | the thread is in front of the person: nothing rings for 45 s                           |
-| `GET /api/v1/chat/mentions`            | what `@` can name                                                                      |
-| `GET`, `POST /api/v1/push/devices`     | the caller's devices that take notifications; adding one turns them on                  |
-| `DELETE /api/v1/push/devices/{id}`     | turns one off                                                                          |
+| Route                                                     | Does                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /api/v1/chat`                                        | the thread a page at a time from the newest (`before`, `limit` up to 200), with reactions, how far it was read (`seen`) and the journal's `position` when read |
+| `POST /api/v1/chat/seen`                                  | marks it read up to `position`; never moves back                                       |
+| `POST /api/v1/chat/messages`                              | writes in it, `202` at once; the answer comes on the live stream. `id`: 32 hex digits the page picks, so that a message sent twice is answered once. `reply_to`: the position of the message it answers |
+| `POST /api/v1/chat/stop`                                  | stops the answer: messages sent stay, the one being written is dropped                 |
+| `PUT`, `DELETE /api/v1/chat/messages/{position}/reaction` | reacts to a message with one emoji (`{"emoji": "👍"}`), or takes the reaction away     |
+| `GET /api/v1/chat/mentions`                               | what `@` can name                                                                      |
+| `GET /api/v1/live`                                        | the [live stream](#the-live-stream)                                                    |
+| `PUT /api/v1/live/{stream}/viewing`                       | `{"viewing": true}` while the thread is in front of the person on that page: nothing rings. It holds 45 s; say it again before then, and `false` as soon as it is hidden |
+| `GET`, `POST /api/v1/push/devices`                        | the caller's devices that take notifications; adding one turns them on                  |
+| `DELETE /api/v1/push/devices/{id}`                        | turns one off                                                                          |
+
+### The live stream
+
+`GET /api/v1/live` is one stream of Server-Sent Events per open page, for anyone with
+`journal.read.*`, `agent.read` or `agent.chat`. Each event's `data` is JSON, named by its `type`, and
+comes only with its scope:
+
+| Event      | Carries                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `hello`    | first: the page's `stream` (for `viewing`), whether it `resumed`, the journal's `position`      |
+| `activity` | what the agent is doing, at the start and on each change (`agent.read`)                         |
+| `item`     | a new journal entry the caller may read, as the list shows it (`journal.read.*`)                |
+| `message`  | a message of the caller's thread, whole: theirs from any device, or Nestor's with its files      |
+| `typing`   | whether Nestor is writing, and the tool or site it uses on the way                               |
+| `read`     | how far the thread was read (`seen`), and Nestor's messages since (`unread`)                     |
+| `reaction` | a reaction given or taken away (`emoji` `null`), by the person or Nestor                         |
+
+Events read from the journal carry its position as `id`: a client that reconnects with
+`Last-Event-ID`, or `after`, misses nothing. `activity`, `typing` and `read` say how things stand, and
+come again on each connection: a page opened while Nestor writes sees it typing at once. To show the
+thread without a gap, read `GET /api/v1/chat`, then open the stream with `after` set to its
+`position`.
 
 ## Who is who
 
@@ -332,7 +382,7 @@ channel shows what it can:
 | ------------------------------ | -------------------------------------------------------- | -------------------------------------------- |
 | Telegram, Discord, Matrix      | "typing…", from the moment the message reaches the agent | the channel's `apology`                      |
 | Slack, Signal, WhatsApp, Email | nothing                                                  | the channel's `apology`                      |
-| the admin's chat               | the message waits for its answer                         | the chat says the assistant could not answer |
+| your thread in the admin       | Nestor typing, and the tool it uses                      | the chat says the assistant could not answer |
 | OpenAI API                     | nothing                                                  | an error, `assistant_failed` (503, or an `error` event when streamed) |
 
 The apology is a notice of the app, not words of the assistant. By default it is "Sorry, something
@@ -344,6 +394,12 @@ channels:
   - kind: telegram
     apology: "Nestor could not answer. Try again in a moment."
 ```
+
+No written channel streams an answer: each message arrives whole, as soon as it is written. A
+message that arrives while Nestor answers takes over (steering): the messages already sent stay, the
+one being written is dropped and never sent (`conversation.turn.abandoned`), a tool already running
+goes to its end, and the next answer reads it all. Messages sent together get one answer. The OpenAI
+API, when streamed, sends each message as one chunk.
 
 ## When a conversation ends
 

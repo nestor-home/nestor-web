@@ -19,8 +19,13 @@ conversations ouvertes, les tâches, les alertes et les messages non livrés.
 
 <TurnFlow locale="fr" n={2} />
 
-Une **conversation** regroupe les tours proches dans le temps. Finie, le modèle ne la relit plus ; les souvenirs restent. Des messages envoyés ensemble reçoivent
-leurs réponses dans l’ordre.
+Une **conversation** regroupe les tours proches dans le temps. Finie, le modèle ne la relit plus ; les souvenirs restent.
+
+À l’écrit, un message qui arrive pendant que Nestor répond prend la main : les messages déjà envoyés
+restent, celui en cours d’écriture est abandonné (`conversation.turn.abandoned`), un outil lancé va
+jusqu’au bout, et Nestor répond de nouveau avec tout sous les yeux, en sachant qu’il a été
+interrompu. Des messages envoyés ensemble reçoivent une seule réponse. Aucune réponse écrite n’est
+diffusée en streaming : chaque message part entier.
 
 Un tour lit les 60 derniers événements de sa conversation. Une conversation longue est résumée au
 fil de l’eau : dès que 40 événements se sont accumulés depuis le dernier résumé, le modèle de
@@ -91,6 +96,10 @@ plus tard. Un long résultat est mis de côté, lu avec `read_result` et `search
 | `agent.written_tool_wait_s`            | 20                            | secondes d’attente d’un outil à l’écrit |
 | `agent.tool_result_chars`              | 8000                          | au-delà, le résultat est mis de côté    |
 | `conversation_ends_after_s`, par canal | 5 min à l’oral, 4 h à l’écrit | silence qui termine une conversation, une semaine au plus |
+
+Un canal peut apporter ses propres outils, proposés seulement dans ses tours : les gestes d’un
+satellite restent hors d’une conversation Telegram. Là où les réactions s’affichent, comme dans le
+fil de l’admin, Nestor a `react` et met un emoji sous le message auquel il répond.
 
 Les outils d’un [serveur MCP de `tools`](/fr/docs/tools/#un-serveur-dans-la-configuration) sont mis
 de côté : le modèle voit le nom du serveur et appelle `find_tools` avec quelques mots quand aucun de
