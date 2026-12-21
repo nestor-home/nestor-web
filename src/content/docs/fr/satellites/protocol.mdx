@@ -340,8 +340,10 @@ par un appareil, ou à un appareil, qui y est autorisé.
 
 ### 7.2 Outils
 
-Un appareil autorisé à `device.tools` propose au modèle des outils à lui : les gestes d’un robot, un
-capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
+Un appareil qui déclare `device.tools` propose au modèle des outils à lui : les gestes d’un robot, un
+capteur que lui seul a. Il les liste dans son manifeste, 20 au plus. L’appairage ne les accorde pas :
+chaque `hello` apporte les outils qu’il propose maintenant, donc une mise à jour ou un nouveau lien
+apporte les nouveaux :
 
 ```json
 "tools": [{
@@ -380,7 +382,7 @@ capteur que lui seul a. Il les liste dans son manifeste, 20 au plus :
   hors contrat ; un résultat plus tardif, ou pour un appel qu’il ne connaît pas, est ignoré.
 - **D4.** Un manifeste ne liste `tools` qu’avec la capacité `device.tools`, et chaque outil comme le
   dit le tableau : sinon son `hello` est hors contrat (`4400`), car un fournisseur de modèles refuse
-  une requête dont un outil est mal formé. Un appareil qui n’est pas autorisé à `device.tools` ne
+  une requête dont un outil est mal formé. Un appareil dont le `hello` ne déclare aucun outil ne
   reçoit aucun appel.
 
 Les trois SDK donnent à tout appareil qui joue du son un outil à eux, `volume` (`change` : `up`,
