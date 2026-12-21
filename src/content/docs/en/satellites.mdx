@@ -56,7 +56,9 @@ the TypeScript SDK has no engine: the satellite wakes by a button or a touch.
 A model is trained elsewhere; Nestor does not train any. You upload the file with its format, a name
 such as `livekit-v2` or `openwakeword` (at most 20 MB; through the API, `PUT
 /api/v1/wake-word/model?format=livekit-v2` with the file as the body). A satellite with an engine for that format uses it; the others
-say they cannot read it and keep keywords. The SDKs ship no such engine yet. A model serves the word
+say they cannot read it and keep keywords. The Python SDK runs `livekit-v2` models, trained with
+[livekit-wakeword](https://github.com/livekit/livekit-wakeword) 2; the TypeScript and Rust SDKs have
+no such engine yet. A model serves the word
 it was trained for: changing the word, or renaming the assistant while its name is the word,
 removes it.
 

@@ -32,7 +32,7 @@ on Python 3.12+. Audio and the camera are extras.
 | ------------- | ----------------------------------------------------------- |
 | `voice`       | WebRTC audio, and the device code said aloud                |
 | `sounddevice` | the machine's microphone and speaker (PortAudio)            |
-| `wake`        | the household's wake word (sherpa-onnx) and voice activity (Silero VAD) |
+| `wake`        | the household's wake word (sherpa-onnx, livekit-wakeword) and voice activity (Silero VAD) |
 | `video`       | a camera filmed over WebRTC, and still pictures             |
 | `opencv`      | a camera read through OpenCV (V4L2 on Linux)                |
 | `qr`          | pairing URIs read from QR codes shown to the camera         |
@@ -145,12 +145,12 @@ questions open it.
 
 ```python
 from nestor_satellite import WakeEngines, WakeSpec
-from nestor_satellite.detectors import Keywords, SileroVad
+from nestor_satellite.detectors import ENGINES, Keywords, SileroVad
 
 satellite = Satellite(
     ...,
     source=Microphone(),
-    wake=WakeEngines(Keywords()),  # Keywords(folder) for another sherpa-onnx model
+    wake=WakeEngines(Keywords(), ENGINES),  # Keywords(folder) for another sherpa-onnx model
     wake_word=WakeSpec("Richie", variants=("Ritchie",)),  # until Nestor gives the household's
     vad=SileroVad(),  # tells Nestor when people speak, sending no sound
 )
@@ -164,11 +164,13 @@ mistake). Nestor gives them to each satellite and the SDK hands them to its engi
 - Keyword spotting (sherpa-onnx) hears any word the model can spell, with no training: nothing is
   transcribed. The default model is English, downloaded once and checked by its SHA-256; a name far
   from English is heard less well, and variants help.
-- Engines register by the format of a model trained for the word. None ships yet: with a model of
-  another format, the device spots the word by keywords and tells Nestor why.
+- Engines register by the format of a model trained for the word. `ENGINES` runs `livekit-v2`
+  models (livekit-wakeword 2): it wakes when the score reaches `0.9 - 0.8 s` of the sensitivity, and
+  hears the word only, not its variants. With a model of another format, the device spots the word
+  by keywords and tells Nestor why.
 - `satellite.wake()` wakes it by hand, `satellite.cancel()` cuts it off; `Body.engaged(uses)` holds
   `Use.VOICE` while it is awake.
-- The `wake` extra brings sherpa-onnx (Apache-2.0) and Silero VAD (MIT).
+- The `wake` extra brings sherpa-onnx and livekit-wakeword (Apache-2.0) and Silero VAD (MIT).
 - Woken while Nestor cannot be reached, a satellite with a speaker says so and sleeps again.
 
 ## Tools, engagement and acknowledgement
