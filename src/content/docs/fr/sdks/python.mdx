@@ -32,7 +32,7 @@ texte, sous Python 3.12+. L’audio et la caméra sont des extras.
 | ------------- | --------------------------------------------------------------- |
 | `voice`       | l’audio en WebRTC, et le code d’appareil dit à voix haute       |
 | `sounddevice` | le micro et le haut-parleur de la machine (PortAudio)           |
-| `wake`        | le mot de réveil du foyer (sherpa-onnx) et la détection de voix (Silero VAD) |
+| `wake`        | le mot de réveil du foyer (sherpa-onnx, livekit-wakeword) et la détection de voix (Silero VAD) |
 | `video`       | une caméra filmée en WebRTC, et des photos                      |
 | `opencv`      | une caméra lue par OpenCV (V4L2 sous Linux)                     |
 | `qr`          | les URI d’appairage lues sur un QR code montré à la caméra      |
@@ -147,12 +147,12 @@ questions de Nestor l’ouvrent.
 
 ```python
 from nestor_satellite import WakeEngines, WakeSpec
-from nestor_satellite.detectors import Keywords, SileroVad
+from nestor_satellite.detectors import ENGINES, Keywords, SileroVad
 
 satellite = Satellite(
     ...,
     source=Microphone(),
-    wake=WakeEngines(Keywords()),  # Keywords(folder) for another sherpa-onnx model
+    wake=WakeEngines(Keywords(), ENGINES),  # Keywords(folder) for another sherpa-onnx model
     wake_word=WakeSpec("Richie", variants=("Ritchie",)),  # until Nestor gives the household's
     vad=SileroVad(),  # tells Nestor when people speak, sending no sound
 )
@@ -166,12 +166,13 @@ et plus souvent par erreur). Nestor les donne à chaque satellite et le SDK les 
 - La détection de mots-clés (sherpa-onnx) entend tout mot que le modèle sait épeler, sans
   entraînement : rien n’est transcrit. Le modèle par défaut est anglais, téléchargé une fois et
   vérifié par son SHA-256 ; un nom loin de l’anglais est moins bien entendu, et les variantes aident.
-- Les moteurs s’enregistrent par format d’un modèle entraîné pour le mot. Aucun n’est fourni pour
-  l’instant : avec un modèle d’un autre format, l’appareil repère le mot par mots-clés et dit à
-  Nestor pourquoi.
+- Les moteurs s’enregistrent par format d’un modèle entraîné pour le mot. `ENGINES` lit les modèles
+  `livekit-v2` (livekit-wakeword 2) : il se réveille quand le score atteint `0.9 - 0.8 s` de la
+  sensibilité, et n’entend que le mot, pas ses variantes. Avec un modèle d’un autre format,
+  l’appareil repère le mot par mots-clés et dit à Nestor pourquoi.
 - `satellite.wake()` le réveille à la main, `satellite.cancel()` le coupe ; `Body.engaged(uses)`
   contient `Use.VOICE` tant qu’il est éveillé.
-- L’extra `wake` apporte sherpa-onnx (Apache-2.0) et Silero VAD (MIT).
+- L’extra `wake` apporte sherpa-onnx et livekit-wakeword (Apache-2.0) et Silero VAD (MIT).
 - Réveillé alors que Nestor est injoignable, un satellite avec un haut-parleur le dit et se rendort.
 
 ## Outils, occupation et acquittement
