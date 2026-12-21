@@ -161,6 +161,12 @@ The admin's **System** page lists each part, its health and its package.
 - **Words for people**: Fluent messages in your package's `locales/<language>/`. What the model
   reads stays in English.
 - **Events**: journaled like the server's ([Declaring an event](/docs/agent/journal/#declaring-an-event)).
+- **Channels**: `assistant.respond(message)` gives a `Reply`. A written one gives each message whole
+  (`Answer`), never word by word; a message handed over while an answer is written takes it over, so
+  hand each one over as soon as it comes. A channel's own tools (`tool_providers()`, none by default)
+  are offered only in the turns of its addresses, so a tool never checks where it is called from. A
+  channel that shows reactions sets `reacts = True` and implements `react(to, message, emoji)`; Nestor
+  then gets a `react` tool in its turns there.
 
 A model plugin names the type it serves; its entry point is `<provider>-<type>`, configured as
 `type: language`, `provider: my-provider`.

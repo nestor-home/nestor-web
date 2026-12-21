@@ -164,6 +164,12 @@ La page **Système** de l’admin liste chaque partie, son état et son paquet.
   lit le modèle reste en anglais.
 - **Événements** : journalisés comme ceux du serveur
   ([Déclarer un événement](/fr/docs/agent/journal/#déclarer-un-événement)).
+- **Canaux** : `assistant.respond(message)` donne une `Reply`. Écrite, elle donne chaque message
+  entier (`Answer`), jamais mot à mot ; un message transmis pendant qu’une réponse s’écrit prend la
+  main, donc transmettez chacun dès qu’il arrive. Les outils propres d’un canal (`tool_providers()`,
+  aucun par défaut) ne sont proposés que dans les tours de ses adresses : un outil ne vérifie jamais
+  d’où il est appelé. Un canal qui affiche des réactions met `reacts = True` et implémente
+  `react(to, message, emoji)` ; Nestor y a alors un outil `react` dans ses tours.
 
 Un plugin de modèle nomme le type qu’il sert ; son entry point est `<fournisseur>-<type>`, configuré
 par `type: language`, `provider: my-provider`.

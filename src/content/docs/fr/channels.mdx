@@ -24,8 +24,9 @@ channels:
   - kind: web
 ```
 
-Nestor y écrit aussi à qui n’a pas de `reach`. **Arrêter** interrompt une réponse ; quitter la page,
-non. Non-lus, notifications et application : [votre fil avec Nestor](#votre-fil-avec-nestor).
+Nestor y écrit aussi à qui n’a pas de `reach`. Fermer la page n’arrête rien : la réponse arrive
+dans le fil sur chaque appareil, et sonne quand aucun ne le montre. Messages, réactions,
+notifications et application : [votre fil avec Nestor](#votre-fil-avec-nestor).
 
 </ProviderSetup>
 <ProviderSetup kind="channel" brand="telegram">
@@ -222,6 +223,35 @@ Le menu compte les messages de Nestor que vous n’avez pas encore vus, pour cha
 **Nouveaux messages** marque où vous en étiez, et les messages plus anciens se chargent quand vous
 remontez.
 
+### Messages
+
+Comme sur une messagerie, Nestor montre qu’il écrit, puis envoie chaque message entier. Chaque page
+ouverte, sur votre ordinateur comme sur votre téléphone, montre le fil en direct : un message envoyé
+depuis l’une apparaît sur les autres, comme les réponses de Nestor et ce que vous avez lu.
+
+Écrivez pendant que Nestor répond et votre message prend la main : ses messages déjà envoyés
+restent, celui qu’il écrivait est abandonné, et il répond de nouveau en tenant compte de votre
+message. **Arrêter** fait de même sans nouveau message
+([Pendant que Nestor répond](#pendant-que-nestor-répond)).
+
+| Pour                    | Sur un ordinateur                                       | Sur un écran tactile      |
+| ----------------------- | ------------------------------------------------------- | ------------------------- |
+| réagir à un message     | survolez-le, ou clic droit pour ses actions             | appui long                |
+| répondre à un message   | survolez-le, ou clic droit pour ses actions             | tirez-le vers la droite   |
+| copier un message       | survolez celui de Nestor, ou clic droit sur n’importe lequel | appui long           |
+
+Sur un écran tactile, tirez le fil vers la gauche pour voir l’heure de chaque message. Un geste
+garde une seule direction : le défilement n’est jamais pris pour un geste. Toutes les actions
+marchent aussi au clavier.
+
+Une réaction est l’un des six emoji rapides, ou n’importe quel autre depuis le sélecteur ; une par
+personne et par message, une nouvelle remplace la vôtre. Nestor lit vos réactions à son tour suivant
+et n’y répond pas. Il réagit aussi, au message auquel il répond, avec son outil `react` ; un tour où
+il ne fait que réagir n’envoie aucun message.
+
+Une réponse cite le message auquel elle répond ; touchez la citation pour y revenir. Nestor lit le
+message cité avec le vôtre.
+
 ### Notifications
 
 Les messages que Nestor écrit dans votre fil sonnent sur votre téléphone ou votre ordinateur, même
@@ -244,7 +274,8 @@ admin fermée.
 | Cas                                          | Alors                                                |
 | -------------------------------------------- | ---------------------------------------------------- |
 | contenu privé, comme un mail                 | la notification ne montre que son sujet              |
-| le fil est devant vous                       | rien ne sonne                                        |
+| le fil s’affiche sur l’une de vos pages      | rien ne sonne, sur aucun de vos appareils            |
+| vous lisez le fil sur un appareil            | les notifications des autres se ferment              |
 | vos propres messages                         | ne sonnent jamais                                    |
 | heures calmes                                | rien ne change : les réglages de l’appareil décident |
 | un compte désactivé                          | ses appareils sont retirés                           |
@@ -264,18 +295,40 @@ iPhone. Elle s’ouvre dans sa propre fenêtre, et une notification ouvre le fil
 
 Portée `agent.chat`, pour un compte lié à une personne (`403` sinon) ; `404` sans canal `web`.
 
-| Route                                  | Rôle                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `GET /api/v1/chat`                     | le fil, une page à la fois depuis la fin (`before`, `limit` jusqu’à 200), et ce qui n’est pas lu |
-| `GET /api/v1/chat/unread`              | jusqu’où il a été lu, et combien de messages de Nestor sont arrivés depuis              |
-| `POST /api/v1/chat/seen`               | le marque lu jusqu’à `position` ; ne recule jamais                                     |
-| `POST /api/v1/chat/messages`           | y écrit et diffuse la réponse en NDJSON ; `409` tant que la réponse précédente s’écrit  |
-| `GET /api/v1/chat/answer`              | suit la réponse en cours depuis son début ; `204` quand il n’y en a pas                |
-| `POST /api/v1/chat/stop`               | l’arrête ; ce qui est écrit reste                                                      |
-| `POST /api/v1/chat/viewing`            | le fil est devant la personne : rien ne sonne pendant 45 s                             |
-| `GET /api/v1/chat/mentions`            | ce que `@` peut nommer                                                                 |
-| `GET`, `POST /api/v1/push/devices`     | les appareils de l’appelant qui reçoivent les notifications ; en ajouter un les active  |
-| `DELETE /api/v1/push/devices/{id}`     | en désactive un                                                                        |
+| Route                                                     | Rôle                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `GET /api/v1/chat`                                        | le fil, une page à la fois depuis la fin (`before`, `limit` jusqu’à 200), avec les réactions, jusqu’où il a été lu (`seen`) et la `position` du journal à la lecture |
+| `POST /api/v1/chat/seen`                                  | le marque lu jusqu’à `position` ; ne recule jamais                                     |
+| `POST /api/v1/chat/messages`                              | y écrit, `202` tout de suite ; la réponse arrive sur le flux en direct. `id` : 32 chiffres hexadécimaux choisis par la page, pour qu’un message envoyé deux fois n’ait qu’une réponse. `reply_to` : la position du message auquel il répond |
+| `POST /api/v1/chat/stop`                                  | arrête la réponse : les messages envoyés restent, celui en cours est abandonné         |
+| `PUT`, `DELETE /api/v1/chat/messages/{position}/reaction` | réagit à un message avec un emoji (`{"emoji": "👍"}`), ou retire la réaction           |
+| `GET /api/v1/chat/mentions`                               | ce que `@` peut nommer                                                                 |
+| `GET /api/v1/live`                                        | le [flux en direct](#le-flux-en-direct)                                                |
+| `PUT /api/v1/live/{stream}/viewing`                       | `{"viewing": true}` tant que le fil est devant la personne sur cette page : rien ne sonne. Vaut 45 s ; le redire avant, et `false` dès qu’il est caché |
+| `GET`, `POST /api/v1/push/devices`                        | les appareils de l’appelant qui reçoivent les notifications ; en ajouter un les active  |
+| `DELETE /api/v1/push/devices/{id}`                        | en désactive un                                                                        |
+
+### Le flux en direct
+
+`GET /api/v1/live` est un flux Server-Sent Events par page ouverte, pour qui a `journal.read.*`,
+`agent.read` ou `agent.chat`. Le `data` de chaque événement est du JSON nommé par son `type`, et
+n’arrive qu’avec sa portée :
+
+| Événement  | Contient                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `hello`    | d’abord : le `stream` de la page (pour `viewing`), s’il a repris (`resumed`), la `position` du journal |
+| `activity` | ce que fait l’agent, au début puis à chaque changement (`agent.read`)                           |
+| `item`     | une nouvelle entrée du journal que l’appelant peut lire, comme la liste la montre (`journal.read.*`) |
+| `message`  | un message du fil de l’appelant, entier : le sien depuis n’importe quel appareil, ou celui de Nestor avec ses fichiers |
+| `typing`   | si Nestor écrit, et l’outil ou le site qu’il utilise en chemin                                   |
+| `read`     | jusqu’où le fil a été lu (`seen`), et les messages de Nestor depuis (`unread`)                   |
+| `reaction` | une réaction donnée ou retirée (`emoji` à `null`), par la personne ou par Nestor                 |
+
+Les événements lus dans le journal portent sa position en `id` : un client qui se reconnecte avec
+`Last-Event-ID`, ou `after`, ne manque rien. `activity`, `typing` et `read` disent où en sont les
+choses, et reviennent à chaque connexion : une page ouverte pendant que Nestor écrit le voit écrire
+tout de suite. Pour montrer le fil sans trou, lisez `GET /api/v1/chat`, puis ouvrez le flux avec
+`after` à sa `position`.
 
 ## Qui est qui
 
@@ -337,7 +390,7 @@ ses mots, chaque canal montre ce qu’il peut :
 | ------------------------------- | ------------------------------------------------------------ | ----------------------------------------------- |
 | Telegram, Discord, Matrix       | « en train d’écrire… », dès que le message arrive à l’agent  | l’`apology` du canal                            |
 | Slack, Signal, WhatsApp, e-mail | rien                                                         | l’`apology` du canal                            |
-| le chat de l’admin              | le message attend sa réponse                                 | le chat dit que l’assistant n’a pas pu répondre |
+| votre fil dans l’admin          | Nestor qui écrit, et l’outil qu’il utilise                   | le chat dit que l’assistant n’a pas pu répondre |
 | API OpenAI                      | rien                                                         | une erreur, `assistant_failed` (503, ou un événement `error` en streaming) |
 
 L’excuse est un avis de l’application, pas des mots de l’assistant. Par défaut, c’est « Désolé, ça
@@ -349,6 +402,13 @@ channels:
   - kind: telegram
     apology: "Nestor n’a pas pu répondre. Réessayez dans un instant."
 ```
+
+Aucun canal écrit ne diffuse une réponse en streaming : chaque message arrive entier, dès qu’il est
+écrit. Un message qui arrive pendant que Nestor répond prend la main (steering) : les messages déjà
+envoyés restent, celui en cours d’écriture est abandonné et jamais envoyé
+(`conversation.turn.abandoned`), un outil déjà lancé va jusqu’au bout, et la réponse suivante lit
+tout. Des messages envoyés ensemble reçoivent une seule réponse. L’API OpenAI, en streaming, envoie
+chaque message en un seul morceau.
 
 ## Quand une conversation se termine
 
