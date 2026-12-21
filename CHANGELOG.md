@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.10](https://github.com/nestor-home/nestor-web/compare/v0.8.9...v0.8.10) (2026-12-21)
+
+
+### Documentation
+
+* a satellite's tools come with each hello ([#253](https://github.com/nestor-home/nestor-web/issues/253)) ([fae39c0](https://github.com/nestor-home/nestor-web/commit/fae39c0ce821dbf358e11322af17ca2513e7f60b))
+* the live thread: steering, one live stream, reactions and replies ([#254](https://github.com/nestor-home/nestor-web/issues/254)) ([fa0f5f4](https://github.com/nestor-home/nestor-web/commit/fa0f5f4e87ea23ab89b789852a23847d69b5b68a))
+
 ## [0.8.9](https://github.com/nestor-home/nestor-web/compare/v0.8.8...v0.8.9) (2026-12-21)
 
 
