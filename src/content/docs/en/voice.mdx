@@ -150,7 +150,7 @@ channels:
 | `quiet_s`        | `0.5`   | the silence, in seconds, before a message Nestor brings by itself is spoken   |
 | `listen_s`       | `5`     | the seconds a satellite waits for speech after a wake, from its first audio, before it sleeps again |
 | `question_s`     | `8`     | the seconds a conversation stays open, with nothing said to Nestor, after an answer that asks the person something |
-| `idle_s`         | `4`     | the same after any other answer, or a nod or chime |
+| `idle_s`         | `4`     | the same after any other answer, or an acknowledgement sound |
 | `follow_voice`   | `true`  | once woken, follow the first voice answered ([Following one voice](#following-one-voice)) |
 
 ## Voice messages
@@ -195,7 +195,8 @@ With [voice recognition](/docs/agent/speakers/), a woken satellite follows the f
 answers, enrolled or not. Speech from another voice (the TV, people talking nearby) opens no turn,
 does not cut Nestor off and does not keep the conversation open; the person followed still cuts in.
 After a second of speech, the speaker model tells: what it cannot tell (shorter speech, an unsure
-voice) is heard as before. The next wake follows whoever it answers first.
+voice) is heard as before. The next wake follows whoever it answers first. Every model in the
+catalogue is calibrated for this; a model given as its own file is not, and nobody is followed.
 
 ## The listening filter
 
