@@ -52,7 +52,7 @@ Sur le WebSocket `/satellites/{device_id}/link` :
 | [`intent.attention`](/schemas/satellite/1/intent.attention.json)                       | cœur       | toute son attention, la conversation continue      |
 | [`intent.wake_word`](/schemas/satellite/1/intent.wake_word.json)                       | cœur       | guetter le nouveau mot de réveil du foyer          |
 | [`observation.wake_word`](/schemas/satellite/1/observation.wake_word.json)             | appareil   | comment il guette le mot de réveil                 |
-| [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | cœur       | un signal du tour : entendu, fait ou échoué        |
+| [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | cœur       | un signal du tour : fait ou échoué                 |
 | [`intent.tool.call`](/schemas/satellite/1/intent.tool.call.json)                       | cœur       | lancer un de ses outils                            |
 | [`observation.tool.result`](/schemas/satellite/1/observation.tool.result.json)         | appareil   | ce qu’a donné l’outil, ou pourquoi il a échoué     |
 
