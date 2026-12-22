@@ -49,6 +49,7 @@ On the WebSocket `/satellites/{device_id}/link`:
 | [`observation.wake.cancelled`](/schemas/satellite/1/observation.wake.cancelled.json)   | device  | the person cut it off                       |
 | [`intent.listen`](/schemas/satellite/1/intent.listen.json)                             | core    | listen for the answer to what was just said |
 | [`intent.sleep`](/schemas/satellite/1/intent.sleep.json)                               | core    | go back to sleep                            |
+| [`intent.attention`](/schemas/satellite/1/intent.attention.json)                       | core    | full attention, the conversation goes on    |
 | [`intent.wake_word`](/schemas/satellite/1/intent.wake_word.json)                       | core    | listen for the household’s new wake word    |
 | [`observation.wake_word`](/schemas/satellite/1/observation.wake_word.json)             | device  | how it listens for the wake word            |
 | [`intent.acknowledge`](/schemas/satellite/1/intent.acknowledge.json)                   | core    | a signal of the turn: heard, done or failed |
