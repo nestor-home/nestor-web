@@ -327,7 +327,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `observation.wake.cancelled`  | appareil | rien : la personne l’a coupé                                                                      | `audio.capture`           |
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `ended` ou `no_speech` (C8)                                                            | `audio.capture`           |
-| `intent.attention`            | cœur     | `attention` : `glance` ou `conversation` (W8)                                                     | `audio.capture`           |
+| `intent.attention`            | cœur     | rien : toute son attention, la conversation continue (W8)                                         | `audio.capture`           |
 | `intent.acknowledge`          | cœur     | `meaning` : `heard`, `done` ou `failed` (section 7.3)                                             | `device.acknowledge`      |
 | `intent.tool.call`            | cœur     | `call_id`, `name`, `arguments` (section 7.2)                                                      | `device.tools`            |
 | `observation.tool.result`     | appareil | `call_id`, puis `output` ou `error` (section 7.2)                                                 | `device.tools`            |
@@ -513,15 +513,14 @@ annonce) ; endormi, l’appareil envoie du silence.
   mot et ses variantes par mots-clés et dit pourquoi. Après avoir appliqué un mot, il envoie
   `observation.wake_word`. Un appareil sans moteur répond `engine: none` et ne se réveille que par
   l’action d’une personne.
-- **W8.** Tout réveil commence par un coup d’œil (`glance`) : l’appareil montre qu’il écoute par un
-  signe léger et bref (une lumière, la tête à peine levée), sans un son qui couvrirait une demande
-  dite d’une traite. `intent.attention {attention: conversation}` le tourne vers la conversation :
-  toute son attention (tête levée, il suit la personne) jusqu’à ce qu’il se rendorme. Le cœur
-  l’envoie au plus une fois par réveil, dès que la réponse à un deuxième tour commence.
+- **W8.** Un appareil réveillé montre qu’il écoute par un signe léger et bref (une lumière, la tête
+  à peine levée), sans un son qui couvrirait une demande dite d’une traite. `intent.attention` lui
+  demande toute son attention, la conversation continue (tête levée, il suit la personne), jusqu’à ce
+  qu’il se rendorme. Le cœur l’envoie au plus une fois par réveil, dès que la réponse à un deuxième
+  tour commence ; un appareil endormi l’ignore.
 
 ```json
-{"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00",
- "payload": {"attention": "conversation"}}
+{"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00", "payload": {}}
 ```
 
 Le foyer a un seul mot de réveil, pour tous ses appareils : le nom de l’assistant tant qu’une
@@ -584,7 +583,7 @@ Le cœur tient ces règles, vérifiées par ses tests :
   répondu) la prolonge d’au plus `voice.listen_s`. Ce qui n’est pas dit à l’assistant (des personnes
   qui se parlent, une télé) peut rester sans réponse, et ne rouvre jamais la fenêtre : seule une
   réponse le fait, une action rapide faite sans un mot aussi. Il envoie
-  `intent.attention {conversation}` une fois par réveil, dès que la réponse à un deuxième tour
+  `intent.attention` une fois par réveil, dès que la réponse à un deuxième tour
   commence (ses premiers mots, ou le signe d’une action rapide faite), jamais pour un tour sur lequel
   l’assistant s’est tu (W8).
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
@@ -759,7 +758,7 @@ La [suite de conformité](/fr/docs/satellites/conformance/) vérifie les règles
 | termine la session quand on le lui dit, et de lui-même à son heure                              | M2     |
 | collecte ses candidats WebRTC avec les derniers serveurs donnés par le cœur, avec ses propres identifiants (s’il échange de l’audio, filme ou peut être appelé) | R1 |
 | accuse réception d’`intent.acknowledge` de chaque `meaning` en 1 s (s’il déclare `device.acknowledge`) | K1 |
-| accuse réception d’`intent.attention` de chaque niveau en 1 s (s’il déclare `audio.capture`)  | L3, W8 |
+| accuse réception d’`intent.attention` en 1 s (s’il déclare `audio.capture`)                   | L3, W8 |
 | répond à un appel de son premier outil par un résultat pour cet appel en 10 s au plus (s’il déclare `device.tools`) | D1 |
 | répond par une erreur à l’appel d’un outil qu’il n’a pas déclaré                                | D2     |
 | s’appaire avec le code d’enrôlement de `NESTOR_PAIRING_URI`, sans code tapé                     | P3, P4 |

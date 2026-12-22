@@ -73,9 +73,9 @@ can come, the surface shows a signal instead:
 
 | Signal   | When                                                                                     | Satellite                                | Messaging app            | Admin chat, OpenAI API     |
 | -------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------ | -------------------------- |
-| `heard`  | the turn reached the agent; again when the first words take more than 4 s                | a thinking cue                           | "typing…", where the app shows it |                            |
-| `done`   | Home Assistant did a quick action ([Assist first](/docs/home/#assist-first))             | a nod or a short chime                   |                          |                            |
-| `failed` | no model answered, fallbacks included (`conversation.turn.failed`), or a voice service failed | a short error tone or a shake of the head | the channel's `apology` | the chat marks it; the API answers an error |
+| `heard`  | the turn reached the agent; again when the first words take more than 4 s                | a soft thinking sound                   | "typing…", where the app shows it |                            |
+| `done`   | Home Assistant did a quick action ([Assist first](/docs/home/#assist-first))             | a short chime                            |                          |                            |
+| `failed` | no model answered, fallbacks included (`conversation.turn.failed`), or a voice service failed | a short error tone                       | the channel's `apology` | the chat marks it; the API answers an error |
 
 A turn's signals go to the device that heard it, and its answer to the room's conversation. A
 satellite shows them only when it was allowed `device.acknowledge`
