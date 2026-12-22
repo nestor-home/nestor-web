@@ -68,7 +68,9 @@ hand), whether it listens for another word than the household’s, and why it co
 
 ## Capabilities
 
-The device declares them, a person allows them. All are optional.
+The device declares them each time it connects, and may use them all except those a person withheld
+when pairing it. What an update of the device adds therefore works without pairing again, and what
+was withheld stays withheld. All are optional.
 
 | Capability                | The device…                                             |
 | ------------------------- | ------------------------------------------------------- |
@@ -128,8 +130,8 @@ Every device supports `enrollment.provisioning`; the SDKs declare the rest from 
    Device code: approve it. **Identify** makes a waiting device blink or chime.
 
    ```bash
-   nestor satellites approve 042917                                       # the code the device presents
-   nestor satellites approve 042917 --only audio.capture,audio.playback   # grants fewer capabilities
+   nestor satellites approve 042917                          # the code the device presents
+   nestor satellites approve 042917 --without video.capture  # withholds capabilities
    ```
 
 </Steps>

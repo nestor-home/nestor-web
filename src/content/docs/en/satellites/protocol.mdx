@@ -153,20 +153,22 @@ and `reason`, never show `detail`.
 - **C5.** Asking again with the same device id replaces the earlier pending request.
 - **C6.** The journal records every step: `satellite.pairing.requested` (with the declared methods),
   `satellite.addition.started|completed|cancelled|expired`, `satellite.enrollment.refused` (with its
-  reason and address), `satellite.paired` (with the proof, the method and the addition),
-  `satellite.identify.requested`, `satellite.revoked`, then `satellite.connected` (with the software
-  and protocol of each `hello`) and the updates (section 10). Never a code or a token in clear.
+  reason and address), `satellite.paired` (with the proof, the method, the addition, the
+  capabilities declared and those withheld), `satellite.identify.requested`, `satellite.revoked`,
+  then `satellite.connected` (with the brand, model, capabilities, software and protocol of each
+  `hello`) and the updates (section 10). Never a code or a token in clear.
 
 ### 3.5 Additions
 
 An **addition** is how a person adds a satellite from the admin: a method, and optionally a name, a
-room and the most capabilities to allow. It lasts 15 minutes by default (1 minute to 7 days).
+room and the capabilities to withhold. It lasts 15 minutes by default (1 minute to 7 days).
 
 - With an enrollment method, the addition makes the enrollment code, returned once with its pairing
-  URI. The device that presents it is paired at once, with the addition’s name and room, its
-  declared capabilities narrowed to the addition’s.
+  URI. The device that presents it is paired at once, with the addition’s name and room,
+  without the capabilities the addition withholds.
 - With a device code method, the admin lists the pending devices. The person tells them apart
-  (identify) and types the right one’s code; the addition’s name, room and capabilities apply.
+  (identify) and types the right one’s code; the addition’s name, room and withheld
+  capabilities apply.
 
 An addition ends when its device is paired (`completed`), is cancelled, or expires. At most 32 run at
 once. The core claims an addition in one step: if two people type codes for it at the same instant,
@@ -321,8 +323,8 @@ to, a device allowed it.
 ### 7.2 Tools
 
 A device that declares `device.tools` offers the model tools of its own: a robot's gestures, a
-sensor only it has. It lists them in its manifest, at most 20. The pairing does not grant them: each
-`hello` brings the tools the device offers now, so an update or a new link brings its new ones:
+sensor only it has. It lists them in its manifest, at most 20. Each `hello`
+brings the tools the device offers now, so an update or a new link brings its new ones:
 
 ```json
 "tools": [{
@@ -646,7 +648,9 @@ device found itself. A compromised core can at most ask a device for a version i
   token.
 - **Identify** shows which device answers, not that it is the one the person holds: never pair on
   identify alone.
-- **Consent.** A device gets only the capabilities a person allowed, never more than it declared.
+- **Consent.** A person pairs the device and may withhold any capability. At each `hello`, the device
+  is allowed what it declares, except what was withheld: that stays withheld, even when a later
+  version is the first to declare it.
 - **Microphone.** A device sends nothing of the room before a trigger (W1, W2). It spots the wake
   word itself: no sound leaves it to find the word. The core opens a microphone only right after its
   own voice, which the whole room heard (W5).

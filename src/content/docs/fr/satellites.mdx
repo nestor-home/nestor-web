@@ -70,7 +70,9 @@ celui du foyer, et pourquoi il n’a pas pu se servir du modèle.
 
 ## Capacités
 
-L’appareil les déclare, une personne les autorise. Toutes sont facultatives.
+L’appareil les déclare à chaque connexion et peut se servir de toutes, sauf de celles qu’une personne
+lui a refusées à l’appairage. Ce qu’une mise à jour de l’appareil ajoute marche donc sans le
+réappairer, et ce qui a été refusé le reste. Toutes sont facultatives.
 
 | Capacité                  | L’appareil…                                                   |
 | ------------------------- | ------------------------------------------------------------- |
@@ -130,8 +132,8 @@ Tout appareil accepte `enrollment.provisioning` ; les SDK déclarent les autre
    Code d’appareil : approuvez-le. **Identifier** fait clignoter ou sonner un appareil en attente.
 
    ```bash
-   nestor satellites approve 042917                                       # le code présenté par l’appareil
-   nestor satellites approve 042917 --only audio.capture,audio.playback   # accorde moins de capacités
+   nestor satellites approve 042917                          # le code présenté par l’appareil
+   nestor satellites approve 042917 --without video.capture  # refuse des capacités
    ```
 
 </Steps>

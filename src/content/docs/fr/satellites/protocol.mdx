@@ -165,22 +165,23 @@ traduire à partir de `error` et `reason`, jamais afficher `detail`.
 - **C6.** Le journal enregistre chaque étape : `satellite.pairing.requested` (avec les méthodes
   déclarées), `satellite.addition.started|completed|cancelled|expired`,
   `satellite.enrollment.refused` (avec sa raison et l’adresse), `satellite.paired` (avec la preuve,
-  la méthode et l’ajout), `satellite.identify.requested`, `satellite.revoked`, puis
-  `satellite.connected` (avec le logiciel et le protocole de chaque `hello`) et les mises à jour
-  (section 10). Jamais un code ni un jeton en clair.
+  la méthode, l’ajout, les capacités déclarées et celles refusées), `satellite.identify.requested`,
+  `satellite.revoked`, puis `satellite.connected` (avec la marque, le modèle, les capacités, le
+  logiciel et le protocole de chaque `hello`) et les mises à jour (section 10).
+  Jamais un code ni un jeton en clair.
 
 ### 3.5 Ajouts
 
 Un **ajout** est la façon dont une personne ajoute un satellite depuis l’administration : une
-méthode et, si elle le veut, un nom, une pièce et le plafond des capacités à autoriser. Il dure
+méthode et, si elle le veut, un nom, une pièce et les capacités à refuser. Il dure
 15 minutes par défaut (de 1 minute à 7 jours).
 
 - Avec une méthode d’enrôlement, l’ajout crée le code d’enrôlement, rendu une seule fois avec son
   URI d’appairage. L’appareil qui le présente est appairé aussitôt, sous le nom et dans la pièce de
-  l’ajout, ses capacités déclarées restreintes à celles de l’ajout.
+  l’ajout, sans les capacités que l’ajout refuse.
 - Avec une méthode par code d’appareil, l’administration liste les appareils en attente. La
   personne les distingue (identification) et tape le code du bon ; le nom, la pièce et les
-  capacités de l’ajout s’appliquent.
+  capacités refusées de l’ajout s’appliquent.
 
 Un ajout se termine quand son appareil est appairé (`completed`), quand il est annulé ou quand il
 expire. Il y en a au plus 32 en cours. Le cœur réserve un ajout en une seule opération : si deux
@@ -341,9 +342,8 @@ par un appareil, ou à un appareil, qui y est autorisé.
 ### 7.2 Outils
 
 Un appareil qui déclare `device.tools` propose au modèle des outils à lui : les gestes d’un robot, un
-capteur que lui seul a. Il les liste dans son manifeste, 20 au plus. L’appairage ne les accorde pas :
-chaque `hello` apporte les outils qu’il propose maintenant, donc une mise à jour ou un nouveau lien
-apporte les nouveaux :
+capteur que lui seul a. Il les liste dans son manifeste, 20 au plus. Chaque `hello` apporte les
+outils qu’il propose maintenant, donc une mise à jour ou un nouveau lien apporte les nouveaux :
 
 ```json
 "tools": [{
@@ -687,8 +687,9 @@ au plus demander à un appareil une version à laquelle il fait déjà confiance
   journalise jamais le jeton de `hello`.
 - **L’identification** montre quel appareil répond, pas que c’est celui que la personne a en main :
   n’appairez jamais sur la seule identification.
-- **Consentement.** Un appareil ne reçoit que les capacités qu’une personne a autorisées, jamais
-  plus que ce qu’il a déclaré.
+- **Consentement.** Une personne appaire l’appareil et peut lui refuser n’importe quelle capacité. À
+  chaque `hello`, l’appareil a droit à ce qu’il déclare, sauf ce qui lui a été refusé : cela le
+  reste, même quand une version ultérieure est la première à le déclarer.
 - **Micro.** Un appareil n’envoie rien de la pièce avant un déclencheur (W1, W2). Il repère lui-même
   le mot de réveil : aucun son ne sort de lui pour le trouver. Le cœur n’ouvre un micro que juste
   après sa propre voix, que toute la pièce a entendue (W5).
