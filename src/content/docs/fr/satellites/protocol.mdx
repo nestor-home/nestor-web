@@ -494,9 +494,11 @@ annonce) ; endormi, l’appareil envoie du silence.
   Il DEVRAIT montrer qu’il écoute. Réveillé par son mot, il DOIT envoyer le son depuis avant le mot,
   entier : une fin de mot coupée arrive à la transcription comme un autre mot. Il garde de quoi
   couvrir son mot le plus long et son délai de détection, l’envoie plus vite que le temps réel et
-  ne coupe rien de la demande. Le cœur dit le premier tour à l’assistant à partir de ce qui suit le
-  mot entendu à son début, ce qui le précède part donc aussi ; un tour qui ne dit que le mot est un
-  appel, et le cœur reste à l’écoute de la demande.
+  ne coupe rien de la demande. Un détecteur se réveille aussi sur des sons proches du mot : le cœur
+  ne dit donc un tour à l’assistant à coup sûr qu’une fois qu’un tour s’ouvre par le mot, à partir
+  de ce qui le suit (ce qui le précède part aussi). Jusque-là, les autres tours sont entendus en
+  passant : l’assistant peut ne rien en dire. Un tour qui ne dit que le mot est un appel, et le
+  cœur reste à l’écoute de la demande.
 - **W4.** Éveillé, il envoie son micro jusqu’à `intent.sleep`, jusqu’à ce que la personne le coupe
   (il envoie alors `observation.wake.cancelled`), ou jusqu’à la perte du lien ou de l’audio ; il se
   rendort alors. Son mot redit pendant l’éveil ne change rien : le son part déjà, et la parole
@@ -581,9 +583,10 @@ Le cœur tient ces règles, vérifiées par ses tests :
   suivent le premier son de l’appareil après son réveil, ou dans les `voice.idle_s` (10 s) qui
   suivent une réponse, sans tour ni appel à un modèle. Quelqu’un qui parle
   quand la fenêtre se termine (d’après l’appareil, ou d’après ce que le cœur entend une fois qu’il a
-  répondu) la prolonge d’au plus `voice.listen_s`. Ce qui n’est pas dit à l’assistant (des personnes
-  qui se parlent, une télé) peut rester sans réponse, et ne rouvre jamais la fenêtre : seule une
-  réponse le fait, une action rapide faite sans un mot aussi. Il envoie
+  répondu) la prolonge d’au plus `voice.listen_s`, comme une réponse encore en route. Ce qui n’est
+  pas dit à l’assistant (des personnes qui se parlent, une télé, tout ce qui est entendu en passant
+  après un réveil par le mot, W3) peut rester sans réponse, et ne retient ni ne rouvre jamais la
+  fenêtre : seule une réponse le fait, une action rapide faite sans un mot aussi. Il envoie
   `intent.attention` une fois par réveil, dès que la réponse à un deuxième tour
   commence (ses premiers mots, ou le signe d’une action rapide faite), jamais pour un tour sur lequel
   l’assistant s’est tu (W8).

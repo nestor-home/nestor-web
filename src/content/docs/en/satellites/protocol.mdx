@@ -466,9 +466,11 @@ announcement); asleep, the device sends silence.
   answer. It SHOULD show that it listens. Woken by its word, it MUST send the audio from before the
   word, whole: a clipped end of the word reaches the transcription as another word. It keeps
   enough to cover its longest word and its detection delay, sends it faster than real time, and
-  cuts nothing of the request. The core says the first turn to the assistant from after the word
-  heard at its opening, so what came before it is dropped too; a turn that only says the word is a
-  call, and the core keeps listening for the request.
+  cuts nothing of the request. A detector also wakes on sounds close to the word, so the core says
+  a turn to the assistant for certain only once one opens with the word, from after it (what came
+  before it is dropped too). Until then, the other turns are heard aside: the assistant may keep
+  silent on them. A turn that only says the word is a call, and the core keeps listening for the
+  request.
 - **W4.** Awake, it sends its microphone until `intent.sleep`, until the person cuts it off (it then
   sends `observation.wake.cancelled`), or until the link or the audio is lost; it is then asleep
   again. Its word said again while awake changes nothing: the sound already goes out, and
@@ -550,9 +552,10 @@ The core keeps to these rules, proven by its tests:
   said to the assistant within `voice.listen_s` (5 s) of the device's first sound after its wake, or
   within `voice.idle_s` (10 s) after an answer, without a turn or a call to a model. Someone speaking
   when the window runs out (as the device reports it, or as the core hears it once it answered)
-  holds it at most one more `voice.listen_s`. Speech not addressed to the assistant (people talking
-  to each other, a television) may get no answer, and never opens the window again: only an answer
-  does, a quick action done without a word too. It sends `intent.attention` once per
+  holds it at most one more `voice.listen_s`, and so does a reply still on its way. Speech not
+  addressed to the assistant (people talking to each other, a television, everything heard aside
+  after a wake by the word, W3) may get no answer, and never holds or opens the window again: only
+  an answer does, a quick action done without a word too. It sends `intent.attention` once per
   wake, as soon as the answer to a second turn begins (its first words, or the sign of a quick
   action done), never for a turn the assistant kept silent on (W8).
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
