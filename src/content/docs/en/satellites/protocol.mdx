@@ -306,7 +306,7 @@ to, a device allowed it.
 | `observation.wake`            | device | `by`: `word`, `manual` or `listen` (W5); with `word` only, `word` (1 to 64 characters) and `score` (0 to 1) | `audio.capture`           |
 | `observation.wake.cancelled`  | device | none: the person cut it off                                                                 | `audio.capture`           |
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
-| `intent.sleep`                | core   | `reason`: `ended`, `no_speech` or `done` (C8, W8)                                           | `audio.capture`           |
+| `intent.sleep`                | core   | `reason`: `ended` or `no_speech` (C8)                                                       | `audio.capture`           |
 | `intent.attention`            | core   | `attention`: `glance` or `conversation` (W8)                                                | `audio.capture`           |
 | `intent.acknowledge`          | core   | `meaning`: `heard`, `done` or `failed` (section 7.3)                                        | `device.acknowledge`      |
 | `intent.tool.call`            | core   | `call_id`, `name`, `arguments` (section 7.2)                                                | `device.tools`            |
@@ -375,9 +375,9 @@ core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledg
 
 | `meaning` | Sent when                                                                                  | The device shows                                     |
 | --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `heard`   | a turn reached the assistant, which works on it; again when its first words are slow       | a thinking cue: a tilt of the head, a soft light     |
-| `done`    | a quick action was done (a light turned on), and nothing is said of it                     | a nod, a short chime                                 |
-| `failed`  | the assistant could not answer: no model answered, or the core could not hear or speak     | a short error tone, a shake of the head              |
+| `heard`   | a turn reached the assistant, which works on it; again when its first words are slow       | a soft thinking sound, a soft light                  |
+| `done`    | a quick action was done (a light turned on), and nothing is said of it                     | a short chime                                        |
+| `failed`  | the assistant could not answer: no model answered, or the core could not hear or speak     | a short error tone                                   |
 
 ```json
 {"type": "intent.acknowledge", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -479,11 +479,10 @@ announcement); asleep, the device sends silence.
   as keywords and says why. After applying a word, it sends `observation.wake_word`. A device
   without an engine reports `engine: none` and wakes by a person’s action only.
 - **W8.** Every wake starts at a glance (`glance`): the device shows it listens with a light, quick
-  sign (a light, the head barely raised), woken for one request and ready to sleep again.
-  `intent.attention {attention: conversation}` turns it to the conversation: full attention (head
-  up, following the person) until it sleeps. The core sends it at most once per wake. After
-  `intent.acknowledge {done}`, `intent.sleep {done}` may follow at once: the device finishes showing
-  the acknowledgement, then sleeps.
+  sign (a light, the head barely raised), without a sound that would cover a request said in the
+  same breath. `intent.attention {attention: conversation}` turns it to the conversation: full
+  attention (head up, following the person) until it sleeps. The core sends it at most once per
+  wake, as soon as the answer to a second turn begins.
 
 ```json
 {"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00",
@@ -547,10 +546,9 @@ The core keeps to these rules, proven by its tests:
   when the window runs out (as the device reports it, or as the core hears it once it answered)
   holds it at most one more `voice.listen_s`. Speech not addressed to the assistant (people talking
   to each other, a television) may get no answer, and never opens the window again: only an answer
-  does. At a glance, a quick action done without a word ends the wake at once
-  with `intent.sleep {done}`. It sends `intent.attention {conversation}` once per wake, when the
-  first answer asks the person something or a second turn is answered, never for a turn the
-  assistant kept silent on (W8).
+  does, a quick action done without a word too. It sends `intent.attention {conversation}` once per
+  wake, as soon as the answer to a second turn begins (its first words, or the sign of a quick
+  action done), never for a turn the assistant kept silent on (W8).
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
   `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and
