@@ -460,8 +460,12 @@ announcement); asleep, the device sends silence.
   and keep a short buffer in memory, which it MUST NOT send or write.
 - **W2.** It wakes on the household’s word (`by: word`, W7) or on a manual action (`by: manual`).
   Without either, it MUST NOT wake by itself.
-- **W3.** On waking, it sends `observation.wake` and at once its microphone, from the end of the
-  word, without waiting for an answer. It SHOULD show that it listens.
+- **W3.** On waking, it sends `observation.wake` and at once its microphone, without waiting for an
+  answer. It SHOULD show that it listens. Woken by its word, it MUST send the audio from before the
+  word, whole: a clipped end of the word reaches the transcription as another word. It keeps
+  enough to cover its longest word and its detection delay, sends it faster than real time, and
+  cuts nothing of the request. The core removes the word said at the start of the first turn; a
+  turn that only says the word is a call, and the core keeps listening for the request.
 - **W4.** Awake, it sends its microphone until `intent.sleep`, until the person cuts it off (it then
   sends `observation.wake.cancelled`), or until the link or the audio is lost; it is then asleep
   again. Its word said again while awake changes nothing: the sound already goes out, and

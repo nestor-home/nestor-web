@@ -490,8 +490,12 @@ annonce) ; endormi, l’appareil envoie du silence.
   mot en local et garder un court tampon en mémoire, qu’il NE DOIT ni envoyer ni écrire.
 - **W2.** Il se réveille sur le mot du foyer (`by: word`, W7) ou sur une action manuelle
   (`by: manual`). Sans l’un ni l’autre, il NE DOIT PAS se réveiller de lui-même.
-- **W3.** Au réveil, il envoie `observation.wake` et aussitôt son micro, depuis la fin du mot, sans
-  attendre de réponse. Il DEVRAIT montrer qu’il écoute.
+- **W3.** Au réveil, il envoie `observation.wake` et aussitôt son micro, sans attendre de réponse.
+  Il DEVRAIT montrer qu’il écoute. Réveillé par son mot, il DOIT envoyer le son depuis avant le mot,
+  entier : une fin de mot coupée arrive à la transcription comme un autre mot. Il garde de quoi
+  couvrir son mot le plus long et son délai de détection, l’envoie plus vite que le temps réel et
+  ne coupe rien de la demande. Le cœur retire le mot dit au début du premier tour ; un tour qui ne
+  dit que le mot est un appel, et le cœur reste à l’écoute de la demande.
 - **W4.** Éveillé, il envoie son micro jusqu’à `intent.sleep`, jusqu’à ce que la personne le coupe
   (il envoie alors `observation.wake.cancelled`), ou jusqu’à la perte du lien ou de l’audio ; il se
   rendort alors. Son mot redit pendant l’éveil ne change rien : le son part déjà, et la parole
