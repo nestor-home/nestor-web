@@ -150,7 +150,8 @@ channels:
 | `quiet_s`        | `0.5`  | le silence, en secondes, avant qu’un message apporté par Nestor soit dit          |
 | `listen_s`       | `5`    | les secondes d’attente d’une parole après un réveil, depuis son premier son, avant que le satellite se rendorme |
 | `question_s`     | `8`    | les secondes pendant lesquelles une conversation reste ouverte, sans rien dire à Nestor, après une réponse qui pose une question |
-| `idle_s`         | `4`    | la même chose après toute autre réponse, ou après un hochement ou un carillon |
+| `idle_s`         | `4`    | la même chose après toute autre réponse, ou après un son d’accusé de réception |
+| `follow_voice`   | `true` | une fois réveillé, suivre la première voix à qui il répond ([Suivre une voix](#suivre-une-voix)) |
 
 ## Messages vocaux
 
@@ -187,6 +188,16 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
   réfléchir ne l’use pas. Ce qui ne s’adresse pas à Nestor n’a pas de réponse et ne la garde pas
   ouverte ([Le filtre d’écoute](#le-filtre-découte)). Une fois fermée, le mot de réveil la rouvre.
 - Interruptions et le reste : [Un tour](/fr/docs/agent/#un-tour).
+
+## Suivre une voix
+
+Avec la [reconnaissance des voix](/fr/docs/agent/speakers/), un satellite réveillé suit la première
+voix à qui Nestor répond, enregistrée ou non. Une autre voix (la télé, des gens qui parlent à côté)
+n’ouvre pas de tour, ne coupe pas Nestor et ne garde pas la conversation ouverte ; la personne suivie
+peut toujours l’interrompre. Le modèle de locuteur tranche après une seconde de parole : ce qu’il ne
+sait pas dire (parole plus courte, voix incertaine) est entendu comme avant. Le réveil suivant suit la
+première voix à qui il répond. Tous les modèles du catalogue sont calibrés pour cela ; un modèle
+donné par son propre fichier ne l’est pas, et personne n’est suivi.
 
 ## Le filtre d’écoute
 

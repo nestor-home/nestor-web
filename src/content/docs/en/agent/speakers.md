@@ -36,16 +36,18 @@ voices:
   embedder: ears
 ```
 
-| `model`                              | false rejects, near | false rejects, far | given to someone else, far | per turn | size  |
-| ------------------------------------ | ------------------- | ------------------ | -------------------------- | -------- | ----- |
-| `3dspeaker-campplus-zh-en` (default) | 3.9 %               | 32 %               | 4 %                        | 62 ms    | 28 MB |
-| `titanet-small`                      | 4.8 %               | 55 %               | 21 %                       | 47 ms    | 40 MB |
-| `3dspeaker-eres2net`                 | 4.1 %               | 48 %               | 20 %                       | 165 ms   | 26 MB |
+| `model`                              | false rejects, near | false rejects, far | given to someone else, far | other voices set aside, far | per turn | size  |
+| ------------------------------------ | ------------------- | ------------------ | -------------------------- | --------------------------- | -------- | ----- |
+| `3dspeaker-campplus-zh-en` (default) | 3.9 %               | 32 %               | 4 %                        | 29 %                        | 62 ms    | 28 MB |
+| `titanet-small`                      | 4.8 %               | 55 %               | 21 %                       | 14 %                        | 47 ms    | 40 MB |
+| `3dspeaker-eres2net`                 | 4.1 %               | 48 %               | 20 %                       | 13 %                        | 165 ms   | 26 MB |
 
 A satellite usually hears people from across the room, with a TV on. The far columns are read speech
 played in a simulated room with reverberation, another voice and noise. A voice the model misses stays
 unknown and costs one question; one given to someone else is worse, which is why CAM++ is the default.
-Per turn on one CPU thread. `voices.threshold` overrides the model's threshold.
+Per turn on one CPU thread. `voices.threshold` overrides the model's threshold. "Other voices set
+aside" is what a satellite following one person ignores ([Following one voice](/docs/voice/#following-one-voice)):
+each model is set so that one second of the person followed is taken for someone else once in twenty.
 
 ## Enrolling a voice
 
