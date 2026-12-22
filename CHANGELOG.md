@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.11](https://github.com/nestor-home/nestor-web/compare/v0.8.10...v0.8.11) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency nestor-home to v0.24.0 ([#257](https://github.com/nestor-home/nestor-web/issues/257)) ([a51751e](https://github.com/nestor-home/nestor-web/commit/a51751e235e0d2100498c9641caa3efa75b57081))
+* **deps:** update dependency three to v0.188.0 ([#259](https://github.com/nestor-home/nestor-web/issues/259)) ([c8eed6b](https://github.com/nestor-home/nestor-web/commit/c8eed6b5825ed195d90eb4b83fd6b7e314053317))
+
+
+### Documentation
+
+* a satellite may do what it declares, except what was withheld ([#261](https://github.com/nestor-home/nestor-web/issues/261)) ([a6a7efc](https://github.com/nestor-home/nestor-web/commit/a6a7efc8e3167d33ae53c6a0de9172b831f7909a))
+* full attention as a conversation goes on, the wake word sent whole, acknowledgements as sounds ([#256](https://github.com/nestor-home/nestor-web/issues/256)) ([a06927c](https://github.com/nestor-home/nestor-web/commit/a06927cfac9b236c99352a94e167a592ff36222b))
+
 ## [0.8.10](https://github.com/nestor-home/nestor-web/compare/v0.8.9...v0.8.10) (2026-12-21)
 
 
