@@ -73,7 +73,7 @@ can come, the surface shows a signal instead:
 
 | Signal   | When                                                                                     | Satellite                                | Messaging app            | Admin chat, OpenAI API     |
 | -------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------ | -------------------------- |
-| `heard`  | the turn reached the agent; again when the first words take more than 4 s                | a soft thinking sound                   | "typing…", where the app shows it |                            |
+| `heard`  | the turn reached the agent                                                               |                                          | "typing…", where the app shows it |                            |
 | `done`   | Home Assistant did a quick action ([Assist first](/docs/home/#assist-first))             | a short chime                            |                          |                            |
 | `failed` | no model answered, fallbacks included (`conversation.turn.failed`), or a voice service failed | a short error tone                       | the channel's `apology` | the chat marks it; the API answers an error |
 

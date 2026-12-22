@@ -206,17 +206,14 @@ let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
 - `Body::engaged(uses)`, un `BTreeSet` de `Use`, reçoit ce qui occupe l’appareil, à chaque changement :
   `Use::Voice` (éveillé), `Call`, `Live` (regardé), `Snapshot`, `Tool`. Un robot lève la tête tant
   que l’ensemble n’est pas vide. `observer.engaged()` le lit.
-- `Body::acknowledge(&self, meaning)` apprend ce que Nestor fait d’un tour, avec `Meaning::Heard`,
-  `Done` ou `Failed` ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)) : entendu et en
-  cours, de nouveau quand la réponse tarde ; une action rapide faite, dont rien ne sera dit ; aucune
-  réponse ne viendra. Montrez-le brièvement, sans un mot. Le SDK déclare `device.acknowledge`
-  lui-même quand l’appareil joue du son ou montre des expressions (K1). Avec un haut-parleur
-  autorisé par le foyer, il joue aussi le son fourni pour chacun (CC0), jamais de parole : une note
-  douce, le carillon, un son grave. Un son coupe le précédent ; aucun ne joue par-dessus les mots
-  enregistrés de l’appareil ni pendant un appel. `.cues([Meaning::Done, Meaning::Failed])` sur le
-  builder choisit ceux qui font un son (tous par défaut) et `--no-heard-cue` retire `heard` en ligne
-  de commande, pour un appareil qui reste muet pendant que Nestor travaille ; le corps reçoit chaque
-  signal de toute façon.
+- `Body::acknowledge(&self, meaning)` apprend ce que Nestor fait d’un tour, avec `Meaning::Done` ou
+  `Failed` ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)) : une action rapide faite,
+  dont rien ne sera dit ; aucune réponse ne viendra. Montrez-le brièvement, sans un mot. Le SDK
+  déclare `device.acknowledge` lui-même quand l’appareil joue du son ou montre des expressions (K1).
+  Avec un haut-parleur autorisé par le foyer, il joue aussi le son fourni pour chacun (CC0), jamais
+  de parole : le carillon, un son grave. Un son coupe le précédent ; aucun ne joue par-dessus les
+  mots enregistrés de l’appareil ni pendant un appel. `.cues([Meaning::Failed])` sur le builder
+  choisit ceux qui font un son (les deux par défaut) ; le corps reçoit chaque signal de toute façon.
 - Un appareil avec un haut-parleur offre au modèle un outil du SDK, `volume`, et déclare
   `device.tools` pour lui : plus fort ou moins fort de 15, ou un niveau de 0 à 100 (0 est le silence ;
   100, par défaut, laisse le son tel quel). Le niveau s’applique à tout ce qu’il joue (la voix de

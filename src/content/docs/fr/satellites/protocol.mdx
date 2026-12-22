@@ -252,7 +252,7 @@ l’appairage et dans `hello`.
 | `video.capture`           | filme, dans les sessions qu’une personne ouvre (section 9.1) |
 | `media.indicator`         | montre qu’une session est ouverte (un voyant, un écran) (M3) |
 | `device.tools`            | propose au modèle des outils à lui (section 7.2) |
-| `device.acknowledge`      | montre les signaux d’un tour sans un mot : entendu, fait, échoué (section 7.3) |
+| `device.acknowledge`      | montre les signaux d’un tour sans un mot : fait, échoué (section 7.3) |
 
 Un appareil sans `text.*` ni `audio.*` est un capteur ou un corps : il ne fait que remonter des
 observations et exécuter des intentions.
@@ -329,7 +329,7 @@ par un appareil, ou à un appareil, qui y est autorisé.
 | `intent.listen`               | cœur     | rien : écouter la réponse à ce qui vient d’être dit (W5)                                          | `audio.capture`           |
 | `intent.sleep`                | cœur     | `reason` : `ended` ou `no_speech` (C8)                                                            | `audio.capture`           |
 | `intent.attention`            | cœur     | rien : toute son attention, la conversation continue (W8)                                         | `audio.capture`           |
-| `intent.acknowledge`          | cœur     | `meaning` : `heard`, `done` ou `failed` (section 7.3)                                             | `device.acknowledge`      |
+| `intent.acknowledge`          | cœur     | `meaning` : `done` ou `failed` (section 7.3)                                             | `device.acknowledge`      |
 | `intent.tool.call`            | cœur     | `call_id`, `name`, `arguments` (section 7.2)                                                      | `device.tools`            |
 | `observation.tool.result`     | appareil | `call_id`, puis `output` ou `error` (section 7.2)                                                 | `device.tools`            |
 | `intent.wake_word`            | cœur     | `word`, `variants`, `sensitivity`, `model` : le mot de réveil du foyer a changé (W7)              | `audio.capture`           |
@@ -399,7 +399,6 @@ quoi montrer :
 
 | `meaning` | Envoyé quand                                                                                       | L’appareil montre                                  |
 | --------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `heard`   | un tour est arrivé à l’assistant, qui y travaille ; de nouveau quand ses premiers mots tardent     | un son de réflexion discret, une lumière douce     |
 | `done`    | une action rapide est faite (une lumière allumée), et rien n’en est dit                            | un court carillon                                  |
 | `failed`  | l’assistant n’a pas pu répondre : aucun modèle n’a répondu, ou le cœur n’a pu ni entendre ni parler | un court son d’erreur                              |
 
@@ -412,7 +411,7 @@ quoi montrer :
   (`audio.playback`) ou déclare `expression.emotion`. Les SDK le déclarent eux-mêmes d’après ce que
   fournit l’appareil, jamais à la main ; un appareil seulement texte ne le déclare jamais. L’appareil
   accuse réception d’`intent.acknowledge` en une seconde comme de toute intention et montre
-  brièvement chaque `meaning` comme le dit le tableau, les trois distincts. Jamais de texte, jamais
+  brièvement chaque `meaning` comme le dit le tableau, les deux distincts. Jamais de texte, jamais
   de parole.
 - **K2.** Le cœur n’envoie `intent.acknowledge` qu’à un appareil autorisé à `device.acknowledge`, et
   seulement à celui d’où vient le tour ; la réponse va toujours à la conversation de la pièce. Une

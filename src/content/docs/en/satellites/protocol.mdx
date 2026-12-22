@@ -234,7 +234,7 @@ it, and a device that updates itself (section 10) installs newer versions of thi
 | `video.capture`           | films, in the sessions a person opens (section 9.1) |
 | `media.indicator`         | shows when a session is open (a light, a screen) (M3) |
 | `device.tools`            | offers the model tools of its own (section 7.2) |
-| `device.acknowledge`      | shows the signals of a turn without a word: heard, done, failed (section 7.3) |
+| `device.acknowledge`      | shows the signals of a turn without a word: done, failed (section 7.3) |
 
 A device with neither `text.*` nor `audio.*` is a sensor or a body: it only reports observations and
 carries out intents.
@@ -310,7 +310,7 @@ to, a device allowed it.
 | `intent.listen`               | core   | none: listen for the answer to what was just said (W5)                                      | `audio.capture`           |
 | `intent.sleep`                | core   | `reason`: `ended` or `no_speech` (C8)                                                       | `audio.capture`           |
 | `intent.attention`            | core   | none: full attention, the conversation goes on (W8)                                         | `audio.capture`           |
-| `intent.acknowledge`          | core   | `meaning`: `heard`, `done` or `failed` (section 7.3)                                        | `device.acknowledge`      |
+| `intent.acknowledge`          | core   | `meaning`: `done` or `failed` (section 7.3)                                        | `device.acknowledge`      |
 | `intent.tool.call`            | core   | `call_id`, `name`, `arguments` (section 7.2)                                                | `device.tools`            |
 | `observation.tool.result`     | device | `call_id`, then `output` or `error` (section 7.2)                                           | `device.tools`            |
 | `intent.wake_word`            | core   | `word`, `variants`, `sensitivity`, `model`: the household’s wake word changed (W7)          | `audio.capture`           |
@@ -377,7 +377,6 @@ core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledg
 
 | `meaning` | Sent when                                                                                  | The device shows                                     |
 | --------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `heard`   | a turn reached the assistant, which works on it; again when its first words are slow       | a soft thinking sound, a soft light                  |
 | `done`    | a quick action was done (a light turned on), and nothing is said of it                     | a short chime                                        |
 | `failed`  | the assistant could not answer: no model answered, or the core could not hear or speak     | a short error tone                                   |
 
@@ -390,7 +389,7 @@ core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledg
   (`audio.playback`) or declares `expression.emotion`. The SDKs declare it themselves from what the
   device provides, never by hand; a text-only device never declares it. The device acknowledges
   `intent.acknowledge` within a second like any intent and shows each meaning briefly, as the table
-  says, the three told apart. Never text, never speech.
+  says, the two told apart. Never text, never speech.
 - **K2.** The core sends `intent.acknowledge` only to a device allowed `device.acknowledge`, and only
   to the device the turn came from; the answer still goes to the room's conversation. A quick action
   goes through the home without a word only when that device was allowed it, whatever the other
