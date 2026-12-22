@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.12](https://github.com/nestor-home/nestor-web/compare/v0.8.11...v0.8.12) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update astro monorepo ([#266](https://github.com/nestor-home/nestor-web/issues/266)) ([1c18c21](https://github.com/nestor-home/nestor-web/commit/1c18c21970bdf2fa23c5a3b09eb1024cd2823e4a))
+
+
+### Documentation
+
+* satellites are no longer told a turn was heard ([#264](https://github.com/nestor-home/nestor-web/issues/264)) ([47d558c](https://github.com/nestor-home/nestor-web/commit/47d558cfb54202f1079f615793d9ba2440dab60e))
+* turns after a wake by the word are heard aside until one opens with it ([#263](https://github.com/nestor-home/nestor-web/issues/263)) ([4371266](https://github.com/nestor-home/nestor-web/commit/4371266579512184435408fcb61c83b2ecad1d3d))
+
 ## [0.8.11](https://github.com/nestor-home/nestor-web/compare/v0.8.10...v0.8.11) (2026-12-22)
 
 
