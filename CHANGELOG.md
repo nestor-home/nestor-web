@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.13](https://github.com/nestor-home/nestor-web/compare/v0.8.12...v0.8.13) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-react to v1.95.0 ([#268](https://github.com/nestor-home/nestor-web/issues/268)) ([a66eeea](https://github.com/nestor-home/nestor-web/commit/a66eeeac499acf21f00bf58bd3dea76ea3d1bf54))
+* **deps:** update dependency lucide-react to v1.96.0 ([#271](https://github.com/nestor-home/nestor-web/issues/271)) ([b378ada](https://github.com/nestor-home/nestor-web/commit/b378adaceccdeb5ac8b2c1b381266d623fd51c4f))
+
 ## [0.8.12](https://github.com/nestor-home/nestor-web/compare/v0.8.11...v0.8.12) (2026-12-22)
 
 
