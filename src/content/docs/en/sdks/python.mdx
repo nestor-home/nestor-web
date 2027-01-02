@@ -199,8 +199,9 @@ satellite = Satellite(..., tools=tools)  # declares device.tools and lists the t
 - The SDK checks the arguments against the schema, answers every call within 9 s and turns a
   failure into an error. A tool runs on the event loop: give slow work to a thread. At most 20.
 - `Body.engaged(uses)` hears the whole set of what occupies the device each time it changes:
-  `Use.VOICE` (awake), `CALL`, `LIVE` (watched), `SNAPSHOT`, `TOOL`. A robot raises its head while
-  it is not empty. `satellite.engaged` reads it.
+  `Use.VOICE` (awake), `CONVERSATION` (awake, once Nestor answers aloud), `CALL`, `LIVE` (watched),
+  `SNAPSHOT`, `TOOL`. A robot gives a light, quick sign for the voice alone and raises its head for
+  the rest. `satellite.engaged` reads it.
 - `Body.acknowledge(meaning)` hears what Nestor makes of a turn, with `Meaning.DONE` or `FAILED`
   ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)): a quick action done, and nothing will be
   said; no answer will come. Show it briefly, no words. The SDK declares `device.acknowledge` itself

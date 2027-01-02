@@ -204,8 +204,9 @@ let satellite = Satellite::builder(core, manifest, tokens).tool(nod).build()?;
   jamais au handler ; le SDK répond une fois à chaque appel, par son texte ou son erreur, et par une
   erreur après 9 s. 20 au plus.
 - `Body::engaged(uses)`, un `BTreeSet` de `Use`, reçoit ce qui occupe l’appareil, à chaque changement :
-  `Use::Voice` (éveillé), `Call`, `Live` (regardé), `Snapshot`, `Tool`. Un robot lève la tête tant
-  que l’ensemble n’est pas vide. `observer.engaged()` le lit.
+  `Use::Voice` (éveillé), `Conversation` (éveillé, dès que Nestor répond à voix haute), `Call`, `Live`
+  (regardé), `Snapshot`, `Tool`. Un robot fait un signe léger et bref pour la voix seule, et lève la
+  tête pour le reste. `observer.engaged()` le lit.
 - `Body::acknowledge(&self, meaning)` apprend ce que Nestor fait d’un tour, avec `Meaning::Done` ou
   `Failed` ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)) : une action rapide faite,
   dont rien ne sera dit ; aucune réponse ne viendra. Montrez-le brièvement, sans un mot. Le SDK

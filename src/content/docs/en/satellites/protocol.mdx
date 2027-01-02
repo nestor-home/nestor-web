@@ -392,7 +392,7 @@ core sends `intent.acknowledge` ([schema](/schemas/satellite/1/intent.acknowledg
   says, the two told apart. Never text, never speech.
 - **K2.** The core sends `intent.acknowledge` only to a device allowed `device.acknowledge`, and only
   to the device the turn came from; the answer still goes to the room's conversation. A quick action
-  goes through the home without a word only when that device was allowed it, whatever the other
+  is done without a word only when that device was allowed it, whatever the other
   devices of the room; otherwise the assistant answers in words. A device not allowed it gets no
   signal.
 
@@ -489,8 +489,8 @@ announcement); asleep, the device sends silence.
 - **W8.** A woken device shows it listens with a light, quick sign (a light, the head barely
   raised), without a sound that would cover a request said in the same breath. `intent.attention`
   asks for its full attention, the conversation goes on (head up, following the person), until it
-  sleeps. The core sends it at most once per wake, as soon as the answer to a second turn begins; an
-  asleep device ignores it.
+  sleeps. The core sends it at most once per wake, as soon as the first answer with words begins,
+  never for a quick action done; an asleep device ignores it.
 
 ```json
 {"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00", "payload": {}}
@@ -546,17 +546,19 @@ The core keeps to these rules, proven by its tests:
   between a wake and `intent.sleep`. It counts a device awake, and journals it, only on
   `observation.wake`. After `intent.listen`, it takes `by: listen` only within 2 seconds; a later or
   unasked one gets `intent.sleep {no_speech}`.
-- **C8.** Once woken, the conversation stays open. It sends `intent.sleep {ended}` when the person
-  or the assistant closes it ("thanks, that's all"), and `intent.sleep {no_speech}` when nothing is
-  said to the assistant within `voice.listen_s` (5 s) of the device's first sound after its wake, or
-  within `voice.idle_s` (10 s) after an answer, without a turn or a call to a model. Someone speaking
+- **C8.** A quick action done without a word ends the exchange: right after its sign, the core sends
+  `intent.sleep {ended}`, unless another reply is on its way. After an answer with words, the
+  conversation stays open. It sends `intent.sleep {ended}` when the person or the assistant closes it
+  ("thanks, that's all"), and `intent.sleep {no_speech}` when nothing is said to the assistant within
+  `voice.listen_s` (5 s) of the device's first sound after its wake, or after an answer, within
+  `voice.question_s` (8 s) when it asks the person something and `voice.idle_s` (4 s) otherwise,
+  without a turn or a call to a model. Someone speaking
   when the window runs out (as the device reports it, or as the core hears it once it answered)
   holds it at most one more `voice.listen_s`, and so does a reply still on its way. Speech not
   addressed to the assistant (people talking to each other, a television, everything heard aside
   after a wake by the word, W3) may get no answer, and never holds or opens the window again: only
-  an answer does, a quick action done without a word too. It sends `intent.attention` once per
-  wake, as soon as the answer to a second turn begins (its first words, or the sign of a quick
-  action done), never for a turn the assistant kept silent on (W8).
+  an answer with words does. It sends `intent.attention` once per wake, as soon as the first answer
+  with words begins, never for a quick action done nor for a turn the assistant kept silent on (W8).
 - **C9.** Before speaking on its own in a room, it waits until nobody speaks there, from the speech
   it hears while the device is awake and from `observation.speech.activity` while it sleeps. After
   `send_timeout_s` (30 s), the message goes in writing; during quiet hours it speaks nothing and

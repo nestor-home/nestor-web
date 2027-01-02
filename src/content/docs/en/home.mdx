@@ -83,14 +83,14 @@ domain, device class or name. When its tools take other arguments, add its own `
 A quick action asked of a satellite ("turn on the living room light") goes first to Home Assistant's
 own conversation agent, the one Assist uses without a language model: its sentences in every language
 it speaks, the exposed devices, their aliases and areas. It is done at once, with no call to a model,
-and not said: the satellite chimes, and the conversation stays open.
+and not said: the satellite chimes and goes back to sleep. Say the wake word again to go on.
 
 Nestor asks in the conversation's language ([Languages](/docs/configuration/#languages-and-time):
 `fr` for `fr-FR`), whatever language Home Assistant itself uses, and learns what the words match
 before anything is done. On a satellite, it asks at the first pause, while the model starts on the
 same words. When Home Assistant recognises an action, the model stops, and Home Assistant does it once
-the turn ends on those words. Assist acts only when
-the device that heard the request, or had it typed on, was allowed
+the turn ends on those words. If the sentence goes on, Nestor asks again with the whole of it. Assist
+acts only when the device that heard the request, or had it typed on, was allowed
 [`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
 shows it was done. Said or typed, the rule is the same; other devices in the room do not change it.
 Nestor's model takes the rest:
@@ -102,6 +102,10 @@ Nestor's model takes the rest:
   to Assist, or through an `intent_script` or a sentence trigger (they may do anything): the model
   takes it, under the same rules as any action;
 - a request from a messaging app, the admin's chat or a device that shows no signal.
+
+An action asked aloud that the model does with Home Assistant's own actions server ends the same way
+when all of it worked and there is nothing to tell: the chime, no words. Nestor speaks when something
+failed, is unclear or takes an answer, such as an intent of your own that replies with words. With another server in `mcp`, it says what it did.
 
 Talk not meant for Nestor never reaches Assist. The journal says what became of each request: done or
 failed by the home, or left to the model and why.

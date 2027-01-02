@@ -150,7 +150,7 @@ channels:
 | `quiet_s`        | `0.5`   | the silence, in seconds, before a message Nestor brings by itself is spoken   |
 | `listen_s`       | `5`     | the seconds a satellite waits for speech after a wake, from its first audio, before it sleeps again |
 | `question_s`     | `8`     | the seconds a conversation stays open, with nothing said to Nestor, after an answer that asks the person something |
-| `idle_s`         | `4`     | the same after any other answer, or a chime        |
+| `idle_s`         | `4`     | the same after any other answer                    |
 
 ## Voice messages
 
@@ -164,12 +164,18 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - A turn starts when the satellite wakes, on the household’s
   [wake word](/docs/satellites/#wake-word) or a button; before that, Nestor hears nothing.
 - The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
-  does not: a pause to find a word does not cut it. What is said before the answer is heard joins
-  the same turn.
+  does not: after a pause to find a word, what follows joins the sentence, for 8 s at
+  most after the last such pause, even if someone is still speaking. Once the turn has ended,
+  what anyone says opens another one.
+- Later speech does not cancel a complete request. Words added for Nestor before its answer is heard
+  complete the request, or are answered after it when Nestor has already acted. With the
+  [listening filter](#the-listening-filter), words not meant for Nestor leave the answer as it is.
+  Once it has acted, words heard in passing are answered only on the filter's clear "yes".
+- Nestor does not start an answer over someone: it waits until they stop, 3 s at most.
 - The answer starts at the first pause, before Nestor knows the sentence is over, and Home Assistant
   looks at the words at the same time. Nothing is heard or done until the turn ends on the same words.
-  If the person goes on, that answer is dropped and only what its model cost remains
-  ([Costs](/docs/costs/)).
+  If the person goes on, that answer is dropped, only what its model cost remains
+  ([Costs](/docs/costs/)), and the whole sentence goes to Home Assistant, then to the model.
 - Transcription listens for the household's languages, and the conversation keeps its language
   ([Languages](/docs/configuration/#languages-and-time)).
 - A quick action Home Assistant understands goes to it first when the satellite can show it was done
@@ -178,17 +184,19 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - When no model answers, or transcription or speech fails, that satellite shows a short error sign:
   nothing is said in another voice ([One voice](/docs/agent/#one-voice)).
 - A satellite with a screen shows the words as they are said.
-- The conversation stays open after the answer: say something else without the wake word. It ends
+- A quick action done without a word ends the exchange: the satellite chimes and sleeps at once. Say
+  the wake word again to go on.
+- The conversation stays open after a spoken answer: say something else without the wake word. It ends
   when the person is done ("thanks, that's all", "be quiet"), when the link drops, or with nothing
   said to Nestor for `question_s` (8 s) after an answer that asks something, `idle_s` (4 s) after any
-  other. The time stops while someone speaks, so an "um" or a pause to think does not use it up. Talk
+  other. Someone speaking when the time runs out holds it for up to `listen_s` (5 s) more. Talk
   not meant for Nestor gets no answer and does not keep it open ([The listening
   filter](#the-listening-filter)). Once closed, the wake word opens it again.
 - Interruptions and the rest: [A turn](/docs/agent/#a-turn).
 
 ## The listening filter
 
-Once a satellite has answered, it keeps listening without the wake word, and may hear the TV or
+Once a satellite has answered aloud, it keeps listening without the wake word, and may hear the TV or
 people talking to each other. The model then keeps silent when the words were not for it. A small,
 fast language model can decide that first, while the answer is written:
 

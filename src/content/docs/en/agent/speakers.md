@@ -15,10 +15,12 @@ A satellite belongs to a room, not a person.
 | name    | the person says who they are              | personal answers; their own data is sent in writing                                                |
 | unknown | a satellite, no voice recognised          | what anyone in the household may do: the home, timers, shared lists, messages signed with the room |
 
-For a personal request ("remind me"), the agent asks who is speaking. A name said holds for the later
-turns in the same voice, and another voice is unknown again; several people can each give their name.
-A name said too briefly to give a voice takes the voice of the next turn. A turn that gives no voice
-(typed, too short) keeps the last name said, as every turn does without a speaker model.
+The agent asks who is speaking only when the answer is in what belongs to them (their agenda, their
+mail), never for what anyone at home may ask: a light, a reminder, a message to pass on. A name said
+holds for the later turns in the same voice, and another voice is unknown again; several people can
+each give their name. A name said too briefly to give a voice takes the voice of the next turn. A
+turn that gives no voice (typed, too short) keeps the last name said, as every turn does without a
+speaker model.
 
 ## Voice recognition
 

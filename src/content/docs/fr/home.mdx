@@ -81,17 +81,18 @@ ajoutez ses propres appels `sensitive` et `never_from_satellites`.
 
 ## Assist d’abord
 
-Une action rapide demandée à un satellite (« allume la lumière du salon ») passe d’abord par l’agent de
-conversation de Home Assistant, celui qu’Assist utilise sans modèle de langage : ses phrases dans
+Une action rapide demandée à un satellite (« allume la lumière du salon ») passe d’abord par l’agent
+de conversation de Home Assistant, celui qu’Assist utilise sans modèle de langage : ses phrases dans
 toutes les langues qu’il parle, les appareils exposés, leurs alias et leurs pièces. Elle est faite
-tout de suite, sans appel à un modèle, et n’est pas dite : le satellite sonne, et
-la conversation reste ouverte.
+tout de suite, sans appel à un modèle, et n’est pas dite : le satellite sonne et se rendort. Redites
+le mot de réveil pour enchaîner.
 
 Nestor demande dans la langue de la conversation ([Langues](/fr/docs/configuration/#langues-et-heure) :
 `fr` pour `fr-FR`), quelle que soit celle de Home Assistant, et apprend ce que reconnaissent les mots
 avant que rien ne soit fait. Sur un satellite, il demande dès la première pause, pendant que le modèle
 commence sur les mêmes mots. Quand Home Assistant reconnaît une action, le modèle s’arrête, et Home
-Assistant la fait une fois le tour fini sur ces mots. Assist n’agit
+Assistant la fait une fois le tour fini sur ces mots. Si la phrase continue, Nestor redemande avec la
+phrase entière. Assist n’agit
 que si l’appareil qui a entendu la demande, ou sur lequel elle a été tapée, a reçu
 [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), car c’est ainsi qu’une action
 rapide montre qu’elle est faite. Dite ou tapée, la règle est la même ; les autres appareils de la
@@ -105,6 +106,11 @@ pièce n’y changent rien. Le modèle de Nestor prend le reste :
   le modèle la prend, avec les mêmes règles que pour toute action ;
 - une demande venue d’une messagerie, du chat de l’admin ou d’un appareil qui ne montre aucun
   signal.
+
+Une action demandée à voix haute que le modèle fait avec le serveur d’actions de Home Assistant
+lui-même finit de la même façon quand tout a réussi et qu’il n’y a rien à en dire : le carillon, sans
+un mot. Nestor parle quand quelque chose a échoué, n’est pas clair ou demande une réponse, comme un intent à vous qui répond par des mots. Avec un
+autre serveur dans `mcp`, il dit ce qu’il a fait.
 
 Ce qui ne s’adresse pas à Nestor ne va jamais à Assist. Le journal dit ce que devient chaque demande :
 faite ou ratée par la maison, ou laissée au modèle et pourquoi.

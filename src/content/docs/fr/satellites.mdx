@@ -20,12 +20,13 @@ Un satellite s’appaire une fois, déclare ses capacités, puis tient un WebSoc
 l’audio passe en WebRTC. Le serveur envoie des intentions, pas des mouvements, et seulement celles que
 l’appareil a déclarées.
 
-Un satellite qui entend n’envoie son micro qu’une fois réveillé : par le
-[mot de réveil](#mot-de-réveil) du foyer, ou par un bouton ou un toucher. Endormi, il envoie du silence et rien de la pièce ne sort. Une fois réveillé, la
-conversation reste ouverte : elle finit quand la personne a terminé (« merci, ce sera tout »), après
-quelques secondes sans rien dire à Nestor ([`question_s` et `idle_s`](/fr/docs/voice/#le-bloc-voice)),
-ou quand le lien tombe. Les personnes qui se parlent entre elles pendant ce temps n’ont pas de
-réponse. Le mot de réveil la rouvre à tout moment.
+Un satellite qui entend n’envoie son micro qu’une fois réveillé : par le [mot de
+réveil](#mot-de-réveil) du foyer, ou par un bouton ou un toucher. Endormi, il envoie du silence et
+rien de la pièce ne sort. Une action rapide faite sans un mot le rendort aussitôt. Après une réponse
+parlée, la conversation reste ouverte : elle finit quand la personne a terminé (« merci, ce sera
+tout »), après quelques secondes sans rien dire à Nestor ([`question_s` et
+`idle_s`](/fr/docs/voice/#le-bloc-voice)), ou quand le lien tombe. Les personnes qui se parlent
+entre elles pendant ce temps n’ont pas de réponse. Le mot de réveil la rouvre à tout moment.
 
 Quand Nestor pose une question de lui-même, le satellite n’écoute la réponse que si la personne est
 dans cette pièce ; sinon, n’importe qui peut le réveiller et répondre. « Nestor peut attendre une
@@ -180,12 +181,13 @@ et `@roamhq/wrtc` comme la bibliothèque Rust de sherpa-onnx n’y ont pas de bu
 ## Reachy Mini
 
 [`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) fait d’un Reachy Mini un satellite,
-sur le SDK Python. Il se réveille sur le [mot de réveil](#mot-de-réveil) du foyer
-(`--enter-to-talk` pour Entrée) : ses antennes se dressent. Quand la conversation continue, sa tête
-se relève et suit la personne. Endormi, il garde la tête baissée. Ses
-[signaux](/fr/docs/agent/#une-seule-voix) sont des sons : un son doux quand Nestor travaille sur une
-demande, un court carillon quand une action rapide est faite, un court son quand aucune réponse ne
-vient.
+sur le SDK Python. Il se réveille sur le [mot de réveil](#mot-de-réveil) du foyer (`--enter-to-talk`
+pour Entrée) : ses antennes se dressent, sa tête sort un peu du corps, assez pour dégager le
+haut-parleur, et se tourne vers la personne. Dès que Nestor répond à voix haute, la tête se lève
+entièrement et garde la personne en vue tant que dure la conversation. Avec `--camera`, il trouve son visage, et une voix venue
+d’ailleurs, comme une télé, ne l’en détourne pas tant que ce visage est en vue. Endormi, il a la tête couchée
+dans le corps et les moteurs coupés. Ses [signaux](/fr/docs/agent/#une-seule-voix) sont des sons :
+un court carillon quand une action rapide est faite, un court son quand aucune réponse ne vient.
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"
@@ -194,10 +196,12 @@ nestor-reachy stop   # emergency stop: the motors off at once
 ```
 
 Il pilote le robot par le démon Reachy Mini, sur le robot lui-même pour un Reachy Mini Wireless.
-Sans robot, le simulateur du SDK sert la même API (`reachy-mini-daemon --sim`). Les moteurs restent
-dans les limites du robot et bougent lentement. Quand le lien avec Nestor tombe, la tête revient au
-repos ; quand le pilote s’arrête, ou après 5 minutes endormi (`--sleep-after`), la tête se pose et
-les moteurs se coupent.
+Sans robot, le simulateur du SDK sert la même API (`reachy-mini-daemon --sim`). Le démon peut
+démarrer après le pilote ou redémarrer : le pilote continue de parler et d’écouter, et fait de nouveau
+bouger le robot dès que le démon répond. Les moteurs restent dans les limites du robot. Quand le lien
+avec Nestor tombe ou que le pilote s’arrête, la tête se couche et les moteurs se coupent. Sous un
+gestionnaire de services, laissez au pilote au moins 15 s pour s’arrêter (`TimeoutStopSec=15` avec
+systemd).
 
 ## Écrire le vôtre
 

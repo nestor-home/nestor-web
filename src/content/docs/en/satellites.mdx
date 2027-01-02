@@ -19,12 +19,13 @@ that people type or talk to. It connects to the `satellites` channel on port 847
 A satellite pairs once, declares its capabilities, then holds a WebSocket to the server; audio goes
 over WebRTC. The server sends intents, not motions, and only those the device declared.
 
-A satellite that hears sends its microphone only once woken: by the household’s
-[wake word](#wake-word), or by a button or a touch. Asleep, it sends silence and nothing of the room
-leaves it. Once woken, the conversation stays open: it ends when the person is done ("thanks, that's
-all"), after a few seconds with nothing said to Nestor ([`question_s` and `idle_s`](/docs/voice/#the-voice-block)),
-or when the link drops. People talking to each other meanwhile are not answered. The wake word
-opens it again at any time.
+A satellite that hears sends its microphone only once woken: by the household’s [wake
+word](#wake-word), or by a button or a touch. Asleep, it sends silence and nothing of the room
+leaves it. A quick action done without a word sends it back to sleep at once. After a spoken answer,
+the conversation stays open: it ends when the person is done ("thanks, that's all"), after a few
+seconds with nothing said to Nestor ([`question_s` and `idle_s`](/docs/voice/#the-voice-block)), or
+when the link drops. People talking to each other meanwhile are not answered. The wake word opens it
+again at any time.
 
 When Nestor asks a question on its own, the satellite listens for the answer only if the person is
 known to be in that room; otherwise anyone can wake it and answer. "May wait for an answer here", on
@@ -178,10 +179,12 @@ library have no build.
 
 [`nestor-reachy`](https://github.com/nestor-home/nestor-reachy) makes a Reachy Mini a satellite, on
 the Python SDK. It wakes on the household’s [wake word](#wake-word) (`--enter-to-talk` for Enter):
-its antennas flick up. When the conversation goes on, its head rises and follows the person.
-Asleep, its head is lowered. Its [signals](/docs/agent/#one-voice) are sounds: a soft one while
-Nestor works on a request, a short chime when a quick action is done, a short tone when no answer
-comes.
+its antennas go up, its head comes a little out of the body, enough to free the speaker, and turns
+to the person. Once Nestor answers aloud, the head rises all the way and keeps looking at them for
+as long as the conversation lasts. With `--camera`, it finds their face, and a voice from elsewhere,
+such as a television, does not turn it away while that face is in sight. Asleep, the head lies in the body and the motors are off. Its
+[signals](/docs/agent/#one-voice) are sounds: a short chime when a quick action is done, a short
+tone when no answer comes.
 
 ```bash
 pip install "nestor-reachy[reachy,audio]"
@@ -190,10 +193,11 @@ nestor-reachy stop   # emergency stop: the motors off at once
 ```
 
 It drives the robot through the Reachy Mini daemon, on the robot itself for a Reachy Mini Wireless.
-Without a robot, the SDK's simulator serves the same API (`reachy-mini-daemon --sim`). The motors
-stay within the robot's limits and move slowly. When the link to Nestor drops, the head returns to
-rest; when the driver stops, or after 5 minutes asleep (`--sleep-after`), the head lies down and the
-motors turn off.
+Without a robot, the SDK's simulator serves the same API (`reachy-mini-daemon --sim`). The daemon
+may start after the driver or restart: the driver goes on speaking and listening, and moves the robot
+again as soon as the daemon answers. The motors stay within the robot's limits. When the link to
+Nestor drops or the driver stops, the head lies down and the motors turn off. Under a service manager, leave
+the driver at least 15 s to stop (`TimeoutStopSec=15` with systemd).
 
 ## Build your own
 
