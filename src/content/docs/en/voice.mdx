@@ -164,18 +164,17 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - A turn starts when the satellite wakes, on the household’s
   [wake word](/docs/satellites/#wake-word) or a button; before that, Nestor hears nothing.
 - The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
-  does not: a pause to find a word does not cut it. What anyone says next opens another turn.
-- Speech does not cancel an answer nothing was heard of yet. Words added for Nestor complete the
-  request, or are answered next when it has already acted. With the
-  [listening filter](#the-listening-filter), words not meant for Nestor leave the answer as it is, and once it has acted, only a clear "yes"
-  is answered.
+  does not: after a pause to find a word, what follows joins the sentence. Once the turn has ended,
+  what anyone says opens another one.
+- Later speech does not cancel a complete request. Words added for Nestor before its answer is heard
+  complete the request, or are answered after it when Nestor has already acted. With the
+  [listening filter](#the-listening-filter), words not meant for Nestor leave the answer as it is.
+  Once it has acted, words heard in passing are answered only on the filter's clear "yes".
 - Nestor does not start an answer over someone: it waits until they stop, 3 s at most.
 - The answer starts at the first pause, before Nestor knows the sentence is over, and Home Assistant
-  looks at the words at the same time. Nothing is heard until the turn ends on the same words. If the
-  person goes on, that answer is dropped and only what its model cost remains ([Costs](/docs/costs/)).
-- An action Home Assistant recognises at a pause stands, whoever speaks next: it is done 1.5 s after
-  the pause at the latest, and what follows is another request. Words that complete it ("… and the
-  kitchen") take its place when Home Assistant recognises the whole.
+  looks at the words at the same time. Nothing is heard or done until the turn ends on the same words.
+  If the person goes on, that answer is dropped, only what its model cost remains
+  ([Costs](/docs/costs/)), and the whole sentence goes to Home Assistant, then to the model.
 - Transcription listens for the household's languages, and the conversation keeps its language
   ([Languages](/docs/configuration/#languages-and-time)).
 - A quick action Home Assistant understands goes to it first when the satellite can show it was done

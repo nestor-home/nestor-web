@@ -91,7 +91,8 @@ Nestor demande dans la langue de la conversation ([Langues](/fr/docs/configurati
 `fr` pour `fr-FR`), quelle que soit celle de Home Assistant, et apprend ce que reconnaissent les mots
 avant que rien ne soit fait. Sur un satellite, il demande dès la première pause, pendant que le modèle
 commence sur les mêmes mots. Quand Home Assistant reconnaît une action, le modèle s’arrête, et Home
-Assistant la fait à la fin du tour, ou 1,5 s après la pause si quelqu’un parle encore. Assist n’agit
+Assistant la fait une fois le tour fini sur ces mots. Si la phrase continue, Nestor redemande avec la
+phrase entière. Assist n’agit
 que si l’appareil qui a entendu la demande, ou sur lequel elle a été tapée, a reçu
 [`device.acknowledge`](/fr/docs/satellites/protocol/#73-acquittement), car c’est ainsi qu’une action
 rapide montre qu’elle est faite. Dite ou tapée, la règle est la même ; les autres appareils de la

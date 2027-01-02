@@ -88,8 +88,9 @@ and not said: the satellite chimes and goes back to sleep. Say the wake word aga
 Nestor asks in the conversation's language ([Languages](/docs/configuration/#languages-and-time):
 `fr` for `fr-FR`), whatever language Home Assistant itself uses, and learns what the words match
 before anything is done. On a satellite, it asks at the first pause, while the model starts on the
-same words. When Home Assistant recognises an action, the model stops, and Home Assistant does it when
-the turn ends, or 1.5 s after the pause if someone still speaks. Assist acts only when the device that heard the request, or had it typed on, was allowed
+same words. When Home Assistant recognises an action, the model stops, and Home Assistant does it once
+the turn ends on those words. If the sentence goes on, Nestor asks again with the whole of it. Assist
+acts only when the device that heard the request, or had it typed on, was allowed
 [`device.acknowledge`](/docs/satellites/protocol/#73-acknowledge), since that is how a quick action
 shows it was done. Said or typed, the rule is the same; other devices in the room do not change it.
 Nestor's model takes the rest:
