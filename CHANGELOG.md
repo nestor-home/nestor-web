@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.8.13](https://github.com/nestor-home/nestor-web/compare/v0.8.12...v0.8.13) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update astro monorepo ([#280](https://github.com/nestor-home/nestor-web/issues/280)) ([996c454](https://github.com/nestor-home/nestor-web/commit/996c4544b45731cf3289eba31bed054d7af9868f))
+* **deps:** update astro monorepo ([#281](https://github.com/nestor-home/nestor-web/issues/281)) ([3154870](https://github.com/nestor-home/nestor-web/commit/3154870ecde6b8dc6681ef4cc459f60087c74091))
+* **deps:** update dependency astro to v7.5.4 ([#275](https://github.com/nestor-home/nestor-web/issues/275)) ([bc45428](https://github.com/nestor-home/nestor-web/commit/bc454283ebc9a673792efa0a0b7935d85f7f7c65))
+* **deps:** update dependency astro to v7.5.5 ([#277](https://github.com/nestor-home/nestor-web/issues/277)) ([7c77934](https://github.com/nestor-home/nestor-web/commit/7c779346febf252d1aea2b5ff90c602bd9c74165))
+* **deps:** update dependency lucide-react to v1.95.0 ([#268](https://github.com/nestor-home/nestor-web/issues/268)) ([a66eeea](https://github.com/nestor-home/nestor-web/commit/a66eeeac499acf21f00bf58bd3dea76ea3d1bf54))
+* **deps:** update dependency lucide-react to v1.96.0 ([#271](https://github.com/nestor-home/nestor-web/issues/271)) ([b378ada](https://github.com/nestor-home/nestor-web/commit/b378adaceccdeb5ac8b2c1b381266d623fd51c4f))
+* **deps:** update dependency lucide-react to v1.97.0 ([#278](https://github.com/nestor-home/nestor-web/issues/278)) ([6c6b60d](https://github.com/nestor-home/nestor-web/commit/6c6b60de4f6d04a8977bba4f19a725486efe28b9))
+* **deps:** update dependency lucide-react to v1.98.0 ([#279](https://github.com/nestor-home/nestor-web/issues/279)) ([8014801](https://github.com/nestor-home/nestor-web/commit/8014801382f5fa539dfeaa7efbabe2839fd5206a))
+* **deps:** update dependency simple-icons to v16.42.0 ([#274](https://github.com/nestor-home/nestor-web/issues/274)) ([bdc6bfd](https://github.com/nestor-home/nestor-web/commit/bdc6bfd2cd1e65b2aef5d182209349d421be3d21))
+
+
+### Documentation
+
+* a request goes to its end, and a quick action ends the exchange ([#282](https://github.com/nestor-home/nestor-web/issues/282)) ([0b0bcc3](https://github.com/nestor-home/nestor-web/commit/0b0bcc3fa84ae2e237f98da44396b093c2b9a040))
+
 ## [0.8.12](https://github.com/nestor-home/nestor-web/compare/v0.8.11...v0.8.12) (2026-12-22)
 
 
