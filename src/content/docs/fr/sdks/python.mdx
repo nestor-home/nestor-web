@@ -202,8 +202,9 @@ satellite = Satellite(..., tools=tools)  # declares device.tools and lists the t
   échec en erreur. Un outil tourne sur la boucle d’événements : confiez le travail lent à un thread.
   20 au plus.
 - `Body.engaged(uses)` reçoit tout ce qui occupe l’appareil, à chaque changement : `Use.VOICE`
-  (éveillé), `CALL`, `LIVE` (regardé), `SNAPSHOT`, `TOOL`. Un robot lève la tête tant que
-  l’ensemble n’est pas vide. `satellite.engaged` le lit.
+  (éveillé), `CONVERSATION` (éveillé, dès que Nestor répond à voix haute), `CALL`, `LIVE` (regardé),
+  `SNAPSHOT`, `TOOL`. Un robot fait un signe léger et bref pour la voix seule, et lève la tête pour le
+  reste. `satellite.engaged` le lit.
 - `Body.acknowledge(meaning)` apprend ce que Nestor fait d’un tour, avec `Meaning.DONE` ou `FAILED`
   ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)) : une action rapide faite, dont rien
   ne sera dit ; aucune réponse ne viendra. Montrez-le brièvement, sans un mot. Le SDK déclare

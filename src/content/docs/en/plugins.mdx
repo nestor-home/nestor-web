@@ -154,7 +154,7 @@ The admin's **System** page lists each part, its health and its package.
   or `restricted` (never from a satellite), [Sensitive actions](/docs/agent/speakers/#sensitive-actions).
   A slow tool goes on in the
   background ([Tools](/docs/agent/#tools)).
-- **Lifecycle**: `start`, `close`, `health`, and `notes` (how it runs now, in English, for the model).
+- **Lifecycle**: `start`, `close` and `health`.
 - **Optional dependencies**: import them in `build`; `Plugin(..., requires="my-package[extra]")`
   names the install command shown when they are missing. Every entry point is loaded, so the
   module holding `plugin` imports only what its settings need.

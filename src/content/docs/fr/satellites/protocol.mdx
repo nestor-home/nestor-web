@@ -415,7 +415,7 @@ quoi montrer :
   de parole.
 - **K2.** Le cœur n’envoie `intent.acknowledge` qu’à un appareil autorisé à `device.acknowledge`, et
   seulement à celui d’où vient le tour ; la réponse va toujours à la conversation de la pièce. Une
-  action rapide passe par la maison sans un mot seulement si cet appareil y est autorisé, quels que
+  action rapide est faite sans un mot seulement si cet appareil y est autorisé, quels que
   soient les autres appareils de la pièce ; sinon, l’assistant répond par des mots. Un appareil qui
   n’y est pas autorisé ne reçoit aucun signal.
 
@@ -518,8 +518,8 @@ annonce) ; endormi, l’appareil envoie du silence.
 - **W8.** Un appareil réveillé montre qu’il écoute par un signe léger et bref (une lumière, la tête
   à peine levée), sans un son qui couvrirait une demande dite d’une traite. `intent.attention` lui
   demande toute son attention, la conversation continue (tête levée, il suit la personne), jusqu’à ce
-  qu’il se rendorme. Le cœur l’envoie au plus une fois par réveil, dès que la réponse à un deuxième
-  tour commence ; un appareil endormi l’ignore.
+  qu’il se rendorme. Le cœur l’envoie au plus une fois par réveil, dès que commence la première
+  réponse avec des mots, jamais pour une action rapide faite ; un appareil endormi l’ignore.
 
 ```json
 {"type": "intent.attention", "id": "…", "at": "2026-10-30T12:00:00+00:00", "payload": {}}
@@ -576,19 +576,20 @@ Le cœur tient ces règles, vérifiées par ses tests :
   qu’entre un réveil et `intent.sleep`. Il ne tient un appareil pour éveillé, et ne le journalise,
   que sur `observation.wake`. Après `intent.listen`, il n’accepte `by: listen` que dans les
   2 secondes ; une confirmation tardive ou non demandée reçoit `intent.sleep {no_speech}`.
-- **C8.** Une fois l’appareil réveillé, la conversation reste ouverte. Il envoie
-  `intent.sleep {ended}` quand la personne ou l’assistant la ferme (« merci, c’est tout »), et
-  `intent.sleep {no_speech}` quand rien n’est dit à l’assistant dans les `voice.listen_s` (5 s) qui
-  suivent le premier son de l’appareil après son réveil, ou dans les `voice.idle_s` (10 s) qui
-  suivent une réponse, sans tour ni appel à un modèle. Quelqu’un qui parle
+- **C8.** Une action rapide faite sans un mot termine l’échange : une fois le signe envoyé, le cœur
+  envoie aussitôt `intent.sleep {ended}`, sauf si une autre réponse est en route. Après une réponse avec des
+  mots, la conversation reste ouverte. Il envoie `intent.sleep {ended}` quand la personne ou
+  l’assistant la ferme (« merci, c’est tout »), et `intent.sleep {no_speech}` quand rien n’est dit à
+  l’assistant dans les `voice.listen_s` (5 s) qui suivent le premier son de l’appareil après son
+  réveil, ou, après une réponse, dans les `voice.question_s` (8 s) si elle pose une question à la
+  personne et les `voice.idle_s` (4 s) sinon, sans tour ni appel à un modèle. Quelqu’un qui parle
   quand la fenêtre se termine (d’après l’appareil, ou d’après ce que le cœur entend une fois qu’il a
   répondu) la prolonge d’au plus `voice.listen_s`, comme une réponse encore en route. Ce qui n’est
   pas dit à l’assistant (des personnes qui se parlent, une télé, tout ce qui est entendu en passant
   après un réveil par le mot, W3) peut rester sans réponse, et ne retient ni ne rouvre jamais la
-  fenêtre : seule une réponse le fait, une action rapide faite sans un mot aussi. Il envoie
-  `intent.attention` une fois par réveil, dès que la réponse à un deuxième tour
-  commence (ses premiers mots, ou le signe d’une action rapide faite), jamais pour un tour sur lequel
-  l’assistant s’est tu (W8).
+  fenêtre : seule une réponse avec des mots le fait. Il envoie `intent.attention` une fois par réveil,
+  dès que commence la première réponse avec des mots, jamais pour une action rapide faite ni pour un
+  tour sur lequel l’assistant s’est tu (W8).
 - **C9.** Avant de parler de lui-même dans une pièce, il attend que personne n’y parle, d’après la
   parole qu’il entend quand l’appareil est éveillé et `observation.speech.activity` quand il dort.
   Passé `send_timeout_s` (30 s), le message part par écrit ; pendant les heures calmes, il ne

@@ -192,7 +192,7 @@ const satellite = new Satellite({
     },
   ],
   body: {
-    engaged: (uses) => (talk.dataset.busy = String(uses.size > 0)), // voice, call, live, snapshot, tool
+    engaged: (uses) => (talk.dataset.busy = String(uses.size > 0)), // voice, conversation, call, live, snapshot, tool
     acknowledge: (meaning) => flash(meaning), // done or failed
   },
 });
@@ -201,8 +201,9 @@ const satellite = new Satellite({
 - The description is in English, for the model. The SDK checks the arguments against the schema,
   gives `run` 9 s and answers every call, with the text it returns or why it failed. At most 20.
 - `body.engaged` hears the whole set of what occupies the device each time it changes: `voice`
-  (awake), `call`, `live` (watched), `snapshot`, `tool`. A robot raises its head while it is not
-  empty. `satellite.engaged` reads it.
+  (awake), `conversation` (awake, once Nestor answers aloud), `call`, `live` (watched), `snapshot`,
+  `tool`. A robot gives a light, quick sign for the voice alone and raises its head for the rest.
+  `satellite.engaged` reads it.
 - `body.acknowledge(meaning)` hears what Nestor makes of a turn, with `done` or `failed`
   ([Acknowledge](/docs/satellites/protocol/#73-acknowledge)): a quick action done, and nothing will
   be said; no answer will come. Show it briefly, no words. The SDK declares `device.acknowledge`

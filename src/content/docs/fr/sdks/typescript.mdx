@@ -195,7 +195,7 @@ const satellite = new Satellite({
     },
   ],
   body: {
-    engaged: (uses) => (talk.dataset.busy = String(uses.size > 0)), // voice, call, live, snapshot, tool
+    engaged: (uses) => (talk.dataset.busy = String(uses.size > 0)), // voice, conversation, call, live, snapshot, tool
     acknowledge: (meaning) => flash(meaning), // done or failed
   },
 });
@@ -204,8 +204,9 @@ const satellite = new Satellite({
 - La description est en anglais, pour le modèle. Le SDK vérifie les arguments avec le schéma, laisse
   9 s à `run` et répond à chaque appel, par le texte rendu ou la raison de l’échec. 20 au plus.
 - `body.engaged` reçoit tout ce qui occupe l’appareil, à chaque changement : `voice` (éveillé),
-  `call`, `live` (regardé), `snapshot`, `tool`. Un robot lève la tête tant que l’ensemble n’est pas
-  vide. `satellite.engaged` le lit.
+  `conversation` (éveillé, dès que Nestor répond à voix haute), `call`, `live` (regardé), `snapshot`,
+  `tool`. Un robot fait un signe léger et bref pour la voix seule, et lève la tête pour le reste.
+  `satellite.engaged` le lit.
 - `body.acknowledge(meaning)` apprend ce que Nestor fait d’un tour, avec `done` ou `failed`
   ([Acquittement](/fr/docs/satellites/protocol/#73-acquittement)) : une action rapide faite, dont rien
   ne sera dit ; aucune réponse ne viendra. Montrez-le brièvement, sans un mot. Le SDK déclare
