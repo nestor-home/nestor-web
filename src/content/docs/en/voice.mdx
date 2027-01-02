@@ -164,7 +164,8 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
 - A turn starts when the satellite wakes, on the household’s
   [wake word](/docs/satellites/#wake-word) or a button; before that, Nestor hears nothing.
 - The turn ends after 0.3 s of silence once the sentence sounds complete, or after 1.5 s when it
-  does not: after a pause to find a word, what follows joins the sentence. Once the turn has ended,
+  does not: after a pause to find a word, what follows joins the sentence, for 8 s at
+  most after the last such pause, even if someone is still speaking. Once the turn has ended,
   what anyone says opens another one.
 - Later speech does not cancel a complete request. Words added for Nestor before its answer is heard
   complete the request, or are answered after it when Nestor has already acted. With the
