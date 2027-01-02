@@ -184,7 +184,8 @@ et `@roamhq/wrtc` comme la bibliothèque Rust de sherpa-onnx n’y ont pas de bu
 sur le SDK Python. Il se réveille sur le [mot de réveil](#mot-de-réveil) du foyer (`--enter-to-talk`
 pour Entrée) : ses antennes se dressent, sa tête sort un peu du corps, assez pour dégager le
 haut-parleur, et se tourne vers la personne. Dès que Nestor répond à voix haute, la tête se lève
-entièrement et garde la personne en vue tant que dure la conversation. Endormi, il a la tête couchée
+entièrement et garde la personne en vue tant que dure la conversation. Avec `--camera`, il trouve son visage, et une voix venue
+d’ailleurs, comme une télé, ne l’en détourne pas tant que ce visage est en vue. Endormi, il a la tête couchée
 dans le corps et les moteurs coupés. Ses [signaux](/fr/docs/agent/#une-seule-voix) sont des sons :
 un court carillon quand une action rapide est faite, un court son quand aucune réponse ne vient.
 
@@ -198,7 +199,9 @@ Il pilote le robot par le démon Reachy Mini, sur le robot lui-même pour un Rea
 Sans robot, le simulateur du SDK sert la même API (`reachy-mini-daemon --sim`). Le démon peut
 démarrer après le pilote ou redémarrer : le pilote continue de parler et d’écouter, et fait de nouveau
 bouger le robot dès que le démon répond. Les moteurs restent dans les limites du robot. Quand le lien
-avec Nestor tombe ou que le pilote s’arrête, la tête se couche et les moteurs se coupent.
+avec Nestor tombe ou que le pilote s’arrête, la tête se couche et les moteurs se coupent. Sous un
+gestionnaire de services, laissez au pilote au moins 15 s pour s’arrêter (`TimeoutStopSec=15` avec
+systemd).
 
 ## Écrire le vôtre
 

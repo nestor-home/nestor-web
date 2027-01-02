@@ -168,11 +168,15 @@ Chaque rôle prend par défaut le seul modèle de son type ([Rôles](/fr/docs/mo
 - Parler n’annule pas une réponse dont rien n’a encore été entendu. Ce qu’on ajoute pour Nestor
   complète la demande, ou reçoit sa réponse ensuite quand il a déjà agi. Avec le
   [filtre d’écoute](#le-filtre-découte), ce qui ne s’adresse pas à Nestor laisse la réponse telle
-  quelle.
+  quelle, et une fois qu’il a agi, seul un « oui » net reçoit une réponse.
+- Nestor ne commence pas une réponse par-dessus quelqu’un : il attend la fin de ses mots, 3 s au plus.
 - La réponse commence dès la première pause, avant que Nestor sache la phrase finie, et Home Assistant
-  regarde les mots en même temps. Rien n’est entendu ni fait avant que le tour finisse sur les mêmes
-  mots. Si la personne continue, cette réponse est abandonnée et il n’en reste que ce qu’a coûté son
-  modèle ([Coûts](/fr/docs/costs/)).
+  regarde les mots en même temps. Rien n’est entendu avant que le tour finisse sur les mêmes mots. Si
+  la personne continue, cette réponse est abandonnée et il n’en reste que ce qu’a coûté son modèle
+  ([Coûts](/fr/docs/costs/)).
+- Une action que Home Assistant reconnaît à une pause tient, qui que ce soit qui parle ensuite : elle
+  est faite 1,5 s après la pause au plus tard, et la suite est une autre demande. Des mots qui la
+  complètent (« … et la cuisine ») prennent sa place quand Home Assistant reconnaît le tout.
 - La transcription écoute les langues du foyer, et la conversation garde sa langue
   ([Langues](/fr/docs/configuration/#langues-et-heure)).
 - Une action rapide que Home Assistant comprend passe d’abord par lui quand le satellite sait montrer

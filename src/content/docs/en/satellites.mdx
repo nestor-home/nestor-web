@@ -181,7 +181,8 @@ library have no build.
 the Python SDK. It wakes on the household’s [wake word](#wake-word) (`--enter-to-talk` for Enter):
 its antennas go up, its head comes a little out of the body, enough to free the speaker, and turns
 to the person. Once Nestor answers aloud, the head rises all the way and keeps looking at them for
-as long as the conversation lasts. Asleep, the head lies in the body and the motors are off. Its
+as long as the conversation lasts. With `--camera`, it finds their face, and a voice from elsewhere,
+such as a television, does not turn it away while that face is in sight. Asleep, the head lies in the body and the motors are off. Its
 [signals](/docs/agent/#one-voice) are sounds: a short chime when a quick action is done, a short
 tone when no answer comes.
 
@@ -195,7 +196,8 @@ It drives the robot through the Reachy Mini daemon, on the robot itself for a Re
 Without a robot, the SDK's simulator serves the same API (`reachy-mini-daemon --sim`). The daemon
 may start after the driver or restart: the driver goes on speaking and listening, and moves the robot
 again as soon as the daemon answers. The motors stay within the robot's limits. When the link to
-Nestor drops or the driver stops, the head lies down and the motors turn off.
+Nestor drops or the driver stops, the head lies down and the motors turn off. Under a service manager, leave
+the driver at least 15 s to stop (`TimeoutStopSec=15` with systemd).
 
 ## Build your own
 

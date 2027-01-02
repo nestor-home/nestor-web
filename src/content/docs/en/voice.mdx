@@ -167,11 +167,15 @@ defaults to the only model of its type ([Roles](/docs/models/#roles)).
   does not: a pause to find a word does not cut it. What anyone says next opens another turn.
 - Speech does not cancel an answer nothing was heard of yet. Words added for Nestor complete the
   request, or are answered next when it has already acted. With the
-  [listening filter](#the-listening-filter), words not meant for Nestor leave the answer as it is.
+  [listening filter](#the-listening-filter), words not meant for Nestor leave the answer as it is, and once it has acted, only a clear "yes"
+  is answered.
+- Nestor does not start an answer over someone: it waits until they stop, 3 s at most.
 - The answer starts at the first pause, before Nestor knows the sentence is over, and Home Assistant
-  looks at the words at the same time. Nothing is heard or done until the turn ends on the same words.
-  If the person goes on, that answer is dropped and only what its model cost remains
-  ([Costs](/docs/costs/)).
+  looks at the words at the same time. Nothing is heard until the turn ends on the same words. If the
+  person goes on, that answer is dropped and only what its model cost remains ([Costs](/docs/costs/)).
+- An action Home Assistant recognises at a pause stands, whoever speaks next: it is done 1.5 s after
+  the pause at the latest, and what follows is another request. Words that complete it ("… and the
+  kitchen") take its place when Home Assistant recognises the whole.
 - Transcription listens for the household's languages, and the conversation keeps its language
   ([Languages](/docs/configuration/#languages-and-time)).
 - A quick action Home Assistant understands goes to it first when the satellite can show it was done
